@@ -1,3 +1,5 @@
 node_modules/
 .wrangler/
 .dev.vars
+flyer/public/data/
+__pycache__/

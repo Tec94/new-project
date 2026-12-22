@@ -1,0 +1,14 @@
+name: flyer study
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: pip install eccodes==2.51.0 numpy
+      - run: python -u flyer/data/study.py
