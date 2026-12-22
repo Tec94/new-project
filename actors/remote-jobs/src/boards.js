@@ -115,8 +115,9 @@ export async function getJson(url, tries = 3) {
       const res = await fetch(url, { signal: AbortSignal.timeout(20_000), headers: { accept: 'application/json' } });
       if (res.ok) return await res.json();
       await res.body?.cancel();
-      if (res.status === 404 || i === tries) return null;
-    } catch { if (i === tries) return null; }
+      // 429: Greenhouse limits how fast it can be read, so wait longer and try more often.
+      if (res.status === 404 || i >= (res.status === 429 ? tries * 2 : tries)) return null;
+    } catch { if (i >= tries) return null; }
     await new Promise((r) => { setTimeout(r, 1000 * i ** 2); });
   }
 }
