@@ -2,7 +2,7 @@
 
 Get remote jobs straight from the employers' own job boards on **Greenhouse, Lever and Ashby**. The boards are read live when you run it, so you do not get old copies from a job site.
 
-In December 2026 it covered **3,855 employers with about 49,000 open remote jobs**.
+In December 2026 it covered **about 4,500 employers with about 54,000 open remote jobs**.
 
 - **Real apply links.** Each job links to the employer's own page.
 - **Remote only.** Lever and Ashby mark each job as remote or hybrid, and hybrid jobs are left out. Greenhouse has no such mark, so the location must say remote, or the title must have a note such as "(Remote)".
