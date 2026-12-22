@@ -3,3 +3,4 @@ node_modules/
 .dev.vars
 flyer/public/data/
 __pycache__/
+.stats-key.txt
