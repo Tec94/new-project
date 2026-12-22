@@ -3,7 +3,7 @@
 
   python3 clips/make.py <folder>      reads <folder>/clip.json, writes <folder>/clip.mp4
 
-clip.json: {"end": ["line 1", "line 2"], "lines": [{"who", "image", "audio", "words": [[text, start, end], ...]}]}
+clip.json: {"title": "stays on top, optional", "end": ["line 1", "line 2"], "lines": [{"who", "image", "audio", "words": [[text, start, end], ...]}]}
 Every line is its own shot. When the picture repeats, the shot cuts closer. Needs ffmpeg with libass.
 """
 import json, subprocess, sys
@@ -45,8 +45,9 @@ style = 'Style: {},Inter,{},{},&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,{},0
 ass = ['[Script Info]', 'PlayResX: 1080', 'PlayResY: 1920', 'WrapStyle: 0', '[V4+ Styles]',
        'Format: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding']
 ass += [style.format(s, 84, COLORS[i % 3], 7, 2, 560) for i, s in enumerate(speakers)]
-ass += [style.format('End', 96, COLORS[0], 7, 5, 0), '[Events]', 'Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text']
+ass += [style.format('End', 96, COLORS[0], 7, 5, 0), style.format('Title', 68, COLORS[0], 6, 8, 330), '[Events]', 'Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text']
 ass += [f'Dialogue: 0,{stamp(a)},{stamp(b)},{who},,0,0,0,,{text}' for who, a, b, text in captions]
+if clip.get('title'): ass.append(f"Dialogue: 0,{stamp(0)},{stamp(t)},Title,,0,0,0,,{clip['title']}")
 ass.append(f'Dialogue: 0,{stamp(t + 0.15)},{stamp(total)},End,,0,0,0,,' + r'\N'.join(clip['end']) + r'\N{\fs52\b0}link in bio')
 (d / 'captions.ass').write_text('\n'.join(ass))
 

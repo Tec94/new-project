@@ -1,0 +1,11 @@
+{
+  "name": "seven-nights",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22.13" }
+}
