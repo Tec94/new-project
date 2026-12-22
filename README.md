@@ -22,7 +22,7 @@ the model works out who saw what, and the show is kept in that browser only.
 ## Put it online
 
 1. `npx wrangler login`
-2. `npx wrangler d1 create text-the-cast`, then put the id into `wrangler.jsonc`
+2. Only on a new account: `npx wrangler d1 create text-the-cast`, then put the id into `wrangler.jsonc`
 3. `npx wrangler secret put STATS_KEY` (any long random text)
 4. `npm run deploy`
 5. Numbers: `/api/stats?key=<STATS_KEY>`
