@@ -5,8 +5,8 @@ Get remote jobs straight from the employers' own job boards on **Greenhouse, Lev
 In December 2026 it covered **3,855 employers with about 49,000 open remote jobs**.
 
 - **Real apply links.** Each job links to the employer's own page.
-- **Remote only.** Lever and Ashby mark each job as remote or hybrid, and hybrid jobs are left out. Greenhouse has no such mark, so the location or title must say remote.
-- **Regions.** See where the person may live: US, Canada, UK, Europe, Latin America, Asia-Pacific or worldwide.
+- **Remote only.** Lever and Ashby mark each job as remote or hybrid, and hybrid jobs are left out. Greenhouse has no such mark, so the location must say remote, or the title must have a note such as "(Remote)".
+- **Regions.** See where the person may live: US, Canada, UK, Europe, Latin America, Middle East and Africa, Asia-Pacific or worldwide.
 - **Pay when the employer gives it.** As numbers, with currency and period.
 - **No login, no cookies, no proxies.**
 
@@ -23,7 +23,7 @@ In December 2026 it covered **3,855 employers with about 49,000 open remote jobs
 |---|---|
 | `keywords` | Keep jobs with one of these words in the title. Empty = all. |
 | `excludeKeywords` | Drop jobs with one of these words in the title. |
-| `regions` | `worldwide`, `us`, `canada`, `uk`, `europe`, `latam`, `apac`, `unspecified` |
+| `regions` | `worldwide`, `us`, `canada`, `uk`, `europe`, `latam`, `mea`, `apac`, `unspecified` |
 | `postedWithinDays` | Only jobs from this many last days. |
 | `maxItems` | Stop at this number of jobs. This is also your cost limit. |
 | `includeDescription` | Full description as plain text. On by default. |
@@ -60,7 +60,7 @@ Make a [schedule](https://docs.apify.com/platform/schedules) that runs once a da
 
 ## Price
 
-You pay per job in the results, and a very small fee per start. There is no monthly fee. A run without results costs only the start.
+You pay per job in the results, and one cent per start. There is no monthly fee. A run without results costs only the start.
 
 ## Good to know
 
@@ -69,7 +69,7 @@ You pay per job in the results, and a very small fee per start. There is no mont
 - Lever and Ashby do not give the company name, so it is made from the address of the board ("big-co" becomes "Big Co").
 - Many employers do not give pay. Those fields are then `null`.
 - Boards are read in a random order, so two small runs can return different jobs.
-- A rare search reads all boards and can take a few minutes.
+- A search with few matches reads all boards, which takes a few minutes.
 
 ## Is this allowed?
 

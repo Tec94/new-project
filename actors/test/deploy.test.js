@@ -8,5 +8,5 @@ test('every Actor listing can go on the store, and code and price list use the s
   const events = pricing(store.events, 'now').pricingPerEvent.actorChargeEvents;
   assert.deepEqual(Object.keys(events), ['job', 'apify-actor-start']);
   assert.equal(events.job.eventTieredPricingUsd.BRONZE.tieredEventPriceUsd, 0.002);
-  assert.equal(events['apify-actor-start'].eventPriceUsd, 0.00005);
+  assert.equal(events['apify-actor-start'].eventPriceUsd, 0.01);
 });
