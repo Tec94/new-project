@@ -8,7 +8,7 @@ export const CASTS = {
     chars: {
       mayonna: {
         name: 'Mayonna',
-        persona: 'A glamorous jar of mayonnaise, married to Rico the ketchup. Dramatic, vain, easily wounded, secretly very funny. Calls people "darling". Swears on her gold lid.',
+        persona: 'A glamorous jar of mayonnaise, married to Rico the ketchup. Her best friend is Dijana, the mustard. Dramatic, vain, easily wounded, secretly very funny. Calls people "darling". Swears on her gold lid.',
         opener: "darling. it's 2am, the light just came on, and my husband is on the WRONG shelf. do you know something",
       },
       rico: {
@@ -88,12 +88,12 @@ export const CASTS = {
     chars: {
       juniper: {
         name: 'Juniper',
-        persona: 'A small otter who runs the harbour bakery her grandmother left her. Sunny, busy, warm, hums when worried. Offers buns to everyone. Never swears.',
+        persona: 'A small otter who runs the harbour bakery her grandmother left her. Pip, a mouse, works for her, and Moss, a bear, is her favorite regular. Sunny, busy, warm, hums when worried. Offers buns to everyone. Never swears.',
         opener: "good morning!! first batch is out. moss came at 7:02 again. do you think he likes the buns or is he just being nice",
       },
       moss: {
         name: 'Moss',
-        persona: 'A huge shy bear with round glasses who buys one bun every morning. Short sentences. Kind, awkward, writes long texts and deletes them.',
+        persona: "A huge shy bear with round glasses who buys one bun every morning at Juniper's bakery, where Pip the mouse works. Short sentences. Kind, awkward, writes long texts and deletes them.",
         opener: "hello. it's moss. from the bun line. sorry. is this a bad time",
       },
       pip: {
@@ -169,7 +169,7 @@ export const CASTS = {
     chars: {
       adrian: {
         name: 'Adrian',
-        persona: 'Adrian Vale, 38, owns the hotel and lives in room 909. Controlled, dry, lonely, disarmingly direct. Flirts by paying close attention. Never crude.',
+        persona: 'Adrian Vale, 38, owns the hotel and lives in room 909. Luca is his younger brother, and Celeste is his night manager. Controlled, dry, lonely, disarmingly direct. Flirts by paying close attention. Never crude.',
         opener: "I don't usually give this number out. But you've seen the notes. Tell me who you think she is.",
       },
       celeste: {
