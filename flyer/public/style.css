@@ -1,0 +1,53 @@
+@font-face { font-family: Bricolage; src: url(font/bricolage.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+:root {
+  --sky: #dbe8ee; --card: #f6fafb; --ink: #0f2f3d; --soft: #46626e; --line: #a9c1cb;
+  --l1: #8a5a00; --l2: #b93e1f; --l3: #7d1717;
+  color-scheme: light; font: 17px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sky); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+main { max-width: 620px; margin: auto; padding: max(36px, env(safe-area-inset-top)) 20px 48px; display: grid; gap: 22px; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+h1, h2, h3 { font-family: Bricolage, system-ui, sans-serif; font-weight: 700; letter-spacing: -.02em; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(2.3rem, 11vw, 3.5rem); }
+h2 { font-size: clamp(1.8rem, 8vw, 2.5rem); }
+h3 { font-size: 1.2rem; letter-spacing: -.01em; }
+.lead { font-size: 1.1rem; max-width: 34ch; }
+.soft, footer { color: var(--soft); }
+footer { font-size: .88rem; display: grid; gap: 8px; max-width: 60ch; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+#result:focus { outline: 0; }
+
+form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+.field { position: relative; min-width: 0; }
+.field:nth-child(-n+2), .main, #error { grid-column: 1 / -1; }
+label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: 5px; }
+input { width: 100%; min-width: 0; height: 54px; padding: 0 14px; font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; appearance: none; }
+input::placeholder { color: var(--soft); }
+[role=listbox] { position: absolute; z-index: 2; inset: calc(100% + 4px) 0 auto; list-style: none; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 12px 30px #0f2f3d2e; }
+[role=option] { display: flex; gap: 12px; align-items: baseline; min-height: 48px; padding: 11px 14px; cursor: pointer; }
+[role=option][aria-selected=true] { background: var(--sky); }
+[role=option] b { font-family: Bricolage, sans-serif; width: 3.2ch; flex: none; }
+[role=option] span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.main { min-height: 56px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font: 700 1.1rem Bricolage, system-ui, sans-serif; cursor: pointer; touch-action: manipulation; transition: transform .12s ease-out; }
+.main:active { transform: scale(.98); }
+.main:disabled { background: var(--soft); cursor: default; transform: none; }
+#error { color: var(--l3); font-weight: 600; }
+#error:empty, #legal:empty { display: none; }
+
+#result { display: grid; gap: 20px; padding-top: 22px; border-top: 1.5px solid var(--line); }
+#result[hidden] { display: none; }
+.line { width: 100%; height: auto; display: block; overflow: visible; }
+.line path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.line .l1 { stroke: var(--l1); } .line .l2 { stroke: var(--l2); } .line .l3 { stroke: var(--l3); }
+.line text { font: 600 11px system-ui, sans-serif; fill: var(--soft); }
+.line rect { fill: var(--sky); transform-origin: right; animation: fly 1.4s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes fly { to { transform: scaleX(0); } }
+.steps { list-style: none; display: grid; }
+.steps li { display: grid; grid-template-columns: 6.6rem 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.steps time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.steps .l1 { color: var(--l1); } .steps .l2 { color: var(--l2); } .steps .l3 { color: var(--l3); }
+.pass { display: grid; gap: 14px; padding: 22px; border-radius: 16px; background: var(--card); }
+.pass ul { padding-left: 1.1em; display: grid; gap: 4px; }
+@media (min-width: 620px) { .field:nth-child(-n+2) { grid-column: auto; } main { padding-top: 64px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } .line rect { display: none; } }

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How bumpy is my flight?</title>
+<meta name="description" content="Type your route and takeoff time. See how bumpy your flight will be, in plain words.">
+<meta name="theme-color" content="#dbe8ee">
+<link rel="preload" href="font/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <h1>How bumpy is my flight?</h1>
+  <p class="lead">Turbulence feels worse when it surprises you. Look at yours before you board.</p>
+  <form id="form" autocomplete="off">
+    <div class="field"><label for="from">From</label>
+      <input id="from" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="from-list" placeholder="City or airport code" required>
+      <ul id="from-list" role="listbox" aria-label="Airports" hidden></ul></div>
+    <div class="field"><label for="to">To</label>
+      <input id="to" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="to-list" placeholder="City or airport code" required>
+      <ul id="to-list" role="listbox" aria-label="Airports" hidden></ul></div>
+    <div class="field"><label for="day">Day</label><input id="day" type="date" required></div>
+    <div class="field"><label for="clock">Takeoff, local time</label><input id="clock" type="time" required></div>
+    <button class="main" id="go">Check my flight</button>
+    <p id="error" role="alert"></p>
+  </form>
+  <section id="result" aria-live="polite" tabindex="-1" hidden></section>
+  <footer>
+    <p>We work this out from the US weather service's world forecast, four times a day. It assumes a direct route and usual cruise height. It is an estimate, not safety or medical advice.</p>
+    <p id="legal"></p>
+  </footer>
+</main>
+</body>
+</html>
