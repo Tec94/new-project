@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../src/worker.js';
-import { parts, needsCare, nightOf } from '../public/note.js';
+import { parts, needsCare, nightOf, tonight } from '../public/note.js';
 
 const here = (p) => new URL(`../${p}`, import.meta.url);
 
@@ -59,4 +59,12 @@ test('words about self-harm stop the note, heartbreak does not', () => {
 test('after midnight is still the same night', () => {
   assert.equal(nightOf(new Date(2026, 11, 23, 1, 0)), '2026-12-22');
   assert.equal(nightOf(new Date(2026, 11, 23, 22, 0)), '2026-12-23');
+});
+
+test('the night moves on with the first play, and counts as heard at the end', () => {
+  assert.deepEqual(tonight({ nights: [] }, 'a'), { night: 1, heard: 0, sky: 0 });
+  assert.deepEqual(tonight({ nights: ['a'] }, 'a'), { night: 1, heard: 0, sky: 1 });
+  assert.deepEqual(tonight({ nights: ['a'], done: 'a' }, 'a'), { night: 1, heard: 1, sky: 1 });
+  assert.deepEqual(tonight({ nights: ['a'], done: 'a' }, 'b'), { night: 2, heard: 1, sky: 1 });
+  assert.deepEqual(tonight({ nights: [...'abcdefgh'] }, 'i'), { night: 7, heard: 7, sky: 7 });
 });
