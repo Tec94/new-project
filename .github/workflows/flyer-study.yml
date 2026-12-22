@@ -1,0 +1,19 @@
+name: flyer study
+on:
+  push:
+    paths: [flyer/data/study.py, flyer/data/gfs.py, .github/workflows/flyer-study.yml]
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install eccodes==2.51.0 numpy airportsdata
+      - run: python flyer/test/test_data.py
+      - run: python -u flyer/data/study.py 10
+      - uses: actions/upload-artifact@v4
+        with: { name: samples, path: samples.csv }
