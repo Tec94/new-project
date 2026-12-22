@@ -1,0 +1,13 @@
+{
+  "categories": ["JOBS", "LEAD_GENERATION"],
+  "seoTitle": "Remote Jobs API: Greenhouse, Lever and Ashby",
+  "seoDescription": "Remote jobs live from employers' own job boards, with pay, region, description and apply link. $2 per 1,000 jobs. No login.",
+  "testInput": { "keywords": ["engineer"], "maxItems": 10 },
+  "events": {
+    "job": {
+      "title": "Job", "description": "One remote job in the results.",
+      "usd": { "FREE": 0.0025, "BRONZE": 0.002, "SILVER": 0.0017, "GOLD": 0.0014 }
+    },
+    "apify-actor-start": { "title": "Start", "description": "Start of a run.", "usd": 0.00005 }
+  }
+}
