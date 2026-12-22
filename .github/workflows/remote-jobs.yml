@@ -18,6 +18,6 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: |
           mkdir -p storage/key_value_stores/default
-          echo '{"keywords":["engineer"],"regions":["us","europe"],"postedWithinDays":14,"maxItems":200}' > storage/key_value_stores/default/INPUT.json
+          echo '{"keywords":["designer"],"regions":["us","europe"],"postedWithinDays":14,"maxItems":1000}' > storage/key_value_stores/default/INPUT.json
           /usr/bin/time -v npm start 2>&1 | grep -v "^\s.*: 0$" | tail -40
           node -e 'const fs=require("fs"),d="storage/datasets/default/";const r=fs.readdirSync(d).filter(f=>/^\d/.test(f)).map(f=>JSON.parse(fs.readFileSync(d+f)));const by={};for(const j of r)by[j.source]??={n:0,pay:0,text:0,sample:j},by[j.source].n++,by[j.source].pay+=!!j.salaryMax,by[j.source].text+=(j.description||"").length>300;for(const k in by)by[k].sample.description=by[k].sample.description?.slice(0,300);console.log(r.length,JSON.stringify(by,null,1))'
