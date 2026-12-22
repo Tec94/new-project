@@ -21,3 +21,9 @@ jobs:
           echo '{"keywords":["designer"],"regions":["us","europe"],"postedWithinDays":14,"maxItems":1000}' > storage/key_value_stores/default/INPUT.json
           /usr/bin/time -v npm start 2>&1 | grep -v "^\s.*: 0$" | tail -40
           node -e 'const fs=require("fs"),d="storage/datasets/default/";const r=fs.readdirSync(d).filter(f=>/^\d/.test(f)).map(f=>JSON.parse(fs.readFileSync(d+f)));const by={};for(const j of r)by[j.source]??={n:0,pay:0,text:0,sample:j},by[j.source].n++,by[j.source].pay+=!!j.salaryMax,by[j.source].text+=(j.description||"").length>300;for(const k in by)by[k].sample.description=by[k].sample.description?.slice(0,300);console.log(r.length,JSON.stringify(by,null,1))'
+      - if: always()
+        run: |
+          rm -rf storage; mkdir -p storage/key_value_stores/default
+          echo '{"regions":["unspecified"],"maxItems":4000,"includeDescription":false}' > storage/key_value_stores/default/INPUT.json
+          npm start 2>&1 | tail -3
+          node -e 'const fs=require("fs"),d="storage/datasets/default/";const c={};for(const f of fs.readdirSync(d).filter(f=>/^\d/.test(f))){const k=JSON.parse(fs.readFileSync(d+f)).locations.join(" | ").slice(0,60);c[k]=(c[k]||0)+1}console.log(Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,150).map(([k,n])=>n+" "+k).join(" ;; "))'
