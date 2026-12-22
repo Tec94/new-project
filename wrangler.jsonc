@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "text-the-cast",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "ai": { "binding": "AI" },
+  // database_id is filled in when the database is created (see README).
+  "d1_databases": [{ "binding": "DB", "database_name": "text-the-cast", "database_id": "", "migrations_dir": "migrations" }]
+}
