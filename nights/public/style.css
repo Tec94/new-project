@@ -47,7 +47,7 @@ button:disabled { opacity: .5; }
 .n4 { --a: #141f40; --b: #2f3869; --c: #6b5689; --d: #aa738d; }
 .n5 { --a: #1a274c; --b: #40467a; --c: #966992; --d: #dd938d; }
 .n6 { --a: #22305a; --b: #55588c; --c: #c48497; --d: #f8b88e; }
-.n7 { --a: #2f4474; --b: #5f6a9f; --c: #efb0a0; --d: #ffdfa8; }
+.n7 { --a: #2f4474; --b: #566196; --c: #efb0a0; --d: #ffdfa8; }
 .ground { position: absolute; inset: auto 0 0; height: var(--g); background: var(--bg); transition: transform var(--glow) var(--in-out); }
 [data-screen=listen] .ground { transform: translateY(calc(var(--g) - 214px)); }
 .roofs { position: absolute; bottom: calc(100% - 1px); left: 0; width: 100%; height: 120px; }
