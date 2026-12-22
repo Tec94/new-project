@@ -15,5 +15,3 @@ jobs:
       - run: pip install eccodes==2.51.0 numpy airportsdata
       - run: python flyer/test/test_data.py
       - run: python -u flyer/data/study.py 10
-      - uses: actions/upload-artifact@v4
-        with: { name: samples, path: samples.csv }
