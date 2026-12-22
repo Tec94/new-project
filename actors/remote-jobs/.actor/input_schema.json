@@ -1,0 +1,37 @@
+{
+  "title": "Remote jobs",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "keywords": {
+      "title": "Words in the job title", "type": "array", "editor": "stringList", "items": { "type": "string" },
+      "description": "A job is kept when its title has at least one of these words or phrases. Whole words, upper or lower case. Leave empty for all remote jobs.",
+      "prefill": ["engineer", "developer"]
+    },
+    "excludeKeywords": {
+      "title": "Leave out titles with", "type": "array", "editor": "stringList", "items": { "type": "string" },
+      "description": "A job is dropped when its title has one of these words or phrases, for example: intern, senior."
+    },
+    "regions": {
+      "title": "Where the person may live", "type": "array", "editor": "select", "uniqueItems": true,
+      "description": "Read from the location that the employer wrote. \"Not stated\" means that the employer wrote only \"Remote\". Leave empty for all.",
+      "items": {
+        "type": "string",
+        "enum": ["worldwide", "us", "canada", "uk", "europe", "latam", "apac", "unspecified"],
+        "enumTitles": ["Worldwide", "United States", "Canada", "United Kingdom", "Europe", "Latin America", "Asia-Pacific", "Not stated"]
+      }
+    },
+    "postedWithinDays": {
+      "title": "Posted in the last days", "type": "integer", "minimum": 1, "unit": "days",
+      "description": "Keep only jobs that were posted in this many days. For a daily schedule, use 1. Leave empty for any age."
+    },
+    "maxItems": {
+      "title": "Most jobs to return", "type": "integer", "minimum": 1, "default": 100,
+      "description": "The run stops at this number, so it is also your cost limit."
+    },
+    "includeDescription": {
+      "title": "Include the full description", "type": "boolean", "default": true,
+      "description": "Turn off for smaller and faster results. Greenhouse jobs then also have no pay and department."
+    }
+  }
+}

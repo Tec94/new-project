@@ -1,0 +1,31 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string", "description": "Stays the same between runs. Use it to find new jobs.", "example": "lever-1c0b9f3e" },
+      "title": { "type": "string", "description": "Job title.", "example": "Senior Backend Engineer" },
+      "company": { "type": "string", "description": "Employer name. For Lever and Ashby it comes from the address of the job board.", "example": "Acme" },
+      "locations": { "type": "array", "items": { "type": "string" }, "description": "Locations as the employer wrote them." },
+      "remoteRegions": { "type": "array", "items": { "type": "string" }, "description": "Regions found in the locations. Empty when the employer wrote none." },
+      "department": { "type": ["string", "null"], "description": "Department or team." },
+      "employmentType": { "type": ["string", "null"], "description": "For example Full-Time or Contract. Greenhouse does not give it." },
+      "salaryMin": { "type": ["number", "null"], "description": "Lowest pay, when the employer gives it." },
+      "salaryMax": { "type": ["number", "null"], "description": "Highest pay, when the employer gives it." },
+      "salaryCurrency": { "type": ["string", "null"], "description": "Currency code.", "example": "USD" },
+      "salaryPeriod": { "type": ["string", "null"], "description": "Pay is per year, month, week, day or hour." },
+      "postedAt": { "type": ["string", "null"], "description": "Date of posting (UTC)." },
+      "url": { "type": "string", "description": "The job on the employer's board." },
+      "applyUrl": { "type": "string", "description": "Direct link to apply." },
+      "source": { "type": "string", "description": "greenhouse, lever or ashby." },
+      "description": { "type": ["string", "null"], "description": "Full description as plain text." }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Jobs",
+      "transformation": { "fields": ["title", "company", "locations", "remoteRegions", "salaryMin", "salaryMax", "salaryCurrency", "salaryPeriod", "postedAt", "applyUrl"] },
+      "display": { "component": "table", "properties": { "postedAt": { "format": "date" }, "applyUrl": { "label": "Apply", "format": "link" } } }
+    }
+  }
+}
