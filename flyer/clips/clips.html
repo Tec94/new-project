@@ -27,7 +27,7 @@ const CLIPS = {
   'stomach-vs-plane': [
     [2.4, (s) => { clear(); text(['What my', 'stomach says', 'the plane did'], 260); line(upTo(ease(s * 1.3), (x) => 700 + 1300 * ease((x - 420) / 420) ** 2), RED); }],
     [2.8, (s) => { clear(); text(['What the plane', 'actually did'], 260); line(upTo(ease(s * 1.2), (x) => 860 + (Math.abs(x - 560) < 40 ? 26 * Math.cos((x - 560) / 40 * Math.PI / 2) : 0))); }],
-    [2.6, () => { clear(); text(['Rarely over', '20 feet, even in', 'strong turbulence.'], 260); line(upTo(1, (x) => 860 + (Math.abs(x - 560) < 40 ? 26 * Math.cos((x - 560) / 40 * Math.PI / 2) : 0))); text(['Source: airline pilot Patrick Smith'], 1000, 42, SOFT, 500); }],
+    [2.6, () => { clear(); text(['Rarely over', '20 feet. Even in', 'strong bumps.'], 260); line(upTo(1, (x) => 860 + (Math.abs(x - 560) < 40 ? 26 * Math.cos((x - 560) / 40 * Math.PI / 2) : 0))); text(['Source: airline pilot Patrick Smith'], 1000, 42, SOFT, 500); }],
     end(['The worst part', 'is not knowing', 'when it comes.'], ['So look before you board.', 'Link in bio.']),
   ],
   'one-pixel': [
