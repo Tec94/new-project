@@ -15,6 +15,13 @@ Type a route and takeoff time, see how bumpy the flight will be. A static page: 
     npx serve flyer/public
     node --test flyer/test/*.test.js && python flyer/test/test_data.py
 
+## Publish
+
+    python flyer/data/build.py
+    npx wrangler deploy -c flyer/wrangler.jsonc
+
+The maps reach 5 days ahead, so an old copy stops giving forecasts.
+
 ## How good is the score?
 
 `data/study.py` learns from 13,064 US pilot reports (12 to 22 December 2026) and is checked on 10,300 from other days:
