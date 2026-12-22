@@ -45,7 +45,7 @@ Answer with one JSON object and nothing else:
 - look: 3 to 8 words that identify the character.
 - persona: one or two sentences on who they are and how they talk.
 - opener: the first text they would send the viewer after this video. Under 25 words. It must not reveal a secret.
-- facts: what THIS character saw, heard, said or did in this video, written as "You ...". One event per fact, at most 8.
+- facts: what THIS character saw, heard, said or did in this video, written TO this character, so "you" is always this character and everyone else has a name. For Mango: "You kissed Kiwi by the pool." Never "me" or "I". One event per fact, at most 8.
 
 THE MOST IMPORTANT RULE: a character knows only what happened while they were present and able to notice it. If something is done or said behind a character's back, leave it out of their facts completely. Do not write that they are unaware of it.`;
 }
