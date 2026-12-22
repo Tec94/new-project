@@ -32,8 +32,8 @@ await eachLimit(todo, 25, async ({ source, slug }) => {
       if (detail) job = addDetail(job, detail);
     }
     if (!input.includeDescription) job.description = null;
-    const { eventChargeLimitReached } = await Actor.pushData(job, 'job');
-    if (eventChargeLimitReached) { full = true; return; }
+    const { eventChargeLimitReached, chargedCount } = await Actor.pushData(job, 'job');
+    if (eventChargeLimitReached) { full = true; if (!chargedCount) found--; return; }
   }
 });
 
