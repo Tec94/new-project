@@ -130,7 +130,8 @@ async function link(req, env) {
     const r = await fetch(player.oembed + encodeURIComponent(url.href), { signal: AbortSignal.timeout(5000) }).catch(() => null);
     if (r?.ok) info = await r.json().catch(() => ({}));
   }
-  const author = str(info.author_name, 100);
+  // TikTok's preview can come back without a name, but a full link holds the creator's handle.
+  const author = str(info.author_name, 100) || (url.pathname.match(/^\/(@[\w.-]{1,40})\//)?.[1] ?? '');
   await env.DB.prepare('INSERT OR IGNORE INTO links (at, visitor, url, author) VALUES (?1, ?2, ?3, ?4)')
     .bind(new Date().toISOString(), str(b.v, 40), url.origin + url.pathname + (url.searchParams.has('v') ? `?v=${url.searchParams.get('v')}` : ''), author).run();
   return json({ title: str(info.title, 200), author });

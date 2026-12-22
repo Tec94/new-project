@@ -102,6 +102,8 @@ test('links: only the three sites, saved once, preview only', async (t) => {
   assert.deepEqual(await call(env, '/api/link', { v: 'a', url }), { status: 200, title: 'Ep 1', author: 'fruit' });
   await call(env, '/api/link', { v: 'a', url });
   assert.deepEqual({ ...env.db.prepare('SELECT visitor, url, author FROM links').get() }, { visitor: 'a', url: 'https://www.tiktok.com/@fruit/video/1', author: 'fruit' });
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ title: '' }));
+  assert.deepEqual(await call(env, '/api/link', { v: 'b', url }), { status: 200, title: '', author: '@fruit' }, 'an empty preview falls back to the handle');
   assert.ok(asked.every((u) => u.startsWith('https://www.tiktok.com/oembed?url=')));
 });
 
