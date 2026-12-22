@@ -1,0 +1,25 @@
+name: apify store
+on:
+  push:
+    branches: [main]
+    paths: [actors/**, .github/workflows/apify.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: apify-store
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+    steps:
+      - if: env.APIFY_TOKEN == ''
+        run: echo "::warning::No APIFY_TOKEN secret yet, so nothing is published. Add it, then run this job again."
+      - if: env.APIFY_TOKEN != ''
+        uses: actions/checkout@v5
+      - if: env.APIFY_TOKEN != ''
+        uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: env.APIFY_TOKEN != ''
+        run: node actors/deploy.mjs remote-jobs
