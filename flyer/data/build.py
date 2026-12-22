@@ -1,6 +1,6 @@
 """Writes the forecast the page reads: python flyer/data/build.py   (needs numpy, eccodes, airportsdata)
 
-public/data/<n>.gz    three 361x720 byte maps: roughness x10, wind gust x4 (m/s), thunderstorm rain x20 (mm/h)
+public/data/<n>.gz    three 361x720 byte maps: roughness x40, wind gust x4 (m/s), thunderstorm rain x20 (mm/h)
 public/data/meta.json when the model ran, and the hour of each file
 public/airports.json  [code, city, name, lat, lon, time zone]
 """
@@ -16,9 +16,8 @@ GUST, STORM = ('GUST', 'surface'), ('CPRAT', 'surface')
 
 
 def pack(f):
-    # shortcut: worst layer between 350 and 200 hPa, for every plane. Use the real cruise height when a flight gives one.
-    rough = np.max([r for p, r in gfs.roughness(f) if 200 < p < 350], axis=0)
-    maps = [rough * 10, f[GUST] * 4, f[STORM] * 3600 * 20]
+    # shortcut: the same cruise height for every plane. Knowing the real height tells rough from smooth a little better.
+    maps = [gfs.roughness(f) * 40, f[GUST] * 4, f[STORM] * 3600 * 20]
     return gzip.compress(np.stack([np.clip(np.rint(m), 0, 255) for m in maps]).astype(np.uint8).tobytes(), 9, mtime=0)
 
 
@@ -46,7 +45,7 @@ if __name__ == '__main__':
     run = newest_run()
     (OUT / 'data').mkdir(exist_ok=True)
     for n, hour in enumerate(HOURS):
-        (OUT / 'data' / f'{n}.gz').write_bytes(pack(gfs.fields(run, hour, gfs.WIND | {GUST, STORM})))
+        (OUT / 'data' / f'{n}.gz').write_bytes(pack(gfs.fields(run, hour, gfs.AIR | {GUST, STORM})))
     (OUT / 'data' / 'meta.json').write_text(json.dumps({'run': run.isoformat(), 'hours': list(HOURS)}))
     airports()
     print('built from the', run, 'run')

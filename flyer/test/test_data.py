@@ -11,16 +11,19 @@ assert gfs.spans(idx, {('GUST', 'surface'), ('CPRAT', 'surface')}) == {('GUST', 
 try: gfs.spans(idx, {('TMP', '250 mb')}); raise SystemExit('a missing field must fail')
 except KeyError: pass
 
-# Still air is smooth. A jet stream is rough at its edge and smooth far away.
+# A jet stream is rough at its edge and calm far away.
 shape = (361, 720)
-f = {(n, f'{p} mb'): np.zeros(shape) for n in ('UGRD', 'VGRD') for p in gfs.LEVELS}
-f |= {('HGT', f'{p} mb'): np.full(shape, 44330.8 * (1 - (p / 1013.25) ** 0.1903)) for p in gfs.LEVELS}
-assert max(r.max() for _, r in gfs.roughness(f)) == 0
-lat = 90 - 0.5 * np.arange(361)
-for p in gfs.LEVELS:
-    f['UGRD', f'{p} mb'] = np.tile(70 * np.exp(-((lat - 40) / 4) ** 2 - ((p - 225) / 90) ** 2)[:, None], (1, 720))
-rough = np.max([r for _, r in gfs.roughness(f)], axis=0)
-assert rough[100 - 6:100 + 7].max() > 4 > 0.1 > rough[180:200].max(), rough[:, 0].max()
+lat = np.tile((90 - 0.5 * np.arange(361))[:, None], (1, 720))
+f = {}
+for p, t in ((300, 228), (250, 221), (200, 216)):
+    f['HGT', f'{p} mb'] = np.full(shape, 44330.8 * (1 - (p / 1013.25) ** 0.1903))
+    f['TMP', f'{p} mb'] = np.full(shape, float(t))
+    f['UGRD', f'{p} mb'] = 70 * np.exp(-((lat - 40) / 4) ** 2 - ((p - 225) / 45) ** 2)
+    f['VGRD', f'{p} mb'] = 0.3 * f['UGRD', f'{p} mb']  # so the air also spreads
+rough = gfs.roughness(f)
+assert rough[94:107].max() > 1.01 > 0 > rough[180:200].max(), (rough[94:107].max(), rough[180:200].max())
+a = np.zeros(shape); a[0, 0] = a[200, 719] = 1
+assert gfs.worst9(a).sum() == 6 + 9 and gfs.worst9(a)[1, 719] == 1
 
 f |= {build.GUST: np.full(shape, 10.0), build.STORM: np.full(shape, 1 / 3600)}
 maps = np.frombuffer(gzip.decompress(build.pack(f)), np.uint8).reshape(3, 361, 720)

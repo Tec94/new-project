@@ -1,7 +1,5 @@
 name: flyer study
-on:
-  push:
-    paths: [flyer/data/study.py, flyer/data/gfs.py, .github/workflows/flyer-study.yml]
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
@@ -9,8 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: { python-version: '3.13' }
-      - run: pip install eccodes==2.51.0 numpy airportsdata
+      - run: pip install eccodes==2.51.0 numpy
       - run: python -u flyer/data/study.py

@@ -75,3 +75,12 @@ def signs(f):
         stable = np.maximum(9.81 * (warm - cold) / ((cold + warm) / 2) / dz, 1e-6)
         both.append([worst9(x) for x in (np.maximum(0, shear * (stretch - spread) * 1e7), shear ** 2 / stable, stretch * 1e5, np.abs(spread) * 1e5)])
     return np.log(np.mean(both, axis=0) + np.array([0.5, 0.02, 0.5, 0.1])[:, None, None])
+
+
+# From study.py, 22 Dec 2026: 13,064 US pilot reports of 12 to 22 December.
+WEIGHTS = [-0.695, 0.098, 0.686, 0.352, 0.793]
+
+
+def roughness(f):
+    """Higher is rougher. About 1 is unsettled, 2 is bumpy. flight.js has the limits."""
+    return WEIGHTS[0] + np.tensordot(WEIGHTS[1:], signs(f), 1)

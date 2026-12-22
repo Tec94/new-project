@@ -30,8 +30,8 @@ test('reads between grid points and across longitude 0', () => {
 test('still air is smooth and rough air is only counted at cruise height', async () => {
   const go = (m) => forecast(JFK, LHR, new Date('2026-12-22T12:00Z'), meta, async () => m);
   const calm = await go(maps({ 1: 20 }));
-  assert.deepEqual([calm.patches.length, headline(calm), calm.landing], [0, 'Smooth all the way.', 5]);
-  const bad = await go(maps({ 0: 80 }));
+  assert.deepEqual([calm.patches.length, headline(calm), calm.landing], [0, 'Looks calm.', 5]);
+  const bad = await go(maps({ 0: 90 }));
   assert.deepEqual([bad.patches.length, bad.patches[0].level, bad.patches[0].start, bad.samples.at(-1).level], [1, 2, 20, 0]);
   const storm = await go(maps({ 2: 40 }));
   assert.equal(storm.patches[0].storm, true);

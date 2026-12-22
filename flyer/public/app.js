@@ -97,17 +97,17 @@ function picture(f) {
   out += `<path class="l${was}" d="${d}"/>`;
   const step = [30, 60, 120, 180, 240].find((s) => f.total / s < 5) ?? 300;
   for (let m = step; m < f.total - step * 0.7; m += step) out += `<text x="${x(m)}" y="${H - 4}" text-anchor="middle">${duration(m)}</text>`;
-  return `<svg class="line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your flight as a line. It is flat where the air is smooth.">${out}
+  return `<svg class="line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your flight as a line. It is flat where the air looks calm.">${out}
     <text x="0" y="${H - 4}">Takeoff</text><text x="${W}" y="${H - 4}" text-anchor="end">Landing</text><rect x="-4" y="0" width="${W + 8}" height="${H - 20}"/></svg>`;
 }
 
 function render(f, from, to, flight) {
   const bumpy = f.patches.reduce((n, p) => n + p.end - p.start, 0);
   const paid = hasPass(flight);
-  const facts = bumpy ? `About ${duration(bumpy)} of bumps in a flight of ${duration(f.total)}.` : `${duration(f.total)} in the air, and nothing on your route that you should notice much.`;
+  const facts = bumpy ? `The air looks unsettled for about ${duration(bumpy)} of your ${duration(f.total)} in the air.` : `About ${duration(f.total)} in the air, and no unsettled air on your route. A few bumps can still happen on any flight.`;
   const steps = [
     `<li><time>Takeoff</time><div>${wind(f.takeoff)}.</div></li>`,
-    ...f.patches.map((p) => `<li><time>${duration(p.start)} in</time><div><h3 class="l${p.level}">${duration(p.end - p.start)}, ${WORDS[p.level]}</h3><p>${FEEL[p.level]}${p.storm ? ' Storm clouds are likely near here. Pilots go around them, so you may turn a little.' : ''}</p></div></li>`),
+    ...f.patches.map((p) => `<li><time>About ${duration(p.start)} in</time><div><h3 class="l${p.level}">${WORDS[p.level][0].toUpperCase()}${WORDS[p.level].slice(1)}</h3><p class="soft">for about ${duration(p.end - p.start)}</p><p>${FEEL[p.level]}${p.storm ? ' Storm clouds are likely near here. Pilots go around them, so you may turn a little.' : ''}</p></div></li>`),
     `<li><time>Landing</time><div>${wind(f.landing)}.</div></li>`,
   ].join('');
   $('result').innerHTML = `
@@ -116,8 +116,8 @@ function render(f, from, to, flight) {
     <p>${facts}</p>
     ${paid || !bumpy ? `${picture(f)}<ol class="steps">${steps}</ol><p class="soft">Forecasts change. Check again on the day you fly.</p>` : `
     <div class="pass">
-      <h3>Know exactly when it comes</h3>
-      <ul><li>The minute each bumpy part starts and ends</li><li>What each part will feel like</li><li>The wind at takeoff and landing</li><li>New forecasts until you take off</li></ul>
+      <h3>Know which part to expect it</h3>
+      <ul><li>The parts of your flight where bumps are likely</li><li>What it would feel like</li><li>The wind at takeoff and landing</li><li>A new forecast every 6 hours until you take off</li></ul>
       <button class="main" id="buy" ${payLink ? '' : 'disabled'}>${payLink ? `Show my flight, ${price}` : 'Opens soon'}</button>
       <p class="soft">For this one flight. You pay once. Nothing renews.</p>
     </div>`}`;

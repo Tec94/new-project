@@ -1,4 +1,4 @@
-"""Finds the weights of the roughness score and checks them on other days: python flyer/data/study.py
+"""Finds gfs.WEIGHTS and checks them on other days: python flyer/data/study.py
 Pilot reports: Iowa State's archive of US PIREPs. They say little about the sky outside the US."""
 import csv, re, sys
 from collections import defaultdict

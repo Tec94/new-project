@@ -32,6 +32,7 @@ input::placeholder { color: var(--soft); }
 .main { min-height: 56px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font: 700 1.1rem Bricolage, system-ui, sans-serif; cursor: pointer; touch-action: manipulation; transition: transform .12s ease-out; }
 .main:active { transform: scale(.98); }
 .main:disabled { background: var(--soft); cursor: default; transform: none; }
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 #error { color: var(--l3); font-weight: 600; }
 #error:empty, #legal:empty { display: none; }
 

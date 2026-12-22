@@ -1,9 +1,10 @@
 /** Route and forecast math. No page code here, so node can test it. */
 const RAD = Math.PI / 180;
 export const EVERY = 5; // minutes between samples
-export const WORDS = ['smooth', 'light bumps', 'bumpy', 'rough'];
-// shortcut: textbook limits of the Ellrod index. Set them from the pilot-report study before anyone pays.
-const LIMITS = [3, 6, 10];
+export const WORDS = ['calm', 'some bumps possible', 'bumps likely', 'strong bumps likely'];
+// They flag 31%, 9% and 2% of the US sky. Checked on 10,300 pilot reports from days the score had not seen (data/study.py):
+// six hours ahead the first limit flags 71% of the moderate, 82% of the severe and 33% of the smooth reports.
+const LIMITS = [1.01, 1.91, 2.62];
 const CLIMB = 20, DESCENT = 25; // minutes near the ground, where this index says nothing
 const STORM = 1; // mm/h of thunderstorm rain
 
@@ -61,7 +62,7 @@ export async function forecast(from, to, depart, meta, getMap) {
   const samples = [];
   for (let minute = 0; minute <= total; minute += EVERY) {
     const spot = along(from, to, minute / total);
-    const rough = await value(0, spot, minute) / 10, storm = await value(2, spot, minute) / 20 >= STORM;
+    const rough = await value(0, spot, minute) / 40, storm = await value(2, spot, minute) / 20 >= STORM;
     const cruising = minute >= CLIMB && minute <= total - DESCENT;
     const air = cruising ? LIMITS.filter((l) => rough >= l).length : 0;
     samples.push({ minute, level: cruising && storm ? Math.max(1, air) : air, storm: storm && cruising });
@@ -88,9 +89,6 @@ export const duration = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${
 export const wind = (gust) => (gust < 10 ? 'Calm to normal wind' : gust < 16 ? 'Gusty, so expect some wobble' : 'Strong gusts, so expect a bumpy few minutes');
 
 export function headline({ patches: p }) {
-  if (!p.length) return 'Smooth all the way.';
-  const worst = Math.max(...p.map((x) => x.level));
-  const n = p.length === 1 ? 'one' : p.length;
-  if (worst === 1) return `Mostly smooth, with ${n} lightly bumpy ${p.length === 1 ? 'part' : 'parts'}.`;
-  return worst === 2 ? `Smooth, then ${n} bumpy ${p.length === 1 ? 'part' : 'parts'}.` : 'Some rough air on this one.';
+  // Never a promise: the forecast misses some bumps.
+  return ['Looks calm.', 'Mostly calm. Some bumps possible.', 'Some bumps likely.', 'Strong bumps likely.'][Math.max(0, ...p.map((x) => x.level))];
 }
