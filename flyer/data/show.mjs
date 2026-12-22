@@ -11,6 +11,6 @@ for (const route of ['JFK-LHR', 'LAX-JFK', 'DEN-ORD', 'ATL-MCO', 'SEA-SFO', 'FRA
   const [a, b] = route.split('-').map((c) => airports[c]);
   const f = await forecast(a, b, depart, meta, async (n) => gunzipSync(file(`data/${n}.gz`)));
   f.samples.forEach((s) => total[s.level]++);
-  console.log(route, `${f.total} min`, headline(f), f.patches.map((p) => `${p.start}-${p.end} ${WORDS[p.level]}${p.storm ? ' +storm' : ''}`).join('; '), `gusts ${f.takeoff.toFixed(0)}/${f.landing.toFixed(0)} m/s`);
+  console.log(route, `${f.total} min`, headline(f), f.patches.map((p) => `${p.start}-${p.end} ${WORDS[p.level]}${p.peak > p.level ? `, ${WORDS[p.peak]} at ${p.peakAt} for ${p.peakFor}` : ''}${p.storm ? ' +storm' : ''}`).join('; '), `gusts ${f.takeoff.toFixed(0)}/${f.landing.toFixed(0)} m/s`);
 }
 console.log('minutes calm / possible / likely / strong:', total.map((n) => n * 5).join(' / '));

@@ -46,6 +46,7 @@ summary { min-height: 44px; display: flex; align-items: center; cursor: pointer;
 @keyframes fly { to { transform: scaleX(0); } }
 .steps { list-style: none; display: grid; }
 .steps li { display: grid; grid-template-columns: 6.6rem 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.steps p + p { margin-top: 6px; }
 .steps time { font-weight: 600; font-variant-numeric: tabular-nums; }
 .steps .l1 { color: var(--l1); } .steps .l2 { color: var(--l2); } .steps .l3 { color: var(--l3); }
 .pass { display: grid; gap: 14px; padding: 22px; border-radius: 16px; background: var(--card); }

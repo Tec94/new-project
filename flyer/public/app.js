@@ -104,10 +104,11 @@ function picture(f) {
 function render(f, from, to, flight) {
   const bumpy = f.patches.reduce((n, p) => n + p.end - p.start, 0);
   const paid = hasPass(flight);
-  const facts = bumpy ? `The air looks unsettled for about ${duration(bumpy)} of your ${duration(f.total)} in the air.` : `About ${duration(f.total)} in the air, and no unsettled air on your route. A few bumps can still happen on any flight.`;
+  const strong = f.patches.filter((p) => p.peak === 3).reduce((n, p) => n + p.peakFor, 0);
+  const facts = bumpy ? `The air looks unsettled for about ${duration(bumpy)} of your ${duration(f.total)} in the air.${strong ? ` The strongest part is about ${duration(strong)}.` : ''}` : `About ${duration(f.total)} in the air, and no unsettled air on your route. A few bumps can still happen on any flight.`;
   const steps = [
     `<li><time>Takeoff</time><div>${wind(f.takeoff)}.</div></li>`,
-    ...f.patches.map((p) => `<li><time>About ${duration(p.start)} in</time><div><h3 class="l${p.level}">${WORDS[p.level][0].toUpperCase()}${WORDS[p.level].slice(1)}</h3><p class="soft">for about ${duration(p.end - p.start)}</p><p>${FEEL[p.level]}${p.storm ? ' Storm clouds are likely near here. Pilots go around them, so you may turn a little.' : ''}</p></div></li>`),
+    ...f.patches.map((p) => `<li><time>About ${duration(p.start)} in</time><div><h3 class="l${p.level}">${WORDS[p.level][0].toUpperCase()}${WORDS[p.level].slice(1)}</h3><p class="soft">for about ${duration(p.end - p.start)}</p><p>${FEEL[p.level]}</p>${p.peak > p.level ? `<p><b>${WORDS[p.peak][0].toUpperCase()}${WORDS[p.peak].slice(1)}</b> about ${duration(p.peakAt)} in, for ${duration(p.peakFor)}. ${FEEL[p.peak]}</p>` : ''}${p.storm ? '<p>Storm clouds are likely near here. Pilots go around them, so you may turn a little.</p>' : ''}</div></li>`),
     `<li><time>Landing</time><div>${wind(f.landing)}.</div></li>`,
   ].join('');
   $('result').innerHTML = `

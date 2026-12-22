@@ -73,16 +73,22 @@ export async function forecast(from, to, depart, meta, getMap) {
   };
 }
 
-/** Joins samples that are not smooth into stretches. A gap of one sample does not split a stretch. */
+/** Joins samples that are not calm into stretches. A gap of one sample does not split a stretch.
+ *  level is the usual one in the stretch and peak the strongest, so five strong minutes do not paint three hours red. */
 export function patches(samples) {
   const out = [];
   for (const s of samples.filter((x) => x.level)) {
     const last = out.at(-1);
-    if (last && s.minute - last.end <= EVERY) {
-      last.end = s.minute + EVERY; last.level = Math.max(last.level, s.level); last.storm ||= s.storm;
-    } else out.push({ start: s.minute, end: s.minute + EVERY, level: s.level, storm: s.storm });
+    if (last && s.minute - last.at(-1).minute <= 2 * EVERY) last.push(s); else out.push([s]);
   }
-  return out;
+  return out.map((p) => {
+    const peak = Math.max(...p.map((s) => s.level));
+    const strongest = p.filter((s) => s.level === peak);
+    return {
+      start: p[0].minute, end: p.at(-1).minute + EVERY, level: p.map((s) => s.level).sort()[p.length >> 1],
+      peak, peakAt: strongest[strongest.length >> 1].minute, peakFor: strongest.length * EVERY, storm: p.some((s) => s.storm),
+    };
+  });
 }
 
 export const duration = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`).replaceAll(' ', '\u00a0');
@@ -90,5 +96,5 @@ export const wind = (gust) => (gust < 10 ? 'Calm to normal wind' : gust < 16 ? '
 
 export function headline({ patches: p }) {
   // Never a promise: the forecast misses some bumps.
-  return ['Looks calm.', 'Mostly calm. Some bumps possible.', 'Some bumps likely.', 'Strong bumps likely.'][Math.max(0, ...p.map((x) => x.level))];
+  return ['Looks calm.', 'Mostly calm. Some bumps possible.', 'Some bumps likely.', 'Bumps likely, maybe strong ones.'][Math.max(0, ...p.map((x) => x.peak))];
 }

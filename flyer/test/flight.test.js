@@ -43,8 +43,8 @@ test('says nothing about a flight outside the forecast', async () => {
   }
 });
 
-test('joins neighbours and keeps the worst level', () => {
-  const s = [0, 1, 3, 1, 0, 0, 1].map((level, i) => ({ minute: i * 5, level, storm: false }));
-  assert.deepEqual(patches(s).map((p) => [p.start, p.end, p.level]), [[5, 20, 3], [30, 35, 1]]);
+test('joins neighbours and names the strongest part apart', () => {
+  const s = [0, 1, 3, 1, 0, 1, 0, 0, 1].map((level, i) => ({ minute: i * 5, level, storm: false }));
+  assert.deepEqual(patches(s).map((p) => [p.start, p.end, p.level, p.peak, p.peakAt, p.peakFor]), [[5, 30, 1, 3, 10, 5], [40, 45, 1, 1, 40, 5]]);
   assert.equal(duration(60), '1\u00a0h'); assert.equal(duration(95), '1\u00a0h\u00a035\u00a0min');
 });
