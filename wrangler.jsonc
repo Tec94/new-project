@@ -5,6 +5,6 @@
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public" },
   "ai": { "binding": "AI" },
-  // database_id is filled in when the database is created (see README).
-  "d1_databases": [{ "binding": "DB", "database_name": "text-the-cast", "database_id": "", "migrations_dir": "migrations" }]
+  // Not a secret: the id works only with a login to the account.
+  "d1_databases": [{ "binding": "DB", "database_name": "text-the-cast", "database_id": "d5d94500-e097-412a-8352-3909329cc644", "migrations_dir": "migrations" }]
 }
