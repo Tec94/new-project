@@ -1,0 +1,18 @@
+name: flyer data
+on:
+  push:
+    paths: [flyer/data/**, flyer/public/flight.js, .github/workflows/flyer-data.yml]
+permissions:
+  contents: read
+jobs:
+  real-weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: pip install eccodes==2.51.0 numpy airportsdata
+      - run: python flyer/test/test_data.py
+      - run: python flyer/data/build.py && du -ch flyer/public/data | tail -1 && ls -l flyer/public/data | head -4
+      - run: node flyer/data/show.mjs
