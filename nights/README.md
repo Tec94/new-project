@@ -4,6 +4,7 @@ One page for people who cannot stop thinking about someone. She says what she wa
 It runs in its own worker, apart from the soap in the folder above.
 
 - `public/`: the page. No build step. What visitors write stays in their browser.
+  The colors and the motion rules are in `DESIGN.md`. The font is Newsreader (`public/fonts/OFL.txt`).
 - `public/audio/`: the recorded parts. A note is four parts in a row, chosen by the answers (`public/note.js`). No AI runs per visitor, so a busy day costs nothing.
 - `src/worker.js`: counts the steps, one row per person and step.
 - `clips/scripts.json`: the 14 clips. `clips/note.json`: the words of the voice note.
