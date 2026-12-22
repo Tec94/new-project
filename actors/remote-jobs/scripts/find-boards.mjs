@@ -1,5 +1,6 @@
 // Finds employers' job boards in the public Common Crawl index and keeps those with a remote job now.
 // Run it where the network is open: node scripts/find-boards.mjs   (the "remote jobs boards" workflow does this)
+// Run it again each month: employers open and close boards.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';

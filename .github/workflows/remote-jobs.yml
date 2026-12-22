@@ -21,8 +21,3 @@ jobs:
           chmod -R 777 storage
           time docker run --memory 1g --memory-swap 1g --cpus 0.25 -v "$PWD/storage:/usr/src/app/storage" actor 2>&1 | tail -8
           node -e 'const fs=require("fs"),d="storage/datasets/default/";const r=fs.readdirSync(d).filter(f=>/^\d/.test(f)).map(f=>JSON.parse(fs.readFileSync(d+f)));const by={};for(const j of r){const b=by[j.source]??={jobs:0,pay:0,text:0};b.jobs++;b.pay+=!!j.salaryMax;b.text+=(j.description||"").length>300}console.log(by);if(Object.keys(by).length<3)throw Error("A source has no jobs")'
-      - run: |
-          node --input-type=module -e '
-          import {SOURCES,eachLimit} from "./src/boards.js";import fs from "fs";const c={};
-          const b=JSON.parse(fs.readFileSync("boards.json"));const t=Object.entries(b).flatMap(([s,l])=>l.map(x=>[s,x])).sort(()=>Math.random()-.5);
-          await eachLimit(t,25,async([s,x])=>{let k;try{const r=await fetch(SOURCES[s].url(x),{signal:AbortSignal.timeout(20000)});await r.text();k=r.status+(r.headers.get("retry-after")?" retry-after "+r.headers.get("retry-after"):"")}catch(e){k=e.name+" "+(e.cause?.code??"")}k=s+" "+k;c[k]=(c[k]||0)+1;if(!k.includes("200")&&c[k]<4)console.log(k,x)});console.log(c)'
