@@ -3,6 +3,6 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public" },
-  // database_id is filled in when the database is created (see README).
-  "d1_databases": [{ "binding": "DB", "database_name": "seven-nights", "database_id": "", "migrations_dir": "migrations" }]
+  // Not a secret: the id works only with a login to the account.
+  "d1_databases": [{ "binding": "DB", "database_name": "seven-nights", "database_id": "2409b68a-b4ba-447c-a7bc-437ebbea0edd", "migrations_dir": "migrations" }]
 }
