@@ -1,0 +1,16 @@
+{
+  "actorSpecification": 1,
+  "name": "remote-jobs-from-employers",
+  "title": "Remote Jobs from Employer Career Pages",
+  "description": "Remote jobs read live from employers' own Greenhouse, Lever and Ashby job boards. Filter by title, region and age. Get pay, description and a direct apply link. No login, no proxies.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "minMemoryMbytes": 1024,
+  "maxMemoryMbytes": 1024,
+  "defaultMemoryMbytes": 1024,
+  "dockerfile": "./Dockerfile",
+  "readme": "../README.md",
+  "inputSchema": "./input_schema.json",
+  "outputSchema": "./output_schema.json",
+  "storages": { "dataset": "./dataset_schema.json" }
+}
