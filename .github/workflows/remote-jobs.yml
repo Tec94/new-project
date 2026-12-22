@@ -1,0 +1,23 @@
+name: remote jobs live
+on:
+  push:
+    branches: ['o/**']
+    paths: [actors/remote-jobs/src/**, actors/remote-jobs/boards.json, .github/workflows/remote-jobs.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: actors/remote-jobs, shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+      # 1 GB and a quarter of a core: the same limits as on Apify.
+      - run: docker build -qt actor -f .actor/Dockerfile .
+      - run: |
+          mkdir -p storage/key_value_stores/default
+          echo '{"keywords":["designer"],"regions":["us","europe"],"postedWithinDays":14,"maxItems":1000}' > storage/key_value_stores/default/INPUT.json
+          chmod -R 777 storage
+          time docker run --memory 1g --memory-swap 1g --cpus 0.25 -v "$PWD/storage:/usr/src/app/storage" actor 2>&1 | tail -8
+          node -e 'const fs=require("fs"),d="storage/datasets/default/";const r=fs.readdirSync(d).filter(f=>/^\d/.test(f)).map(f=>JSON.parse(fs.readFileSync(d+f)));const by={};for(const j of r){const b=by[j.source]??={jobs:0,pay:0,text:0};b.jobs++;b.pay+=!!j.salaryMax;b.text+=(j.description||"").length>300}console.log(by);if(Object.keys(by).length<3)throw Error("A source has no jobs")'
