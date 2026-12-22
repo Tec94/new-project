@@ -5,9 +5,9 @@ import eccodes
 import numpy as np
 
 BUCKET = 'https://noaa-gfs-bdp-pds.s3.amazonaws.com'
-LEVELS = [400, 350, 300, 250, 200, 150]  # hPa: about 24,000 to 45,000 ft
+CRUISE = [(300, 250), (250, 200)]  # pairs of model levels, hPa
 DEG = 0.5
-WIND = {(n, f'{p} mb') for n in ('UGRD', 'VGRD', 'HGT') for p in LEVELS}
+AIR = {(n, f'{p} mb') for n in ('UGRD', 'VGRD', 'HGT', 'TMP') for p in (300, 250, 200)}
 
 
 def get(url, span=None):
@@ -53,14 +53,25 @@ ddx = lambda f: (np.roll(f, -1, 1) - np.roll(f, 1, 1)) / (2 * DX)
 ddy = lambda f: -np.gradient(f, DY, axis=0)
 
 
-def roughness(f):
-    """Ellrod index TI2 (1e-7 / s2) for each pair of levels: wind that changes with height, times air that is being stretched.
-    The standard sign of clear-air turbulence. Returns [(middle pressure, array)]."""
-    out = []
-    for low, high in zip(LEVELS, LEVELS[1:]):
-        (u0, v0, z0), (u1, v1, z1) = ([f[n, f'{p} mb'] for n in ('UGRD', 'VGRD', 'HGT')] for p in (low, high))
-        shear = np.hypot(u1 - u0, v1 - v0) / (z1 - z0)
+def worst9(a):
+    """Every cell takes the highest value of itself and its 8 neighbours: a forecast is often right but slightly off the place."""
+    a = np.maximum(a, np.maximum(np.roll(a, 1, 1), np.roll(a, -1, 1)))
+    up, down = np.vstack([a[:1], a[:-1]]), np.vstack([a[1:], a[-1:]])
+    return np.maximum(a, np.maximum(up, down))
+
+
+def signs(f):
+    """Four signs of rough air at cruise height (about 31,000 to 37,000 ft), as logs: Ellrod index, wind shear against
+    stability (1 / Richardson number), stretching of the air, and spreading of the air. Shape 4x361x720."""
+    both = []
+    for low, high in CRUISE:
+        (u0, v0, z0, t0), (u1, v1, z1, t1) = ([f[n, f'{p} mb'] for n in ('UGRD', 'VGRD', 'HGT', 'TMP')] for p in (low, high))
+        dz = z1 - z0
+        shear = np.hypot(u1 - u0, v1 - v0) / dz
         u, v = (u0 + u1) / 2, (v0 + v1) / 2
         ux, uy, vx, vy = ddx(u), ddy(u), ddx(v), ddy(v)
-        out.append(((low + high) / 2, np.maximum(0, shear * (np.hypot(ux - vy, vx + uy) - ux - vy) * 1e7)))
-    return out
+        stretch, spread = np.hypot(ux - vy, vx + uy), ux + vy
+        cold, warm = t0 * (1000 / low) ** 0.286, t1 * (1000 / high) ** 0.286
+        stable = np.maximum(9.81 * (warm - cold) / ((cold + warm) / 2) / dz, 1e-6)
+        both.append([worst9(x) for x in (np.maximum(0, shear * (stretch - spread) * 1e7), shear ** 2 / stable, stretch * 1e5, np.abs(spread) * 1e5)])
+    return np.log(np.mean(both, axis=0) + np.array([0.5, 0.02, 0.5, 0.1])[:, None, None])
