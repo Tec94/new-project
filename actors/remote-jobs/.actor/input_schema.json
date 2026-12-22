@@ -17,8 +17,8 @@
       "description": "Read from the location that the employer wrote. \"Not stated\" means that the employer wrote only \"Remote\". Leave empty for all.",
       "items": {
         "type": "string",
-        "enum": ["worldwide", "us", "canada", "uk", "europe", "latam", "apac", "unspecified"],
-        "enumTitles": ["Worldwide", "United States", "Canada", "United Kingdom", "Europe", "Latin America", "Asia-Pacific", "Not stated"]
+        "enum": ["worldwide", "us", "canada", "uk", "europe", "latam", "mea", "apac", "unspecified"],
+        "enumTitles": ["Worldwide", "United States", "Canada", "United Kingdom", "Europe", "Latin America", "Middle East and Africa", "Asia-Pacific", "Not stated"]
       }
     },
     "postedWithinDays": {

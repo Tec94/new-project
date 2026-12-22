@@ -34,11 +34,22 @@ test('ashby: hidden jobs are dropped, workplaceType wins over isRemote', () => {
   assert.deepEqual([jobs[0].id, jobs[0].remoteRegions, jobs[0].employmentType, jobs[0].salaryMax], ['ashby-id1', ['us'], 'Full-Time', 2e5]);
 });
 
+test('greenhouse: a title counts as remote only when it is a note', () => {
+  const remote = (title) => SOURCES.greenhouse.parse({ jobs: [{ id: 1, title, location: { name: 'Austin, TX' } }] }, 'x').length === 1;
+  for (const title of ['Designer (Remote)', 'Designer - Remote', 'Designer, Remote (US)', 'Designer (US, fully remote)']) assert.ok(remote(title), title);
+  for (const title of ['Distributed Systems Engineer', 'Remote Sensing Lead', 'Engineer, Remote Sensing']) assert.ok(!remote(title), title);
+});
+
 test('regions', () => {
   assert.deepEqual(regionsOf('Remote'), []);
   assert.deepEqual(regionsOf('Remote (Anywhere)'), ['worldwide']);
   assert.deepEqual(regionsOf('Remote - Austin, TX or London'), ['us', 'uk']);
-  assert.deepEqual(regionsOf('América Latina'), []);
+  assert.deepEqual(regionsOf('Remote - Latin America'), ['latam']);
+  assert.deepEqual(regionsOf('Remote (U.S.)'), ['us']);
+  assert.deepEqual(regionsOf('Remote - TX'), ['us']);
+  assert.deepEqual(regionsOf('Berlin, DE'), ['europe']);
+  assert.deepEqual(regionsOf('Irvine, CA'), ['us']);
+  assert.deepEqual(regionsOf('Remote EMEA'), ['europe', 'mea']);
 });
 
 test('filter: whole words, exclusions, region and age', () => {

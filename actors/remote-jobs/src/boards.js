@@ -1,17 +1,25 @@
 // Reads the public job boards that employers publish through Greenhouse, Lever and Ashby.
 const REMOTE = /\b(remote|anywhere|work from home|wfh|distributed)\b/i;
+// A title must say it as a note, "(Remote)" or "- Remote": "Remote Sensing Lead" is not a remote job.
+const REMOTE_TITLE = /\([^)]*\bremote\b[^)]*\)|[-\u2013\u2014,|/:]\s*((fully|100%)\s+)?remote\b\s*([^\w\s]|$)/i;
 
 const REGIONS = [
-  ['worldwide', /\b(worldwide|anywhere|global(ly)?)\b/i],
-  ['us', /\b(usa?|u\.s\.a?\.?|united states|america(?! latina)|alabama|alaska|arizona|california|colorado|florida|illinois|massachusetts|michigan|new york|north carolina|ohio|oregon|pennsylvania|texas|utah|virginia|washington|san francisco|nyc|chicago|boston|seattle|austin|denver|atlanta|los angeles)\b/i],
-  ['us', /, (A[KLRZ]|C[AOT]|D[CE]|FL|GA|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\b/],
-  ['canada', /\b(canada|toronto|vancouver|montreal|ontario|quebec|british columbia|alberta)\b/i],
-  ['uk', /\b(uk|u\.k\.|united kingdom|england|scotland|wales|london|gb)\b/i],
-  ['europe', /\b(europe|eu|emea|eea|germany|deutschland|berlin|munich|france|paris|spain|madrid|barcelona|portugal|lisbon|italy|netherlands|amsterdam|belgium|ireland|dublin|poland|warsaw|sweden|stockholm|denmark|norway|finland|austria|switzerland|czech(ia)?|romania|bulgaria|greece|hungary|estonia|latvia|lithuania|croatia|serbia|ukraine|cyprus|slovakia|slovenia)\b/i],
-  ['latam', /\b(latam|latin america|south america|brazil|brasil|mexico|argentina|colombia|chile|peru|uruguay|costa rica)\b/i],
-  ['apac', /\b(apac|asia|india|bangalore|bengaluru|singapore|japan|tokyo|korea|australia|sydney|melbourne|new zealand|philippines|indonesia|vietnam|malaysia|thailand|taiwan|hong kong|china)\b/i],
+  ['worldwide', /\b(worldwide|anywhere|global(ly)?|international(ly)?)\b/i],
+  ['us', /\b(usa?|united[ -]states|(?<!(latin|south|central) )america(?! latina)|americas|amer|alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|wisconsin|wyoming|district of columbia|san francisco|bay area|nyc|chicago|boston|seattle|austin|denver|atlanta|nashville|los angeles)\b|\bu\.s\b/i],
+  ['us', /[,-] ?(A[KLRZ]|C[OT]|DC|FL|GA|I[AD]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\b/],
+  ['canada', /\b(canada|toronto|vancouver|montreal|ontario|quebec|british columbia|alberta|north america|americas|amer)\b/i],
+  ['uk', /\b(uk|united kingdom|england|scotland|wales|london|gb)\b|\bu\.k\b/i],
+  ['europe', /\b(europe|european|eu|emea|eea|germany|deutschland|berlin|munich|france|paris|spain|madrid|barcelona|portugal|lisbon|italy|netherlands|amsterdam|belgium|luxembourg|ireland|dublin|poland|warsaw|krak[oó]w|sweden|stockholm|denmark|norway|finland|iceland|austria|switzerland|schweiz|czech(ia)?|romania|bulgaria|greece|hungary|estonia|latvia|lithuania|croatia|serbia|macedonia|albania|ukraine|kyiv|moldova|cyprus|malta|slovakia|slovenia)\b/i],
+  ['latam', /\b(latam|(latin|south|central) america|americas|amer|brazil|brasil|mexico|argentina|colombia|chile|peru|uruguay|ecuador|costa rica|el salvador|guatemala|panama|dominican republic)\b/i],
+  ['mea', /\b(emea|mena|middle east|africa|nigeria|lagos|kenya|nairobi|ghana|egypt|cairo|morocco|israel|tel aviv|uae|united arab emirates|dubai|abu dhabi|saudi arabia|riyadh|qatar|jordan|turkey|t[uü]rkiye|istanbul)\b/i],
+  ['apac', /\b(apac|asia|india|bangalore|bengaluru|hyderabad|pakistan|sri lanka|bangladesh|nepal|singapore|japan|tokyo|korea|australia|sydney|melbourne|new zealand|philippines|indonesia|vietnam|malaysia|thailand|taiwan|hong kong|china)\b/i],
 ];
-export const regionsOf = (text) => [...new Set(REGIONS.filter(([, re]) => re.test(text)).map(([name]) => name))];
+// These codes are also country codes ("Berlin, DE"), so they mean a US state only when nothing else is found.
+const UNSURE_STATE = /[,-] ?(CA|DE|IL|IN)\b/;
+export const regionsOf = (text) => {
+  const names = REGIONS.filter(([, re]) => re.test(text)).map(([name]) => name);
+  return names.length ? [...new Set(names)] : UNSURE_STATE.test(text) ? ['us'] : [];
+};
 
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const decode = (s) => s.replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (all, dec, hex, name) => {
@@ -40,7 +48,7 @@ const row = (job) => {
 export const SOURCES = {
   greenhouse: {
     url: (slug) => `https://boards-api.greenhouse.io/v1/boards/${slug}/jobs`,
-    parse: (data, slug) => (data.jobs ?? []).filter((j) => REMOTE.test(`${j.location?.name} ${j.title}`)).map((j) => row({
+    parse: (data, slug) => (data.jobs ?? []).filter((j) => REMOTE.test(j.location?.name ?? '') || REMOTE_TITLE.test(j.title)).map((j) => row({
       id: `greenhouse-${j.id}`, title: j.title.trim(), company: j.company_name ?? titleCase(slug),
       locations: [j.location?.name], department: null, employmentType: null,
       ...pay(), postedAt: iso(j.first_published ?? j.updated_at), url: j.absolute_url, applyUrl: j.absolute_url,
