@@ -1,6 +1,6 @@
 """Finds the weights of the roughness score and checks them on other days: python flyer/data/study.py
 Pilot reports: Iowa State's archive of US PIREPs. They say little about the sky outside the US."""
-import csv, io, re, sys
+import csv, re, sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -35,7 +35,9 @@ def reports(ago, days):
     end = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=ago, hours=12)
     url = 'https://mesonet.agron.iastate.edu/cgi-bin/request/gis/pireps.py?fmt=csv'
     text = gfs.get(f'{url}&sts={end - timedelta(days=days):%Y-%m-%dT%H:%MZ}&ets={end:%Y-%m-%dT%H:%MZ}').decode('utf8', 'replace')
-    rows = list(csv.DictReader(io.StringIO(text)))
+    head, *lines = text.splitlines()
+    # One line at a time: a stray quote in one report must not swallow the next ones.
+    rows = [dict(zip(head.split(','), row)) for row in (next(csv.reader([line]), []) for line in lines) if len(row) == head.count(',') + 1]
     slots = defaultdict(list)
     for r in rows:
         level, fl = grade(r['REPORT']), height(r['REPORT'])
