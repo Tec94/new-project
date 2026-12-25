@@ -1,0 +1,166 @@
+{
+ "chat": "[4 Nov, 08:02] Ana: hiii so I looked at it on the bus, um, really nice, the top photo though, it's a bit, she's doing a pose we don't even teach, so maybe swap that, and oh the font for the headings is lovely, keep that, but the small text is tiny on my phone, my mum could not read that, and yeah the beige, I don't know, it's giving hospital\n[4 Nov, 12:40] Tom: Prices need to be on the homepage. People always ask.\n[4 Nov, 12:55] Ana: Tom and I talked, no prices on homepage, put a \"See prices\" button instead\n[4 Nov, 21:15] Ana: ok so me again, the beige, I've been thinking, what about like a sage green, like the plants in the studio, and the button could be, hmm, terracotta? yes terracotta. And can the logo be bigger. sorry I know everyone says that haha\n[5 Nov, 09:00] Priya: My name is spelled Prya on the team page!!\n[5 Nov, 09:30] Ana: Sage is gorgeous. Terracotta button next to it looks like christmas though, make buttons dark green\n[5 Nov, 10:05] Tom: Can we get a members area where people log in and watch class videos\n[5 Nov, 10:20] Ana: ^ lets park the members area, maybe in spring\n[5 Nov, 17:45] Ana: so for the photo at the top I sent you three on whatsapp, use the second one, no wait, the one with the window, that's the third, use the third. And logo is fine actually, I saw it on the laptop, leave it\n[6 Nov, 08:10] Tom: I think we should merge the About and Team pages, too many pages\n[6 Nov, 08:30] Ana: homepage still feels a bit cold somehow. not the colour. can't explain it\n[6 Nov, 11:00] Tom: Button should be orange, green doesn't stand out, basic marketing\n[6 Nov, 11:02] Ana: No Tom. Green stays.\n[6 Nov, 19:20] Ana: the class times on the schedule, monday evening is 18:30 not 18:00, and um thursday got cancelled so take thursday out. oh and the see prices button, call it \"Prices\" just \"Prices\", shorter\n[7 Nov, 07:55] Priya: Thursday class is back on btw, new time 19:15\n[7 Nov, 08:15] Ana: yes what Priya said about thursday",
+ "closed": "The five pages and the menu. Ana has the final say.",
+ "title": "Stillwater Yoga",
+ "piles": {
+  "do": [
+   {
+    "t": "Use the third photo at the top, the one with the window",
+    "q": "the one with the window, that's the third, use the third",
+    "why": "",
+    "seen": true,
+    "was": [
+     "Swap the top photo",
+     "Use the second photo"
+    ]
+   },
+   {
+    "t": "Make the small text bigger",
+    "q": "the small text is tiny on my phone",
+    "why": "",
+    "seen": true
+   },
+   {
+    "t": "Change the beige background to sage green",
+    "q": "Sage is gorgeous.",
+    "why": "",
+    "seen": true
+   },
+   {
+    "t": "Make the buttons dark green",
+    "q": "make buttons dark green",
+    "why": "",
+    "seen": true,
+    "was": [
+     "Terracotta button",
+     "Orange button"
+    ]
+   },
+   {
+    "t": "Put a \"Prices\" button on the homepage",
+    "q": "call it \"Prices\" just \"Prices\", shorter",
+    "why": "",
+    "seen": true,
+    "was": [
+     "Show the prices on the homepage",
+     "Call the button \"See prices\""
+    ]
+   },
+   {
+    "t": "Spell Priya right on the team page",
+    "q": "My name is spelled Prya on the team page!!",
+    "why": "",
+    "seen": true
+   },
+   {
+    "t": "Monday evening class starts at 18:30",
+    "q": "monday evening is 18:30 not 18:00",
+    "why": "",
+    "seen": true
+   },
+   {
+    "t": "Thursday class is back, new time 19:15",
+    "q": "Thursday class is back on btw, new time 19:15",
+    "why": "",
+    "seen": true,
+    "was": [
+     "Take the Thursday class out"
+    ]
+   }
+  ],
+  "ask": [
+   {
+    "t": "The homepage feels a bit cold, but not because of the colour",
+    "q": "homepage still feels a bit cold somehow. not the colour.",
+    "why": "",
+    "seen": true
+   }
+  ],
+  "ok": [
+   {
+    "t": "Merge the About and Team pages",
+    "q": "I think we should merge the About and Team pages",
+    "why": "reopens the five agreed pages",
+    "seen": true
+   }
+  ],
+  "dropped": [
+   {
+    "t": "Use the second photo",
+    "q": "use the second one, no wait",
+    "why": "Ana took the third one",
+    "seen": true
+   },
+   {
+    "t": "Terracotta button",
+    "q": "the button could be, hmm, terracotta? yes terracotta",
+    "why": "Ana: looks like christmas",
+    "seen": true
+   },
+   {
+    "t": "Orange button",
+    "q": "Button should be orange",
+    "why": "Ana said no",
+    "seen": true
+   },
+   {
+    "t": "Show the prices on the homepage",
+    "q": "Prices need to be on the homepage.",
+    "why": "a Prices button instead",
+    "seen": true
+   },
+   {
+    "t": "Make the logo bigger",
+    "q": "can the logo be bigger",
+    "why": "Ana saw it on the laptop, it is fine",
+    "seen": true
+   },
+   {
+    "t": "Take the Thursday class out",
+    "q": "thursday got cancelled so take thursday out",
+    "why": "the class is back",
+    "seen": true
+   },
+   {
+    "t": "Members area with class videos",
+    "q": "Can we get a members area",
+    "why": "parked, maybe in spring",
+    "seen": true
+   }
+  ]
+ },
+ "questions": [
+  {
+   "q": "What makes this top part feel cold to you?",
+   "choices": [
+    "No people in it",
+    "The empty space",
+    "The words",
+    "The photo"
+   ],
+   "x": 270,
+   "y": 360
+  },
+  {
+   "q": "How should someone feel right after the page opens?",
+   "choices": [
+    "Calm",
+    "Welcome",
+    "Curious",
+    "Full of energy"
+   ],
+   "x": 690,
+   "y": 300
+  },
+  {
+   "q": "Who should feel at home here first?",
+   "choices": [
+    "Complete beginners",
+    "People who do yoga already",
+    "Both the same"
+   ],
+   "x": 600,
+   "y": 860
+  }
+ ]
+}
