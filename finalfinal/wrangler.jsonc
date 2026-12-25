@@ -1,0 +1,9 @@
+{
+  "name": "final-final",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
+  "triggers": { "crons": ["15 3 * * *"] },
+  "ai": { "binding": "AI" },
+  "d1_databases": [{ "binding": "DB", "database_name": "final-final", "database_id": "PUT-THE-ID-HERE", "migrations_dir": "migrations" }]
+}
