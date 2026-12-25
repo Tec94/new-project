@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Final Final: one clean list from a messy client chat</title>
+<meta name="description" content="Paste your client chat. Get one list of what to change now, what to ask, and what changed on the way.">
+<meta name="theme-color" content="#fafbfa">
+<link rel="icon" href="art/icon.png">
+<link rel="preload" href="fonts/sn-pro.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<div class="shell">
+  <aside>
+    <a class="brand" href="#new"><img src="art/icon.png" alt="" width="36" height="36"><span>Final Final</span></a>
+    <button id="project" class="project lift" type="button" aria-expanded="false" aria-controls="lists" hidden></button>
+    <div id="lists" hidden></div>
+    <nav id="nav" aria-label="Steps"></nav>
+    <p class="free">Free while we test. No account.</p>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="toast" role="status"></div>
+<noscript>This page needs JavaScript to sort your chat.</noscript>
+</body>
+</html>
