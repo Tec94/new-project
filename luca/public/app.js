@@ -1,0 +1,158 @@
+import { GUESTS, KILLER, LINES, MIN, MAX, calendar, caption, deal, result, steps } from './game.js';
+import times from './audio/times.js';
+
+const app = document.getElementById('app'), SAVE = 'everyone-dated-luca';
+
+// ---- State. It survives a locked phone or a reload, because the game takes 45 minutes.
+let game = { players: null, at: 0, votes: [] };
+const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catch { return null; } };
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(game)); } catch { /* private mode: play without it */ } };
+const go = (at) => { game.at = at; game.since = Date.now(); save(); show(); };
+const next = () => go(game.at + 1);
+
+// ---- Small pieces of page
+const esc = (s) => s.replace(/'/g, '’').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const rich = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const COLOR = { red: '#c8102e', plum: '#6d2348', nude: '#c98b6b', pink: '#f0569a', bare: '#e7c9b0', 'clear gloss': '#f3b9b2', 'gold heels': '#d99a00', 'silver heels': '#9aa3ad', 'black flats': '#1c1418', 'black boots': '#1c1418' };
+const lips = (c) => `<svg class="icon" viewBox="0 0 34 26" aria-hidden="true"><path fill="${COLOR[c]}" stroke="#fff6dc" d="M1 12C6 7 10 2 13 2c2 0 3 2 4 2s2-2 4-2c3 0 7 5 12 10-5 7-10 12-16 12S6 19 1 12Z"/><path fill="none" stroke="#2a0b14" stroke-opacity=".5" stroke-width="1.5" d="M4 12c5-2 8 1 13 1s8-3 13-1"/></svg>`;
+const SHOE = {
+  heels: 'M2 5c3 0 5 1 7 4 4 5 9 8 17 9 4 .5 6 2 6 4H18C12 22 9 17 6 13v10H4L2 5Z',
+  flats: 'M2 13c3 1 5 1 8 0 3 4 8 5 15 5 4 0 7 1 7 4H3c-1-3-1-6-1-9Z',
+  boots: 'M4 1h11v12c4 3 8 3 13 4 3 1 4 3 4 5H15l-2-3-2 3H4V1Z',
+};
+const shoes = (s) => `<svg class="icon" viewBox="0 0 34 26" aria-hidden="true"><path fill="${COLOR[s]}" stroke="#fff6dc" d="${SHOE[s.split(' ')[1]]}"/></svg>`;
+const petals = (n, r, len, w, fill, turn = 0) => Array.from({ length: n }, (_, i) => `<path fill="${fill}" transform="rotate(${turn + i * 360 / n}) translate(0 ${-r})" d="M0 0C${w} ${-len * .3} ${w * .8} ${-len * .75} 0 ${-len}C${-w * .8} ${-len * .75} ${-w} ${-len * .3} 0 0Z"/>`).join('');
+const flower = (inside, cls) => `<svg class="${cls}" viewBox="-200 -200 400 400" aria-hidden="true">${petals(18, 88, 108, 26, '#e08600', 10)}${petals(18, 84, 104, 25, cls === 'flower' ? '#fff1b8' : '#ffc61a')}<circle r="104" fill="#3a1a10"/>${petals(30, 90, 14, 5, '#7a3d14')}${inside}</svg>`;
+const button = (label, act, cls = 'go', extra = '') => `<button class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
+const mouth = (g) => ({ bare: 'no lipstick', 'clear gloss': 'clear gloss' })[g.lips] ?? `${g.lips} lipstick`;
+const guestList = () => `<section class="paper"><h2>Who is here</h2><ul class="guests">${game.players.map((p) => { const g = GUESTS[p.guest]; return `<li><p><b>${g.name}</b> · ${esc(p.name)}</p><small>${esc(g.who)}</small><span class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></span></li>`; }).join('')}</ul></section>`;
+const lies = () => `<ul class="lies">${calendar(game.players).map((l) => `<li><b>${l.number}</b><span>${esc(l.lie)}</span></li>`).join('')}</ul>`;
+
+/** What the table knows by now, in the order of the night. */
+const evidence = (round) => {
+  const f = [['11:12', 'Luca sends one voice note to all of you. He is alive. Somebody is at the door.'], ['11:40', 'Celeste finds him. One hit with an ice bucket.']];
+  if (round < 3) f.unshift(['Room', 'Two glasses in Room 909. One has a kiss in red lipstick.']);
+  else f.unshift(['11:00', '<span class="void">The red kiss on the glass.</span> She left by the lift, and Luca was alive after that.']);
+  if (round > 1) f.splice(1, 0, ['11:05', 'The lift breaks. Only the stairs go up.'], ['11:09', 'A woman walks up the stairs. Barefoot, gold heels in her hand.']);
+  if (round > 2) f.splice(4, 0, ['11:14', '“I can explain Milan.” Then the bucket.']);
+  return `<section class="paper"><h2>What we know</h2><ul class="facts">${f.map(([t, x]) => `<li><time>${t}</time><span>${x}</span></li>`).join('')}</ul></section>`;
+};
+
+// ---- Sound
+const WHO = { celeste: ['Celeste', 'Night manager'], adrian: ['Adrian Vale', 'Owner of the hotel, brother of Luca'], luca: ['Luca', 'Voice note, 11:12'] };
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l15-8.500z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>';
+const sound = new Audio();
+let frame;
+const follow = () => {
+  cancelAnimationFrame(frame);
+  const bar = app.querySelector('.bar i'), words = app.querySelectorAll('.said span'), at = times[sound.dataset.line];
+  if (!bar) return;
+  bar.style.width = `${100 * sound.currentTime / (sound.duration || 1)}%`;
+  let last;
+  words.forEach((w, i) => { if ((sound.ended || at[i] <= sound.currentTime) && !w.classList.contains('on')) { w.classList.add('on'); last = w; } });
+  last?.scrollIntoView({ block: 'nearest' });
+  if (!sound.paused) frame = requestAnimationFrame(follow);
+};
+const speak = (line) => {
+  const who = LINES[line][0], [name, role] = WHO[who];
+  return `<header class="speaker"><img class="${who}" src="img/${who}.jpg" alt=""><h1>${name}<small>${line === 'pocket' ? 'Recorded by accident, 11:14' : role}</small></h1><button class="play" data-act="play" aria-label="Play">${PLAY}</button></header>
+    <div class="bar"><i></i></div><p class="said">${caption(line).split(' ').map((w) => `<span>${esc(w)}</span>`).join(' ')}</p>`;
+};
+const cue = (line) => { sound.dataset.line = line; sound.src = `audio/${line}.mp3`; };
+const playing = () => {
+  const b = app.querySelector('.play'), n = app.querySelector('[data-act=next]');
+  if (b) { b.innerHTML = sound.paused ? PLAY : PAUSE; b.setAttribute('aria-label', sound.paused ? 'Play' : 'Pause'); }
+  if (n && n.dataset.after) n.textContent = sound.ended ? n.dataset.after : 'Skip';
+};
+for (const e of ['play', 'pause', 'ended']) sound.addEventListener(e, () => { playing(); follow(); });
+
+// ---- Screens
+let open = false, choice = null, ticking, names = ['', '', '', ''];
+const ROUNDS = [
+  ['Tell us about him', 'Take turns. Say who you are and how you met Luca, where he told you he was tonight, and where you were at a quarter past eleven. Then ask each other anything.'],
+  ['Compare notes', 'Tell the table what you saw tonight, or trade it for something. Who has been in Room 909? Who wears gold heels?'],
+  ['Somebody is lying', 'Is a number missing? Did two of you show the same one? Think back to the first round: where did he tell each of you he was?'],
+];
+const SCREEN = {
+  cover: () => `<h1>Everyone Dated Luca</h1><p>One dead man, up to eight girlfriends, one phone. A murder mystery for 4 to 8 friends. About 45 minutes. The host plays too.</p>
+    ${flower('<clipPath id="disk"><circle r="96"/></clipPath><image href="img/luca.jpg" x="-112" y="-104" width="200" height="248" clip-path="url(#disk)"/>', 'flower')}
+    <div class="foot">${load()?.players ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') : button('Start the evening', 'setup')}<small>Turn the sound up and put the phone in the middle of the table.</small></div>`,
+  setup: () => `<h1>Who is at the table?</h1><p>${MIN} to ${MAX} players. Each of you gets a character.</p><ul class="names">${names.map((n, i) => `<li><input id="name${i}" data-i="${i}" value="${esc(n)}" placeholder="Player ${i + 1}" maxlength="14" autocomplete="off" aria-label="Name of player ${i + 1}">${names.length > MIN ? button('×', 'drop', 'drop', `data-i="${i}" aria-label="Remove player ${i + 1}"`) : ''}</li>`).join('')}</ul>
+    ${names.length < MAX ? button('Add a player', 'add', 'quiet') : ''}<div class="foot">${button('Deal the characters', 'deal')}</div>`,
+  play: (s) => `${speak(s.line)}<div class="foot">${button('Skip', 'next', 'go', 'data-after="Continue"')}</div>`,
+  gate: (s, p) => `<div class="grow"></div><p>Pass the phone to</p><h1 class="role">${esc(p.name)}</h1><p>${s.type === 'vote' ? 'Your vote is secret.' : 'Everybody else looks away.'}</p><div class="grow"></div><div class="foot">${button(`I am ${esc(p.name)}`, 'open')}</div>`,
+  card: (s, p) => {
+    const g = GUESTS[p.guest], row = (t, d) => `<div><dt>${t}</dt><dd>${rich(d)}</dd></div>`;
+    // Both sides get the same red box, so that a neighbour cannot spot the killer from the colour.
+    return (s.part === 1
+      ? `<div><p>Tonight you are</p><h1 class="role">${g.name}</h1><p>${esc(g.who)}</p></div><p class="guilt">${g.killer ? '<b>You killed Luca.</b> You may lie. Nobody else at this table may.' : '<b>You did not kill Luca.</b> You may not lie. Only the killer may.'}</p>
+        <dl>${row('How you know him', g.say)}${row('Where he told you he was tonight', g.lie)}${row('Where you were at a quarter past eleven', g.was)}<div><dt>What you are wearing</dt><dd class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></dd></div>${row('Your side mission', g.mission)}</dl>`
+      : `<h1>${g.name}, one more thing</h1>${flower(`<text y="46" text-anchor="middle" font-family="Gloock, Georgia, serif" font-size="140" fill="#ffc61a">${g.number}</text>`, 'pendant')}
+        <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. Keep it to yourself for now.`)}${row('Your secret', g.secret)}${row(g.killer ? 'Some advice' : 'What you noticed', g.gossip)}</dl>`)
+      + `<div class="foot">${button('Hide my card', 'next')}</div>`;
+  },
+  talk: (s) => `<div><p>Round ${s.round} of 3 · <span class="clock">0:00</span></p><h1>${ROUNDS[s.round - 1][0]}</h1></div><p>${ROUNDS[s.round - 1][1]}</p>
+    ${s.round === 3 ? `<section class="paper"><h2>What he told you</h2>${lies()}</section>` : ''}${evidence(s.round)}${guestList()}<p><small>Only the killer may lie. Do not like a question? Take a sip. One sip each round. Ten minutes is plenty.</small></p>
+    <div class="foot">${button(s.round === 3 ? 'We are ready to vote' : 'We are done talking', 'next')}</div>`,
+  fingers: () => `<h1>Your number, on your fingers</h1><p class="ready">After the count, all of you hold up the number on your necklace. Use your fingers. At the same time, and no talking.</p><div class="count" aria-live="assertive"></div><div class="foot">${button('Count us down', 'count')}</div>`,
+  vote: (s, p) => `<h1>${esc(p.name)}, who killed Luca?</h1><ul class="pick">${game.players.filter((o) => o !== p).map((o) => `<li><button data-act="pick" data-guest="${o.guest}" aria-pressed="${choice === o.guest}">${GUESTS[o.guest].name}<small>${esc(o.name)}</small></button></li>`).join('')}</ul><div class="foot">${button('Lock in my vote', 'vote', 'go', choice ? '' : 'disabled')}</div>`,
+  verdict: () => {
+    const { count, caught } = result(game.players, game.votes);
+    return `${speak(caught ? 'caught' : 'escaped')}<section class="paper"><h2>Your votes</h2><ul class="tally">${game.players.map((p) => `<li class="${p.guest === KILLER ? 'hit' : ''}"><span>${GUESTS[p.guest].name}</span><i style="width:${100 * count[p.guest] / game.players.length}%"></i><b>${count[p.guest]}</b></li>`).join('')}</ul></section><div class="foot">${button('Skip', 'next', 'go', 'data-after="One last thing"')}</div>`;
+  },
+  end: () => {
+    const { winners, caught } = result(game.players, game.votes);
+    return `<div><p>${caught ? 'The best detectives' : 'She got away with it'}</p><h1>${winners.map((p) => esc(p.name)).join(' & ')}</h1></div>
+      <section class="paper"><h2>Did they do it?</h2><p>Everybody had a side mission. The table decides who managed.</p><ul class="facts missions">${game.players.map((p) => `<li><span><b>${esc(p.name)}</b></span><span>${esc(GUESTS[p.guest].mission)}</span></li>`).join('')}</ul></section>
+      <div class="foot">${button('Finish', 'finish')}<small>You know the ending now, so give the phone to friends who do not.</small></div>`;
+  },
+};
+
+const show = (name) => {
+  sound.pause(); clearInterval(ticking);
+  const s = name ? { type: name } : steps(game.players)[game.at], p = game.players?.[s.p];
+  const secret = p && open;
+  document.body.className = secret ? 'secret' : '';
+  document.querySelector('[name=theme-color]').content = secret ? '#4d0b20' : '#ffc61a';
+  app.className = secret ? '' : `on-${s.type}`;
+  app.innerHTML = SCREEN[p && !open ? 'gate' : s.type](s, p);
+  if (s.line) cue(s.line);
+  if (s.type === 'verdict') cue(result(game.players, game.votes).caught ? 'caught' : 'escaped');
+  if (s.type === 'talk') {
+    const tick = () => { const t = Math.max(0, Math.floor((Date.now() - game.since) / 1000)); app.querySelector('.clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+    tick(); ticking = setInterval(tick, 1000);
+  }
+  scrollTo(0, 0); app.focus({ preventScroll: true });
+};
+
+const ACT = {
+  setup: () => show('setup'),
+  resume: () => { game = load(); awake(); show(); },
+  add: () => { names.push(''); show('setup'); document.getElementById(`name${names.length - 1}`).focus(); },
+  drop: (b) => { names.splice(b.dataset.i, 1); show('setup'); },
+  deal: () => { game = { players: deal(names.map((n, i) => n.trim() || `Player ${i + 1}`)), votes: [] }; awake(); go(0); },
+  play: () => { if (sound.ended) sound.currentTime = 0; sound.paused ? sound.play().catch(() => {}) : sound.pause(); },
+  open: () => { open = true; choice = null; show(); },
+  next: () => { open = false; next(); },
+  pick: (b) => { choice = b.dataset.guest; app.querySelectorAll('.pick button').forEach((o) => o.setAttribute('aria-pressed', o === b)); app.querySelector('[data-act=vote]').disabled = false; },
+  vote: () => { game.votes[steps(game.players)[game.at].p] = choice; ACT.next(); },
+  count: (b) => {
+    const box = app.querySelector('.count'), say = ['3', '2', '1'];
+    b.disabled = true; app.querySelector('.ready').remove(); box.textContent = say.shift();
+    ticking = setInterval(() => {
+      if (say.length) { box.textContent = say.shift(); return; }
+      clearInterval(ticking);
+      box.outerHTML = `<p>Hands up! Look around. This is the calendar of Luca:</p><section class="paper">${lies()}</section>`;
+      b.textContent = 'Now talk'; b.dataset.act = 'next'; b.disabled = false;
+    }, 1000);
+  },
+  finish: () => { try { localStorage.removeItem(SAVE); } catch { /* nothing was saved */ } game = { players: null, at: 0, votes: [] }; show('cover'); },
+};
+app.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) ACT[b.dataset.act](b); });
+app.addEventListener('input', (e) => { names[e.target.dataset.i] = e.target.value; });
+
+// Keep the screen on while they talk. Phones that refuse simply go to sleep, and the game waits.
+const awake = () => navigator.wakeLock?.request('screen').catch(() => {});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && game.players) awake(); });
+
+show('cover');
