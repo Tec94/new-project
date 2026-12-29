@@ -1,0 +1,64 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import times from '../public/audio/times.js';
+import { GUESTS, KILLER, LINES, MIN, MAX, calendar, caption, deal, result, steps } from '../public/game.js';
+
+const all = Object.keys(GUESTS), core = all.slice(0, 4), extra = all.slice(4);
+const tables = Array.from({ length: 2 ** extra.length }, (_, bits) => [...core, ...extra.filter((_, i) => bits >> i & 1)]);
+const seat = (guests) => guests.map((guest) => ({ name: guest, guest }));
+
+test('every table has one answer, and round two points at the wrong woman', () => {
+  assert.equal(tables.length, 16);
+  for (const table of tables) {
+    const gold = table.filter((g) => GUESTS[g].shoes === 'gold heels');
+    const milan = table.filter((g) => /Milan/.test(GUESTS[g].lie));
+    assert.deepEqual(gold.filter((g) => milan.includes(g)), [KILLER], 'stairs + pocket recording = only the killer');
+    assert.deepEqual(gold.filter((g) => GUESTS[g].lips === 'red'), ['bianca'], 'lipstick + stairs = only Bianca, who is innocent');
+  }
+});
+
+test('the finger count exposes a lie: only the killer can leave a gap at Milan', () => {
+  for (const table of tables) {
+    const list = calendar(seat(table));
+    assert.equal(new Set(list.map((l) => l.number)).size, table.length, 'no number twice');
+    const honest = table.filter((g) => g !== KILLER).map((g) => GUESTS[g].number);
+    assert.deepEqual(list.filter((l) => !honest.includes(l.number)).map((l) => l.lie), ['In Milan until Monday']);
+    assert.ok(list.every((l) => l.number <= 10), 'fits on two hands');
+  }
+});
+
+test('nothing said out loud names a guest who may be missing', () => {
+  for (const id in LINES) for (const g of extra) assert.ok(!caption(id).includes(GUESTS[g].name), `${id} names ${g}`);
+  for (const g of all) for (const e of extra) if (g !== e) assert.ok(!`${GUESTS[g].secret}${GUESTS[g].gossip}`.includes(GUESTS[e].name), `${g} mentions ${e}`);
+});
+
+test('before the reveal, no shared line names the killer', () => {
+  for (const id of Object.keys(LINES).slice(0, Object.keys(LINES).indexOf('reveal'))) assert.ok(!caption(id).includes(GUESTS[KILLER].name), id);
+});
+
+test('deal gives each player a different guest and always seats the first four', () => {
+  for (let n = MIN; n <= MAX; n++) for (let i = 0; i < 200; i++) {
+    const guests = deal(Array(n).fill('x')).map((p) => p.guest);
+    assert.equal(new Set(guests).size, n);
+    assert.ok(core.every((g) => guests.includes(g)));
+  }
+});
+
+test('she is caught only with more votes than anyone else', () => {
+  const players = seat(core); // bianca, margot, tess, ines
+  assert.deepEqual(result(players, ['tess', 'tess', 'bianca', 'bianca']).winners.map((p) => p.guest), ['tess'], 'a tie lets her go');
+  const r = result(players, ['tess', 'tess', 'bianca', 'margot']);
+  assert.equal(r.caught, true);
+  assert.deepEqual(r.winners.map((p) => p.guest), ['bianca', 'margot']);
+});
+
+test('everyone gets two cards and one vote, and every line has its recording', () => {
+  for (const table of tables) {
+    const s = steps(seat(table));
+    for (const [type, n] of [['card', 2], ['vote', 1]]) assert.equal(s.filter((x) => x.type === type).length, n * table.length);
+  }
+  for (const id in LINES) assert.equal(times[id].length, caption(id).split(' ').length, `${id}: one time for each word`);
+  for (const id in LINES) assert.ok(existsSync(new URL(`../public/audio/${id}.mp3`, import.meta.url)), `${id}.mp3 is missing`);
+  assert.ok(Object.keys(LINES).every((id) => !/[[\]]/.test(caption(id))));
+});
