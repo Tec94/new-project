@@ -1,0 +1,128 @@
+// The whole mystery: who the guests are, what each one knows, what is said out loud, and who wins.
+// `luca/test/game.test.js` proves that every table of 4 to 8 has exactly one answer.
+
+// The first four always play. The rest join at bigger tables, so nothing that the table needs may depend on them.
+export const GUESTS = {
+  bianca: {
+    name: 'Bianca', who: "Luca's fiancée", lips: 'red', shoes: 'gold heels', number: 5, lie: 'Upstairs with a headache',
+    say: 'You are engaged to him. You have the ring, the date and the dress.',
+    was: 'In the ladies’ room, alone, practising your birthday speech.',
+    mission: 'Get someone to compliment your ring.',
+    secret: 'You were in Room 909 tonight. At 10:50 you drank one Negroni with Luca and asked him why your ring turns your finger green. You left at eleven. **The red kiss on the glass is yours.** If someone asks, you have to admit it.',
+    gossip: 'Around half past ten you heard Margot in the lobby, shouting “forty thousand!” into her phone.',
+  },
+  margot: {
+    name: 'Margot', who: 'His business partner', lips: 'plum', shoes: 'gold heels', number: 2, lie: 'At dinner with investors',
+    say: 'You run a beach bar together. He has the ideas. You have the credit card.',
+    was: 'On the terrace, alone, on hold with your bank.',
+    mission: 'Get two different people to say the word “receipt”.',
+    secret: 'Luca owes you forty thousand euros. Tonight you found out that **the beach bar does not exist**. The photos are of somebody else’s beach. If someone asks about money, you have to admit it.',
+    gossip: 'Around ten you saw Ines push a sunflower into the ice crusher. Slowly.',
+  },
+  tess: {
+    name: 'Tess', who: 'His long-distance love', lips: 'nude', shoes: 'gold heels', number: 3, lie: 'In Milan until Monday', killer: true,
+    say: 'You are cabin crew. Three months of airport goodbyes, and he cried at every one.',
+    was: 'In Room 909. So make something up. “I was waiting for the lift” is nice and boring.',
+    mission: 'Do not get caught.',
+    secret: 'Here is why you did it. Luca told you his Nonna was dying in Milan, and you gave him your savings for her operation. Six thousand euros. Tonight you walked in and **saw Nonna doing the limbo**. Nobody knows about the money yet.',
+    gossip: 'Bianca looks guilty tonight. Help people notice. And if anybody asks for your number, **do not say three.**',
+  },
+  ines: {
+    name: 'Ines', who: 'Head bartender at this hotel', lips: 'red', shoes: 'black flats', number: 7, lie: 'In the cellar, choosing wine',
+    say: 'He came to your bar every night for a year. He never paid for one drink.',
+    was: 'Behind the bar, alone, changing a barrel.',
+    mission: 'Make someone else pour you a drink.',
+    secret: 'This afternoon you said “I will kill him” in front of the whole kitchen. If someone asks, you have to admit it.',
+    gossip: 'Just before midnight a woman sat down at your bar and drank a double whisky in one go. The light was off, so you never saw her face. **She was barefoot, and her gold heels were on the counter.**',
+  },
+  coco: {
+    name: 'Coco', who: 'Influencer', lips: 'pink', shoes: 'gold heels', number: 1, lie: 'On a digital detox in the mountains',
+    say: 'You posted a photo of his hand once. Only the hand. It got nine thousand likes.',
+    was: 'On the dance floor, filming Nonna.',
+    mission: 'Take one group photo before the vote.',
+    secret: 'You bought his followers. All eleven thousand of them. If someone asks, you have to admit it.',
+    gossip: 'You watched your video of the limbo again. Behind the camera a woman whispers: **“That is Nonna?”** She sounds like she is about to cry. You never see her.',
+  },
+  frankie: {
+    name: 'Frankie', who: 'His therapist', lips: 'bare', shoes: 'black boots', number: 4, lie: 'On a silent retreat',
+    say: 'You were his therapist. Yes, you know. You have talked about it with your own therapist.',
+    was: 'Asleep in an armchair in the lobby.',
+    mission: 'Ask “And how did that make you feel?” three times.',
+    secret: 'You wrote “charming, no morals, great hair” in his file, and then you gave him your number. If someone asks, you have to admit it.',
+    gossip: 'In his last session he said: **“I told one of them that Nonna is dying. It worked really well.”** He did not say which one. You may break his confidence. He is dead.',
+  },
+  priya: {
+    name: 'Priya', who: 'His lawyer', lips: 'red', shoes: 'silver heels', number: 6, lie: 'At a funeral',
+    say: 'You bill by the hour. He owes you for nine hundred of them.',
+    was: 'Outside in the snow, arguing with a taxi driver.',
+    mission: 'Say “Objection!” twice, and mean it.',
+    secret: 'You wrote a contract that says he may never marry anyone. He signed it without reading it. If someone asks, you have to admit it.',
+    gossip: 'Last week he asked you if he has to pay back money that somebody gave him **“for an operation”**. You asked whose operation. He said: “Nobody’s.”',
+  },
+  romy: {
+    name: 'Romy', who: 'His first date tonight', lips: 'clear gloss', shoes: 'gold heels', number: 8, lie: 'Parking the car',
+    say: 'You met him on an app on Tuesday. He asked you to wait in the lobby. That was at eight.',
+    was: 'In the lobby, still waiting, on your fourth bread basket.',
+    mission: 'Get someone to tell you about their worst first date.',
+    secret: 'You already told your mother that he is the one. If someone asks, you have to admit it.',
+    gossip: 'At twenty to eleven a woman in gold heels stopped in front of you and stared at the dance floor. You only saw her back. She said: **“But she is dying.”**',
+  },
+};
+
+const CORE = Object.keys(GUESTS).slice(0, 4), EXTRA = Object.keys(GUESTS).slice(4);
+export const KILLER = Object.keys(GUESTS).find((g) => GUESTS[g].killer);
+export const MIN = CORE.length, MAX = CORE.length + EXTRA.length;
+
+// What is said out loud. The words in [brackets] tell the voice how to say it. The page shows the text without them.
+export const LINES = {
+  intro: ['celeste', "[calm] Good evening, ladies. My name is Celeste. I run this hotel at night. [pause] Tonight was Luca Vale's thirty-fifth birthday. There was cake. There was a band. His grandmother, Nonna, is ninety-one and in perfect health, and she is still downstairs, winning the limbo. [short pause] Nobody has told her yet. [pause] At eleven forty I went up to Room nine oh nine with fresh ice, and I found Luca on the carpet. Someone had hit him with a silver ice bucket. Once. [pause] He is very dead. [short pause] His hair is still perfect. [sighs] The police are stuck in the snow, so for now you have me. And you have this. The phone in your hand is Luca's phone. [pause] There is something you should know before we begin. [slowly] He was dating every single one of you."],
+  rules: ['celeste', "[calm] The rules are simple. One of you did it. The phone goes around the table, and each of you reads a card, alone. [short pause] If you are the killer, you may lie. Please lie beautifully. [short pause] Everybody else has to tell the truth. If you do not like a question, take a sip instead of answering. One sip each round. [pause] There are three rounds, and then you vote. [mischievously] And keep your card to yourself. At least one person in this hotel should be able to keep a secret."],
+  note: ['luca', "[charming] Hey, sunflower. It's me. [softly] I am so sorry I can't be with you tonight. You know I would rather be. [chuckles] You're the only one who really gets me. [short pause] Oh. Somebody's at the door. I'll call you tomorrow, okay? Kiss, kiss... sunflower."],
+  glass: ['celeste', "[calm] He sent that at twelve minutes past eleven. [short pause] To all of you. [pause] So at twelve past eleven, Luca was alive. I found him at eleven forty. [pause] There were two glasses on the table in Room nine oh nine. One of them has a kiss on the rim. [slowly] In red lipstick. [mischievously] Look around the table, ladies."],
+  stairs: ['adrian', "[serious] Adrian Vale. I own this hotel. Luca was my brother, so I have a few questions too. [pause] The lift broke at five past eleven, with the wedding singer inside. After that, the only way up was the service stairs. There is one camera. [pause] At nine minutes past eleven, a woman goes up. You can't see her face. She is barefoot, and she is carrying a pair of gold heels in her hand. [pause] Nine floors. Barefoot. [exhales] I have never been that angry at anyone. And I grew up with him."],
+  slip: ['celeste', "[calm] I owe somebody an apology. [short pause] This is the slip from room service. Two Negronis to Room nine oh nine, at ten fifty. The lady with the red lipstick finished hers and left at eleven. The waiter held the lift for her. [pause] Luca was still alive twelve minutes later. [short pause] So the kiss on the glass means nothing. [mischievously] I hope nobody said anything unkind."],
+  pocket: ['luca', "[nervous] Okay. Okay, hey. Put the ice bucket down. [laughs nervously] You look amazing, by the way. Barefoot. Very... natural. [pause] Look, I can explain Milan. I was going to call you FROM Milan! [pause] [nervous] Sunflower? [gasps] Sunfl"],
+  calendar: ['celeste', "[calm] That was at fourteen minutes past eleven. He must have been sitting on the phone. [pause] And then I found his calendar. He gave each of you a number, so that he would not mix up his lies. It is on the back of your necklace. [pause] In a moment, somebody will count to three. Then you all hold up your number, on your fingers. All of you, at the same time. [slowly] And then you look very closely at each other."],
+  vote: ['celeste', "[calm] That is enough talking. The phone goes around one last time. Choose the woman who did it. [mischievously] One of you is about to be very rude to a friend."],
+  reveal: ['celeste', "[calm] The votes are in. [pause] Luca Vale was killed by... [long pause] Tess. [pause] He told Tess that he was in Milan, sitting beside Nonna's bed. He told her that Nonna needed an operation, and Tess gave him her savings. [pause] Tonight, Tess walked into my hotel, and she saw Nonna doing the limbo. [short pause] The lift was broken. So she took off her gold heels, and she walked up nine floors. And on every floor she got a little angrier. [pause] The ice bucket was simply the first thing she saw."],
+  caught: ['celeste', "[warmly] And you caught her. Well done, ladies. [short pause] Tess, your coat is at the front desk. Next to the police."],
+  escaped: ['celeste', "[chuckles] And you did not catch her. [short pause] [whispers] Tess, there is a taxi outside. I would take it now."],
+  goodnight: ['celeste', "[calm] One last thing. Nobody asked why you were all here tonight. [pause] Each of you found the same invitation under your door. Written by hand. Come to the Vale tonight. He will be there. [pause] [mischievously] I have been told that I have beautiful handwriting. [long pause] [warmly] Good night, ladies."],
+};
+export const caption = (id) => LINES[id][1].replace(/(\s*\[[^\]]*\])+\s*/g, ' ').replace(/Sunfl$/, 'Sunfl—').replace('nine oh nine', '909').trim();
+
+const shuffle = (list, random) => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+/** Gives each player a guest. The killer is always at the table. */
+export const deal = (names, random = Math.random) => {
+  const guests = shuffle([...CORE, ...shuffle(EXTRA, random).slice(0, names.length - MIN)], random);
+  return names.map((name, i) => ({ name, guest: guests[i] }));
+};
+
+/** The numbers and lies in the calendar of Luca, only for the guests who are here. */
+export const calendar = (players) => players.map((p) => GUESTS[p.guest]).sort((a, b) => a.number - b.number).map(({ number, lie }) => ({ number, lie }));
+
+/** votes[i] is the guest that player i chose. She is caught only if nobody else has as many votes as she has. */
+export const result = (players, votes) => {
+  const count = Object.fromEntries(players.map((p) => [p.guest, votes.filter((v) => v === p.guest).length]));
+  const caught = players.every((p) => p.guest === KILLER || count[p.guest] < count[KILLER]);
+  const winners = players.filter((p, i) => (caught ? p.guest !== KILLER && votes[i] === KILLER : p.guest === KILLER));
+  return { count, caught, winners };
+};
+
+/** Every screen of the evening, in order. `p` is the player who holds the phone alone. */
+export const steps = (players) => {
+  const round = (type, extra) => players.map((_, p) => ({ type, p, ...extra }));
+  return [
+    { type: 'play', line: 'intro' }, { type: 'play', line: 'rules' },
+    ...round('card', { part: 1 }),
+    { type: 'play', line: 'note' }, { type: 'play', line: 'glass' }, { type: 'talk', round: 1 },
+    { type: 'play', line: 'stairs' }, ...round('card', { part: 2 }), { type: 'talk', round: 2 },
+    { type: 'play', line: 'slip' }, { type: 'play', line: 'pocket' }, { type: 'play', line: 'calendar' }, { type: 'fingers' }, { type: 'talk', round: 3 },
+    { type: 'play', line: 'vote' }, ...round('vote'),
+    { type: 'play', line: 'reveal' }, { type: 'verdict' }, { type: 'play', line: 'goodnight' }, { type: 'end' },
+  ];
+};
