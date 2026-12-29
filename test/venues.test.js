@@ -28,3 +28,9 @@ test('fails loudly when the table is empty or a column is gone', () => {
   const { trade_name, ...changed } = row({})
   assert.throws(() => venuePins([changed]), /missing: trade_name/)
 })
+
+test('writes one clean address from messy state fields', () => {
+  const at = (o) => venuePins([row(o)]).pins[0].address
+  assert.equal(at({ address: '821 W Vickery Blvd, Fort Worth, TX 76104, USA', city: 'Fort Worth', zip: '76104' }), '821 W Vickery Blvd, Fort Worth, TX 76104')
+  assert.equal(at({ address_2: 'Suite 2', zip: '752014428' }), '1 Main St Suite 2, Dallas, TX 75201')
+})

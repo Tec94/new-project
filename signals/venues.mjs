@@ -8,6 +8,13 @@ const COUNTIES = new Set(['dallas', 'tarrant', 'collin', 'denton'])
 const PERMITS = { MB: 'Mixed drinks', BG: 'Beer and wine', BE: 'Beer' }
 const FIELDS = ['application_id', 'license_type', 'trade_name', 'address', 'city', 'county', 'application_submission_date']
 
+// Some rows repeat the city inside the street field, and many carry a 9-digit zip.
+function placeOf(r) {
+  const city = r.city.trim()
+  const [street] = r.address.split(new RegExp(`,\\s*${city}\\b`, 'i'))
+  return `${[street, r.address_2].filter(Boolean).map(s => s.trim()).join(' ')}, ${city}, TX ${(r.zip ?? '').slice(0, 5)}`.trim()
+}
+
 export function venuePins(rows, since = '') {
   if (!Array.isArray(rows) || !rows.length) throw new Error('No rows: the download failed or the table is empty')
   const missing = FIELDS.filter(f => !rows.some(r => f in r))
@@ -27,7 +34,7 @@ export function venuePins(rows, since = '') {
     pins.set(r.application_id, {
       externalId: `tabc-${r.application_id}`,
       name: r.trade_name.trim(),
-      address: `${r.address.trim()}, ${r.city.trim()}, TX ${r.zip ?? ''}`.trim(),
+      address: placeOf(r),
       customFields: { Permit: PERMITS[r.license_type], Filed: filed, Source: 'TABC pending applications, data.texas.gov' },
     })
   }
