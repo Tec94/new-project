@@ -23,6 +23,7 @@ button { font: 600 18px/1.2 'Instrument Sans', system-ui, sans-serif; color: inh
 .quiet { min-height: 44px; font-weight: 500; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
 :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
 .secret :focus-visible { outline-color: var(--sun); }
+main:focus-visible { outline: 0; }
 
 /* Cover */
 .on-cover { overflow: hidden; }
@@ -51,7 +52,7 @@ input::placeholder { color: #7c5f4d; }
 .bar i { display: block; height: 100%; width: 0; background: var(--red); border-radius: 2px; }
 /* The words of the speaker roll inside the screen, so that the button never moves. */
 .on-play { height: 100vh; height: 100dvh; }
-.said { font-size: 20px; line-height: 1.45; flex: 1; overflow-y: auto; min-height: 5.8em; }
+.said { font-size: 20px; line-height: 1.45; flex: 1; overflow-y: auto; scrollbar-width: none; min-height: 5.8em; }
 .said span { opacity: 0; transition: opacity .2s; }
 .said span.on { opacity: 1; }
 
