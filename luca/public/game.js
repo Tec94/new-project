@@ -121,6 +121,14 @@ export const MEANWHILE = [
   'Who looked at the photo of Luca a little too long?',
 ];
 
+// The way to the answer. It is the same at every table, and `game.test.js` checks each step.
+export const PROOF = [
+  'The woman on the stairs had gold heels.',
+  'His last words were about Milan. In his calendar, Milan is number 3.',
+  'So if nobody showed a three, the killer hid it. If two of you showed a five, one of the two was lying.',
+  'Bianca had a drink with him at ten to eleven. She knew that he was not in Milan. So it was Tess.',
+];
+
 const shuffle = (list, random) => {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }

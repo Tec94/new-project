@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import times from '../public/audio/times.js';
-import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, calendar, caption, deal, result, steps } from '../public/game.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, result, steps } from '../public/game.js';
 
 const all = Object.keys(GUESTS), core = all.slice(0, 4), extra = all.slice(4);
 const tables = Array.from({ length: 2 ** extra.length }, (_, bits) => [...core, ...extra.filter((_, i) => bits >> i & 1)]);
@@ -37,6 +37,8 @@ test('the cover of the killer leaves two suspects, and the drink at ten to eleve
     const shown = table.map((g) => (g === KILLER ? number : GUESTS[g].number));
     assert.deepEqual(table.filter((_, i) => shown.filter((n) => n === shown[i]).length > 1).sort(), ['bianca', KILLER].sort());
   }
+  assert.match(PROOF[1], new RegExp(`number ${GUESTS[KILLER].number}\\.`));
+  assert.match(PROOF.at(-1), new RegExp(`So it was ${GUESTS[KILLER].name}\\.`));
   assert.match(secret, /At 10:50 you drank one Negroni with Luca/);
   assert.match(GUESTS.ines.ask, /Room 909/, 'somebody at every table asks for it, so that Bianca has to admit it');
   assert.match(caption('slip'), /at ten fifty/);

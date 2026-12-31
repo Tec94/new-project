@@ -1,4 +1,4 @@
-import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, calendar, caption, deal, result, steps } from './game.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, result, steps } from './game.js';
 import times from './audio/times.js';
 
 const app = document.getElementById('app'), SAVE = 'everyone-dated-luca';
@@ -100,7 +100,7 @@ const SCREEN = {
   vote: (s, p) => `<h1>${esc(p.name)}, who killed Luca?</h1><ul class="pick">${game.players.filter((o) => o !== p).map((o) => `<li><button data-act="pick" data-guest="${o.guest}" aria-pressed="${choice === o.guest}">${GUESTS[o.guest].name}<small>${esc(o.name)}</small></button></li>`).join('')}</ul><div class="foot">${button('Lock in my vote', 'vote', 'go', choice ? '' : 'disabled')}</div>`,
   verdict: () => {
     const { count, caught } = result(game.players, game.votes);
-    return `${speak(caught ? 'caught' : 'escaped')}<section class="paper"><h2>Your votes</h2><ul class="tally">${game.players.map((p) => `<li class="${p.guest === KILLER ? 'hit' : ''}"><span>${GUESTS[p.guest].name}</span><i style="width:${100 * count[p.guest] / game.players.length}%"></i><b>${count[p.guest]}</b>${count[p.guest] ? `<small>from ${esc(game.players.filter((_, i) => game.votes[i] === p.guest).map((o) => o.name).join(', '))}</small>` : ''}</li>`).join('')}</ul></section><div class="foot">${button('Skip', 'next', 'go', 'data-after="One last thing"')}</div>`;
+    return `${speak(caught ? 'caught' : 'escaped')}<section class="paper"><h2>Your votes</h2><ul class="tally">${game.players.map((p) => `<li class="${p.guest === KILLER ? 'hit' : ''}"><span>${GUESTS[p.guest].name}</span><i style="width:${100 * count[p.guest] / game.players.length}%"></i><b>${count[p.guest]}</b>${count[p.guest] ? `<small>from ${esc(game.players.filter((_, i) => game.votes[i] === p.guest).map((o) => o.name).join(', '))}</small>` : ''}</li>`).join('')}</ul></section><section class="paper"><h2>How you could have known</h2><ol class="proof">${PROOF.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></section><div class="foot">${button('Skip', 'next', 'go', 'data-after="One last thing"')}</div>`;
   },
   end: () => {
     const { winners, caught } = result(game.players, game.votes);
