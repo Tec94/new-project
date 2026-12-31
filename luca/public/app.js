@@ -9,6 +9,8 @@ const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catc
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(game)); } catch { /* private mode: play without it */ } };
 const go = (at) => { game.at = at; game.since = Date.now(); save(); show(); };
 const next = () => go(game.at + 1);
+let again = []; // cards or recordings that somebody opens a second time. The game itself does not move.
+const step = () => again[0] ?? steps(game.players)[game.at];
 
 // ---- Small pieces of page
 const esc = (s) => s.replace(/'/g, '’').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -25,7 +27,7 @@ const petals = (n, r, len, w, fill, turn = 0) => Array.from({ length: n }, (_, i
 const flower = (inside, cls) => `<svg class="${cls}" viewBox="-200 -200 400 400" aria-hidden="true">${petals(18, 88, 108, 26, '#e08600', 10)}${petals(18, 84, 104, 25, cls === 'flower' ? '#fff1b8' : '#ffc61a')}<circle r="104" fill="#3a1a10"/>${petals(30, 90, 14, 5, '#7a3d14')}${inside}</svg>`;
 const button = (label, act, cls = 'go', extra = '') => `<button class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
 const mouth = (g) => ({ bare: 'no lipstick', 'clear gloss': 'clear gloss' })[g.lips] ?? `${g.lips} lipstick`;
-const guestList = () => `<section class="paper"><h2>Who is here</h2><ul class="guests">${game.players.map((p) => { const g = GUESTS[p.guest]; return `<li><p><b>${g.name}</b> · ${esc(p.name)}</p><small>${esc(g.who)}</small><span class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></span></li>`; }).join('')}</ul></section>`;
+const guestList = () => `<section class="paper"><h2>Who is here</h2><ul class="guests">${game.players.map((p, i) => { const g = GUESTS[p.guest]; return `<li><p><b>${g.name}</b> · ${esc(p.name)}</p><small>${esc(g.who)}</small><span class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></span>${button('My card', 'card', 'quiet', `data-p="${i}" aria-label="${esc(p.name)}, read your card again"`)}</li>`; }).join('')}</ul></section>`;
 const lies = () => `<ul class="lies">${calendar(game.players).map((l) => `<li><b>${l.number}</b><span>${esc(l.lie)}</span></li>`).join('')}</ul>`;
 
 /** What the table knows by now, in the order of the night. */
@@ -80,7 +82,7 @@ const SCREEN = {
   setup: () => `<h1>Who is at the table?</h1><p>${MIN} to ${MAX} players. Each of you gets a character.</p><ul class="names">${names.map((n, i) => `<li><input id="name${i}" data-i="${i}" value="${esc(n)}" placeholder="Player ${i + 1}" maxlength="14" autocomplete="off" aria-label="Name of player ${i + 1}">${names.length > MIN ? button('×', 'drop', 'drop', `data-i="${i}" aria-label="Remove player ${i + 1}"`) : ''}</li>`).join('')}</ul>
     ${names.length < MAX ? button('Add a player', 'add', 'quiet') : ''}<div class="foot">${button('Deal the characters', 'deal')}</div>`,
   play: (s) => `${speak(s.line)}<div class="foot">${button('Skip', 'next', 'go', 'data-after="Continue"')}</div>`,
-  gate: (s, p) => `<div class="grow"></div><p>Pass the phone to</p><h1 class="role">${esc(p.name)}</h1><p>${s.type === 'vote' ? 'Your vote is secret.' : 'Everybody else looks away.'}</p><div class="grow"></div><div class="foot">${button(`I am ${esc(p.name)}`, 'open')}</div>`,
+  gate: (s, p) => `<div class="grow"></div><p>Pass the phone to</p><h1 class="role">${esc(p.name)}</h1><p>${s.type === 'vote' ? 'Your vote is secret.' : 'Everybody else looks away.'}</p><div class="grow"></div><div class="foot">${button(`I am ${esc(p.name)}`, 'open')}${again.length ? button('Back to the table', 'back', 'quiet') : ''}</div>`,
   card: (s, p) => {
     const g = GUESTS[p.guest], row = (t, d) => `<div><dt>${t}</dt><dd>${rich(d)}</dd></div>`;
     // Both sides get the same red box, so that a neighbour cannot spot the killer from the colour.
@@ -89,7 +91,7 @@ const SCREEN = {
         <dl>${row('How you know him', g.say)}${row('Where he told you he was tonight', g.cover ? `${g.lie}. ${g.cover}` : g.lie)}${row('Where you were at a quarter past eleven', g.was)}<div><dt>What you are wearing</dt><dd class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></dd></div>${row('Your side mission', g.mission)}</dl>`
       : `<h1>${g.name}, one more thing</h1>${flower(`<text y="46" text-anchor="middle" font-family="Gloock, Georgia, serif" font-size="140" fill="#ffc61a">${g.number}</text>`, 'pendant')}
         <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. Keep it to yourself for now.`)}${row('Your secret', g.secret)}${row(g.killer ? 'Some advice' : 'What you noticed', g.gossip)}</dl>`)
-      + `<div class="foot">${button('Hide my card', 'next')}</div>`;
+      + `<div class="foot">${button(again.length > 1 ? 'My second card' : 'Hide my card', 'next')}</div>`;
   },
   talk: (s) => `<div><p>Round ${s.round} of 3 · <span class="clock">0:00</span></p><h1>${ROUNDS[s.round - 1][0]}</h1></div><p>${ROUNDS[s.round - 1][1]}</p>
     ${s.round === 3 ? `<section class="paper"><h2>What he told you</h2>${lies()}</section>` : ''}${evidence(s.round)}${guestList()}<p><small>Only the killer may lie. Do not like a question? Take a sip. One sip each round. Ten minutes is plenty.</small></p>
@@ -110,7 +112,7 @@ const SCREEN = {
 
 const show = (name) => {
   sound.pause(); clearInterval(ticking);
-  const s = name ? { type: name } : steps(game.players)[game.at], p = game.players?.[s.p];
+  const s = name ? { type: name } : step(), p = game.players?.[s.p];
   const secret = p && open;
   document.body.className = secret ? 'secret' : '';
   document.querySelector('[name=theme-color]').content = secret ? '#4d0b20' : '#ffc61a';
@@ -133,7 +135,9 @@ const ACT = {
   deal: () => { game = { players: deal(names.map((n, i) => n.trim() || `Player ${i + 1}`)), votes: [] }; awake(); go(0); },
   play: () => { if (sound.ended) sound.currentTime = 0; sound.paused ? sound.play().catch(() => {}) : sound.pause(); },
   open: () => { open = true; choice = null; show(); },
-  next: () => { open = false; next(); },
+  next: () => { open = again.length > 1 && open; if (again.length) { again.shift(); show(); } else next(); },
+  card: (b) => { again = (step().round === 1 ? [1] : [1, 2]).map((part) => ({ type: 'card', p: +b.dataset.p, part })); show(); },
+  back: () => { again = []; show(); },
   pick: (b) => { choice = b.dataset.guest; app.querySelectorAll('.pick button').forEach((o) => o.setAttribute('aria-pressed', o === b)); app.querySelector('[data-act=vote]').disabled = false; },
   vote: () => { game.votes[steps(game.players)[game.at].p] = choice; ACT.next(); },
   count: (b) => {

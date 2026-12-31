@@ -69,10 +69,12 @@ dd { margin: 2px 0 0; }
 
 /* The table talks */
 .paper { background: var(--paper); border-radius: 18px; padding: 18px; display: grid; gap: 12px; }
-.guests li { padding: 12px 0; border-top: 1px solid #e6cf97; }
+.guests li { padding: 12px 0; border-top: 1px solid #e6cf97; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.guests li > * { grid-column: 1; }
+.guests .quiet { grid-area: 1 / 2 / span 2; padding: 0 0 0 12px; }
 .guests li:first-child { border-top: 0; padding-top: 0; }
 .guests small { display: block; line-height: 1.35; }
-.guests .wear { margin-top: 6px; font-size: 15px; gap: 4px 18px; }
+.guests .wear { grid-column: 1 / -1; margin-top: 6px; font-size: 15px; gap: 4px 18px; }
 .facts li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px solid #e6cf97; }
 .facts li:first-child { border-top: 0; padding-top: 0; }
 .facts time { font-weight: 700; font-variant-numeric: tabular-nums; }
