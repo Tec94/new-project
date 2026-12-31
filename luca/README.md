@@ -26,5 +26,5 @@ Not online. When it is time: `npx wrangler deploy -c luca/wrangler.jsonc`
 
 ## Not checked yet
 
-- A real evening with real people: the length (45 minutes is a guess), the balance, and whether it is fun.
+- A real evening with real people: the length (45 minutes is a guess), the balance, and whether it is fun. On paper, a table that listens to everything has two suspects left after the finger count, and needs one more thought.
 - The page and the sound on a real iPhone.
