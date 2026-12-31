@@ -32,12 +32,12 @@ const lies = () => `<ul class="lies">${calendar(game.players).map((l) => `<li><b
 
 /** What the table knows by now, in the order of the night. */
 const evidence = (round) => {
-  const f = [['11:12', 'Luca sends one voice note to all of you. He is alive. Somebody is at the door.'], ['11:40', 'Celeste finds him. One hit with an ice bucket.']];
+  const f = [['11:12', 'Luca sends one voice note to all of you. He is alive. Somebody is at the door.', 'note'], ['11:40', 'Celeste finds him. One hit with an ice bucket.']];
   if (round < 3) f.unshift(['Room', 'Two glasses in Room 909. One has a kiss in red lipstick.']);
   else f.unshift(['10:50', 'The lady with the red lipstick drinks a Negroni with him in Room 909. She leaves by the lift at eleven. <span class="void">The red kiss on the glass.</span>']);
-  if (round > 1) f.splice(1, 0, ['11:05', 'The lift breaks. Only the stairs go up.'], ['11:09', 'A woman walks up the stairs. Barefoot, gold heels in her hand.']);
-  if (round > 2) f.splice(4, 0, ['11:14', '“I can explain Milan. I was going to call you from Milan!” Then the bucket.']);
-  return `<section class="paper"><h2>What we know</h2><ul class="facts">${f.map(([t, x]) => `<li><time>${t}</time><span>${x}</span></li>`).join('')}</ul></section>`;
+  if (round > 1) f.splice(1, 0, ['11:05', 'The lift breaks. Only the stairs go up.'], ['11:09', 'A woman walks up the stairs. Barefoot, gold heels in her hand.', 'stairs']);
+  if (round > 2) f.splice(4, 0, ['11:14', '“I can explain Milan. I was going to call you from Milan!” Then the bucket.', 'pocket']);
+  return `<section class="paper"><h2>What we know</h2><ul class="facts">${f.map(([t, x, line]) => `<li><time>${t}</time><span>${x}</span>${line ? button(PLAY, 'hear', 'hear', `data-line="${line}" aria-label="Hear the ${t} recording again"`) : ''}</li>`).join('')}</ul></section>`;
 };
 
 // ---- Sound
@@ -81,7 +81,7 @@ const SCREEN = {
     <div class="foot">${load()?.players ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') : button('Start the evening', 'setup')}<small>Turn the sound up and put the phone in the middle of the table.</small></div>`,
   setup: () => `<h1>Who is at the table?</h1><p>${MIN} to ${MAX} players. Each of you gets a character.</p><ul class="names">${names.map((n, i) => `<li><input id="name${i}" data-i="${i}" value="${esc(n)}" placeholder="Player ${i + 1}" maxlength="14" autocomplete="off" aria-label="Name of player ${i + 1}">${names.length > MIN ? button('×', 'drop', 'drop', `data-i="${i}" aria-label="Remove player ${i + 1}"`) : ''}</li>`).join('')}</ul>
     ${names.length < MAX ? button('Add a player', 'add', 'quiet') : ''}<div class="foot">${button('Deal the characters', 'deal')}</div>`,
-  play: (s) => `${speak(s.line)}<div class="foot">${button('Skip', 'next', 'go', 'data-after="Continue"')}</div>`,
+  play: (s) => `${speak(s.line)}<div class="foot">${again.length ? button('Back to the table', 'next') : button('Skip', 'next', 'go', 'data-after="Continue"')}</div>`,
   gate: (s, p) => `<div class="grow"></div><p>Pass the phone to</p><h1 class="role">${esc(p.name)}</h1><p>${s.type === 'vote' ? 'Your vote is secret.' : 'Everybody else looks away.'}</p><div class="grow"></div><div class="foot">${button(`I am ${esc(p.name)}`, 'open')}${again.length ? button('Back to the table', 'back', 'quiet') : ''}</div>`,
   card: (s, p) => {
     const g = GUESTS[p.guest], row = (t, d) => `<div><dt>${t}</dt><dd>${rich(d)}</dd></div>`;
@@ -137,6 +137,7 @@ const ACT = {
   open: () => { open = true; choice = null; show(); },
   next: () => { open = again.length > 1 && open; if (again.length) { again.shift(); show(); } else next(); },
   card: (b) => { again = (step().round === 1 ? [1] : [1, 2]).map((part) => ({ type: 'card', p: +b.dataset.p, part })); show(); },
+  hear: (b) => { again = [{ type: 'play', line: b.dataset.line }]; show(); },
   back: () => { again = []; show(); },
   pick: (b) => { choice = b.dataset.guest; app.querySelectorAll('.pick button').forEach((o) => o.setAttribute('aria-pressed', o === b)); app.querySelector('[data-act=vote]').disabled = false; },
   vote: () => { game.votes[steps(game.players)[game.at].p] = choice; ACT.next(); },
