@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import times from '../public/audio/times.js';
-import { GUESTS, KILLER, LINES, MIN, MAX, calendar, caption, deal, result, steps } from '../public/game.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, invitation, result, steps } from '../public/game.js';
 
 const all = Object.keys(GUESTS), core = all.slice(0, 4), extra = all.slice(4);
 const tables = Array.from({ length: 2 ** extra.length }, (_, bits) => [...core, ...extra.filter((_, i) => bits >> i & 1)]);
@@ -28,13 +28,42 @@ test('the finger count exposes a lie: only the killer can leave a gap at Milan',
   }
 });
 
+test('the cover of the killer leaves two suspects, and the drink at ten to eleven clears the other one', () => {
+  const { cover, gossip } = GUESTS[KILLER], { lie, number, secret } = GUESTS.bianca;
+  assert.ok(cover.includes(lie.toLowerCase()), 'she claims the same lie as Bianca');
+  assert.equal(number, 5);
+  assert.match(gossip, /show five/);
+  for (const table of tables) {
+    const shown = table.map((g) => (g === KILLER ? number : GUESTS[g].number));
+    assert.deepEqual(table.filter((_, i) => shown.filter((n) => n === shown[i]).length > 1).sort(), ['bianca', KILLER].sort());
+  }
+  assert.match(PROOF[1], new RegExp(`number ${GUESTS[KILLER].number}\\.`));
+  assert.match(PROOF.at(-1), new RegExp(`So it was ${GUESTS[KILLER].name}\\.`));
+  assert.match(secret, /At 10:50 you drank one Negroni with Luca/);
+  assert.match(GUESTS.ines.ask, /Room 909/, 'somebody at every table asks for it, so that Bianca has to admit it');
+  assert.match(caption('slip'), /at ten fifty/);
+  assert.match(caption('pocket'), /going to call you FROM Milan/, 'nobody says this to a woman who had a drink with him');
+});
+
 test('nothing said out loud names a guest who may be missing', () => {
   for (const id in LINES) for (const g of extra) assert.ok(!caption(id).includes(GUESTS[g].name), `${id} names ${g}`);
-  for (const g of all) for (const e of extra) if (g !== e) assert.ok(!`${GUESTS[g].secret}${GUESTS[g].gossip}`.includes(GUESTS[e].name), `${g} mentions ${e}`);
+  for (const g of all) for (const e of extra) if (g !== e) assert.ok(!Object.values(GUESTS[g]).join().includes(GUESTS[e].name), `${g} mentions ${e}`);
 });
 
 test('before the reveal, no shared line names the killer', () => {
   for (const id of Object.keys(LINES).slice(0, Object.keys(LINES).indexOf('reveal'))) assert.ok(!caption(id).includes(GUESTS[KILLER].name), id);
+});
+
+test('the table has a different question for each card, and none of them is about a guest', () => {
+  assert.equal(new Set(MEANWHILE).size, 2 * MAX);
+  for (const q of MEANWHILE) for (const g of all) assert.ok(!q.includes(GUESTS[g].name), q);
+});
+
+test('the invitation is the one that the last line of the evening talks about', () => {
+  assert.ok(caption('goodnight').includes(invitation('', '').split('\n')[0]));
+  assert.equal(invitation('', '').includes('undefined'), false);
+  assert.match(invitation('Friday', 'My kitchen'), /\n\nWhen: Friday\nWhere: My kitchen\n\n/);
+  for (const g of all) assert.ok(!invitation('', '').includes(GUESTS[g].name));
 });
 
 test('deal gives each player a different guest and always seats the first four', () => {

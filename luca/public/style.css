@@ -38,6 +38,10 @@ input { flex: 1; font: 500 18px/1.2 'Instrument Sans', system-ui, sans-serif; co
 input::placeholder { color: #7c5f4d; }
 .drop { width: 52px; min-height: 52px; border-radius: 14px; font-size: 24px; background: #ffdc70; }
 
+/* Invitation */
+label { display: grid; gap: 6px; font-weight: 600; }
+.letter { white-space: pre-line; font: 400 22px/1.35 Gloock, Georgia, serif; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+
 /* Somebody speaks */
 .speaker { position: relative; margin: calc(-1 * max(20px, env(safe-area-inset-top))) -20px 0; height: min(46vh, 440px); flex: none; background: var(--ink); }
 .speaker img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
@@ -69,12 +73,17 @@ dd { margin: 2px 0 0; }
 
 /* The table talks */
 .paper { background: var(--paper); border-radius: 18px; padding: 18px; display: grid; gap: 12px; }
-.guests li { padding: 12px 0; border-top: 1px solid #e6cf97; }
+.guests li { padding: 12px 0; border-top: 1px solid #e6cf97; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.guests li > * { grid-column: 1; }
+.guests .quiet { grid-area: 1 / 2 / span 2; padding: 0 0 0 12px; }
 .guests li:first-child { border-top: 0; padding-top: 0; }
 .guests small { display: block; line-height: 1.35; }
-.guests .wear { margin-top: 6px; font-size: 15px; gap: 4px 18px; }
+.guests .wear { grid-column: 1 / -1; margin-top: 6px; font-size: 15px; gap: 4px 18px; }
 .facts li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px solid #e6cf97; }
 .facts li:first-child { border-top: 0; padding-top: 0; }
+.facts li:has(.hear) { grid-template-columns: 58px minmax(0, 1fr) 44px; }
+.hear { width: 44px; height: 44px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; }
+.hear svg { width: 18px; height: 18px; fill: currentColor; }
 .facts time { font-weight: 700; font-variant-numeric: tabular-nums; }
 .void { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
 .clock { font-variant-numeric: tabular-nums; }
@@ -89,6 +98,8 @@ dd { margin: 2px 0 0; }
 .pick button small { display: block; font-weight: 400; }
 .pick button[aria-pressed=true] { background: var(--paper); color: var(--ink); }
 .tally li { display: grid; grid-template-columns: 92px minmax(0, 1fr) 20px; gap: 10px; align-items: center; }
+.proof { list-style: decimal; padding-left: 1.3em; display: grid; gap: 8px; }
+.tally small { grid-column: 2 / -1; margin-top: -8px; overflow-wrap: anywhere; }
 .tally i { height: 18px; border-radius: 6px; background: var(--petal); }
 .tally .hit i { background: var(--red); }
 
