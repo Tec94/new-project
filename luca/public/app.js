@@ -71,7 +71,7 @@ for (const e of ['play', 'pause', 'ended']) sound.addEventListener(e, () => { pl
 // ---- Screens
 let open = false, choice = null, ticking, names = ['', '', '', ''], invite = { when: '', where: '' };
 const ROUNDS = [
-  ['Tell us about him', 'Take turns. Say who you are and how you met Luca, where he told you he was tonight, and where you were at a quarter past eleven. Then ask each other anything.'],
+  ['Tell us about him', 'Take turns. Say who you are and how you met Luca, where he told you he was tonight, and where you were at a quarter past eleven. Then ask each other anything. If your card has no answer yet, say “Ask me later.” You get a second card.'],
   ['Compare notes', 'Go around once. Each of you says what she noticed tonight, and asks one question. After that, ask anything. Who wears gold heels?'],
   ['Somebody is lying', 'Is a number missing? Did two of you show the same one? Then one of the two is lying. What did he still have to explain, and to whom?'],
 ];
