@@ -1,4 +1,5 @@
-import { GUESTS, KILLER, LINES, MIN, MAX, calendar, caption, deal, result, steps } from './game.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, freeUntil, invitation, receipt, result, steps } from './game.js';
+import { legal, payLink, price } from './config.js';
 import times from './audio/times.js';
 
 const app = document.getElementById('app'), SAVE = 'everyone-dated-luca';
@@ -9,6 +10,19 @@ const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catc
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(game)); } catch { /* private mode: play without it */ } };
 const go = (at) => { game.at = at; game.since = Date.now(); save(); show(); };
 const next = () => go(game.at + 1);
+let again = []; // cards or recordings that somebody opens a second time. The game itself does not move.
+const step = () => again[0] ?? (locked() && game.at >= freeUntil(game.players) ? { type: 'pay' } : steps(game.players)[game.at]);
+
+// ---- Paid once, on this phone. The link with the receipt opens the game on any other phone.
+const PAID = `${SAVE}-paid`;
+let paid = receipt(location.search);
+const bought = !!paid;
+try {
+  if (!paid) paid = localStorage.getItem(PAID);
+  else { localStorage.setItem(PAID, paid); history.replaceState(null, '', location.pathname); } // saved, so nobody shares the paid link by accident
+} catch { /* private mode: the receipt stays in the address */ }
+const locked = () => payLink && !paid;
+const paidLink = () => `${location.origin}${location.pathname}?paid=${paid}`;
 
 // ---- Small pieces of page
 const esc = (s) => s.replace(/'/g, '’').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -25,17 +39,18 @@ const petals = (n, r, len, w, fill, turn = 0) => Array.from({ length: n }, (_, i
 const flower = (inside, cls) => `<svg class="${cls}" viewBox="-200 -200 400 400" aria-hidden="true">${petals(18, 88, 108, 26, '#e08600', 10)}${petals(18, 84, 104, 25, cls === 'flower' ? '#fff1b8' : '#ffc61a')}<circle r="104" fill="#3a1a10"/>${petals(30, 90, 14, 5, '#7a3d14')}${inside}</svg>`;
 const button = (label, act, cls = 'go', extra = '') => `<button class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
 const mouth = (g) => ({ bare: 'no lipstick', 'clear gloss': 'clear gloss' })[g.lips] ?? `${g.lips} lipstick`;
-const guestList = () => `<section class="paper"><h2>Who is here</h2><ul class="guests">${game.players.map((p) => { const g = GUESTS[p.guest]; return `<li><p><b>${g.name}</b> · ${esc(p.name)}</p><small>${esc(g.who)}</small><span class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></span></li>`; }).join('')}</ul></section>`;
+const guestList = () => `<section class="paper"><h2>Who is here</h2><ul class="guests">${game.players.map((p, i) => { const g = GUESTS[p.guest]; return `<li><p><b>${g.name}</b> · ${esc(p.name)}</p><small>${esc(g.who)}</small><span class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></span>${button('My card', 'card', 'quiet', `data-p="${i}" aria-label="${esc(p.name)}, read your card again"`)}</li>`; }).join('')}</ul></section>`;
+const about = () => (payLink ? `<small>Voices and pictures are made with AI.${legal ? ` <a href="${esc(legal)}">Legal notice</a>` : ''}</small>` : '');
 const lies = () => `<ul class="lies">${calendar(game.players).map((l) => `<li><b>${l.number}</b><span>${esc(l.lie)}</span></li>`).join('')}</ul>`;
 
 /** What the table knows by now, in the order of the night. */
 const evidence = (round) => {
-  const f = [['11:12', 'Luca sends one voice note to all of you. He is alive. Somebody is at the door.'], ['11:40', 'Celeste finds him. One hit with an ice bucket.']];
+  const f = [['11:12', 'Luca sends one voice note to all of you. He is alive. Somebody is at the door.', 'note'], ['11:40', 'Celeste finds him. One hit with an ice bucket.']];
   if (round < 3) f.unshift(['Room', 'Two glasses in Room 909. One has a kiss in red lipstick.']);
-  else f.unshift(['11:00', '<span class="void">The red kiss on the glass.</span> She left by the lift, and Luca was alive after that.']);
-  if (round > 1) f.splice(1, 0, ['11:05', 'The lift breaks. Only the stairs go up.'], ['11:09', 'A woman walks up the stairs. Barefoot, gold heels in her hand.']);
-  if (round > 2) f.splice(4, 0, ['11:14', '“I can explain Milan.” Then the bucket.']);
-  return `<section class="paper"><h2>What we know</h2><ul class="facts">${f.map(([t, x]) => `<li><time>${t}</time><span>${x}</span></li>`).join('')}</ul></section>`;
+  else f.unshift(['10:50', 'The lady with the red lipstick drinks a Negroni with him in Room 909. She leaves by the lift at eleven. <span class="void">The red kiss on the glass.</span>']);
+  if (round > 1) f.splice(1, 0, ['11:05', 'The lift breaks. Only the stairs go up.'], ['11:09', 'A woman walks up the stairs. Barefoot, gold heels in her hand.', 'stairs']);
+  if (round > 2) f.splice(4, 0, ['11:14', '“I can explain Milan. I was going to call you from Milan!” Then the bucket.', 'pocket']);
+  return `<section class="paper"><h2>What we know</h2><ul class="facts">${f.map(([t, x, line]) => `<li><time>${t}</time><span>${x}</span>${line ? button(PLAY, 'hear', 'hear', `data-line="${line}" aria-label="Hear the ${t} recording again"`) : ''}</li>`).join('')}</ul></section>`;
 };
 
 // ---- Sound
@@ -67,29 +82,40 @@ const playing = () => {
 for (const e of ['play', 'pause', 'ended']) sound.addEventListener(e, () => { playing(); follow(); });
 
 // ---- Screens
-let open = false, choice = null, ticking, names = ['', '', '', ''];
+let open = false, choice = null, ticking, names = ['', '', '', ''], invite = { when: '', where: '' };
 const ROUNDS = [
-  ['Tell us about him', 'Take turns. Say who you are and how you met Luca, where he told you he was tonight, and where you were at a quarter past eleven. Then ask each other anything.'],
-  ['Compare notes', 'Tell the table what you saw tonight, or trade it for something. Who has been in Room 909? Who wears gold heels?'],
-  ['Somebody is lying', 'Is a number missing? Did two of you show the same one? Think back to the first round: where did he tell each of you he was?'],
+  ['Tell us about him', 'Take turns. Say who you are and how you met Luca, where he told you he was tonight, and where you were at a quarter past eleven. Then ask each other anything. If your card has no answer yet, say “Ask me later.” You get a second card.'],
+  ['Compare notes', 'Go around once. Each of you says what she noticed tonight, and asks one question. After that, ask anything. Who wears gold heels?'],
+  ['Somebody is lying', 'Is a number missing? Did two of you show the same one? Then one of the two is lying. What did he still have to explain, and to whom?'],
 ];
 const SCREEN = {
   cover: () => `<h1>Everyone Dated Luca</h1><p>One dead man, up to eight girlfriends, one phone. A murder mystery for 4 to 8 friends. About 45 minutes. The host plays too.</p>
     ${flower('<clipPath id="disk"><circle r="96"/></clipPath><image href="img/luca.jpg" x="-112" y="-104" width="200" height="248" clip-path="url(#disk)"/>', 'flower')}
-    <div class="foot">${load()?.players ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') : button('Start the evening', 'setup')}<small>Turn the sound up and put the phone in the middle of the table.</small></div>`,
+    <div class="foot">${load()?.players ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') : button('Start the evening', 'setup')}${button('Invite your friends', 'invite', 'quiet')}${locked() ? button(`Buy the whole evening, ${price}`, 'pay', 'quiet') : ''}${payLink && paid ? button('Open it on another phone', 'paid', 'quiet') : ''}<small>${locked() ? `Round one is free. The rest is ${price} once, for the whole table. ` : ''}Turn the sound up and put the phone in the middle of the table.</small>${about()}</div>`,
+  pay: () => `<div><p>${game.players ? 'That was round one' : 'Round one is free'}</p><h1>${price} for the rest of the night</h1></div><p>One of you pays, once. Then the whole table plays to the end.</p>
+    <section class="paper"><h2>Still to come</h2><ul class="more"><li>What the camera on the stairs saw</li><li>A second secret card for each of you</li><li>The last recording of Luca</li><li>Your vote, and who did it</li></ul></section>
+    <p>You can play again with other friends. No account, nothing to install.${game.players ? ' Your evening waits here while you pay.' : ''}</p>
+    <div class="foot">${button(`Pay ${price}`, 'buy')}${button(game.players ? 'Back to round one' : 'Back', 'unpay', 'quiet')}<small>You pay on the page of Stripe, and come back here.</small>${about()}</div>`,
+  paid: () => `<div><p>Paid. Thank you.</p><h1>The night is yours</h1></div><p>This link opens the whole game on any phone. Keep it, for example in a message to yourself.</p>
+    <section class="paper"><p class="link">${esc(paidLink())}</p></section>${button('Copy my link', 'copyLink', 'quiet')}
+    <div class="foot">${load()?.players ? button('Continue the evening', 'resume') : button('Start the evening', 'setup')}${button('Back', 'cover', 'quiet')}</div>`,
+  invite: () => `<h1>Invite your friends</h1><p>Send this to each of them alone, not to the group. You will see why at the end.</p>
+    <label>When<input name="when" value="${esc(invite.when)}" placeholder="Saturday at eight" maxlength="60" autocomplete="off"></label><label>Where<input name="where" value="${esc(invite.where)}" placeholder="My kitchen" maxlength="60" autocomplete="off"></label>
+    <section class="paper"><p class="letter">${esc(invitation(invite.when, invite.where))}</p></section>
+    <div class="foot">${button('Copy the invitation', 'copy')}${button('Back', 'cover', 'quiet')}</div>`,
   setup: () => `<h1>Who is at the table?</h1><p>${MIN} to ${MAX} players. Each of you gets a character.</p><ul class="names">${names.map((n, i) => `<li><input id="name${i}" data-i="${i}" value="${esc(n)}" placeholder="Player ${i + 1}" maxlength="14" autocomplete="off" aria-label="Name of player ${i + 1}">${names.length > MIN ? button('×', 'drop', 'drop', `data-i="${i}" aria-label="Remove player ${i + 1}"`) : ''}</li>`).join('')}</ul>
     ${names.length < MAX ? button('Add a player', 'add', 'quiet') : ''}<div class="foot">${button('Deal the characters', 'deal')}</div>`,
-  play: (s) => `${speak(s.line)}<div class="foot">${button('Skip', 'next', 'go', 'data-after="Continue"')}</div>`,
-  gate: (s, p) => `<div class="grow"></div><p>Pass the phone to</p><h1 class="role">${esc(p.name)}</h1><p>${s.type === 'vote' ? 'Your vote is secret.' : 'Everybody else looks away.'}</p><div class="grow"></div><div class="foot">${button(`I am ${esc(p.name)}`, 'open')}</div>`,
+  play: (s) => `${speak(s.line)}<div class="foot">${again.length ? button('Back to the table', 'next') : button('Skip', 'next', 'go', 'data-after="Continue"')}</div>`,
+  gate: (s, p) => `<div class="grow"></div><p>Pass the phone to</p><h1 class="role">${esc(p.name)}</h1><p>${s.type === 'vote' ? 'Your vote is secret.' : 'Everybody else looks away.'}</p><div class="grow"></div>${s.type === 'card' && !again.length ? `<section class="paper"><p>${esc(p.name)}, read this out first. The others talk about it while you read your card.</p><h2>${esc(MEANWHILE[s.p + MAX * (s.part - 1)])}</h2></section>` : ''}<div class="foot">${button(`I am ${esc(p.name)}`, 'open')}${again.length ? button('Back to the table', 'back', 'quiet') : ''}</div>`,
   card: (s, p) => {
     const g = GUESTS[p.guest], row = (t, d) => `<div><dt>${t}</dt><dd>${rich(d)}</dd></div>`;
     // Both sides get the same red box, so that a neighbour cannot spot the killer from the colour.
     return (s.part === 1
       ? `<div><p>Tonight you are</p><h1 class="role">${g.name}</h1><p>${esc(g.who)}</p></div><p class="guilt">${g.killer ? '<b>You killed Luca.</b> You may lie. Nobody else at this table may.' : '<b>You did not kill Luca.</b> You may not lie. Only the killer may.'}</p>
-        <dl>${row('How you know him', g.say)}${row('Where he told you he was tonight', g.lie)}${row('Where you were at a quarter past eleven', g.was)}<div><dt>What you are wearing</dt><dd class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></dd></div>${row('Your side mission', g.mission)}</dl>`
+        <dl>${row('How you know him', g.say)}${row('Where he told you he was tonight', g.cover ? `${g.lie}. ${g.cover}` : g.lie)}${row('Where you were at a quarter past eleven', g.was)}<div><dt>What you are wearing</dt><dd class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></dd></div>${row('Your side mission', g.mission)}</dl>`
       : `<h1>${g.name}, one more thing</h1>${flower(`<text y="46" text-anchor="middle" font-family="Gloock, Georgia, serif" font-size="140" fill="#ffc61a">${g.number}</text>`, 'pendant')}
-        <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. Keep it to yourself for now.`)}${row('Your secret', g.secret)}${row(g.killer ? 'Some advice' : 'What you noticed', g.gossip)}</dl>`)
-      + `<div class="foot">${button('Hide my card', 'next')}</div>`;
+        <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. Keep it to yourself for now.`)}${row('Your secret', g.secret)}${row(g.killer ? 'Some advice' : 'What you noticed. Tell the others in the next round', g.gossip)}${row('A good question to ask', g.ask)}</dl>`)
+      + `<div class="foot">${button(again.length > 1 ? 'My second card' : 'Hide my card', 'next')}</div>`;
   },
   talk: (s) => `<div><p>Round ${s.round} of 3 · <span class="clock">0:00</span></p><h1>${ROUNDS[s.round - 1][0]}</h1></div><p>${ROUNDS[s.round - 1][1]}</p>
     ${s.round === 3 ? `<section class="paper"><h2>What he told you</h2>${lies()}</section>` : ''}${evidence(s.round)}${guestList()}<p><small>Only the killer may lie. Do not like a question? Take a sip. One sip each round. Ten minutes is plenty.</small></p>
@@ -98,7 +124,7 @@ const SCREEN = {
   vote: (s, p) => `<h1>${esc(p.name)}, who killed Luca?</h1><ul class="pick">${game.players.filter((o) => o !== p).map((o) => `<li><button data-act="pick" data-guest="${o.guest}" aria-pressed="${choice === o.guest}">${GUESTS[o.guest].name}<small>${esc(o.name)}</small></button></li>`).join('')}</ul><div class="foot">${button('Lock in my vote', 'vote', 'go', choice ? '' : 'disabled')}</div>`,
   verdict: () => {
     const { count, caught } = result(game.players, game.votes);
-    return `${speak(caught ? 'caught' : 'escaped')}<section class="paper"><h2>Your votes</h2><ul class="tally">${game.players.map((p) => `<li class="${p.guest === KILLER ? 'hit' : ''}"><span>${GUESTS[p.guest].name}</span><i style="width:${100 * count[p.guest] / game.players.length}%"></i><b>${count[p.guest]}</b></li>`).join('')}</ul></section><div class="foot">${button('Skip', 'next', 'go', 'data-after="One last thing"')}</div>`;
+    return `${speak(caught ? 'caught' : 'escaped')}<section class="paper"><h2>Your votes</h2><ul class="tally">${game.players.map((p) => `<li class="${p.guest === KILLER ? 'hit' : ''}"><span>${GUESTS[p.guest].name}</span><i style="width:${100 * count[p.guest] / game.players.length}%"></i><b>${count[p.guest]}</b>${count[p.guest] ? `<small>from ${esc(game.players.filter((_, i) => game.votes[i] === p.guest).map((o) => o.name).join(', '))}</small>` : ''}</li>`).join('')}</ul></section><section class="paper"><h2>How you could have known</h2><ol class="proof">${PROOF.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></section><div class="foot">${button('Skip', 'next', 'go', 'data-after="One last thing"')}</div>`;
   },
   end: () => {
     const { winners, caught } = result(game.players, game.votes);
@@ -110,7 +136,7 @@ const SCREEN = {
 
 const show = (name) => {
   sound.pause(); clearInterval(ticking);
-  const s = name ? { type: name } : steps(game.players)[game.at], p = game.players?.[s.p];
+  const s = name ? { type: name } : step(), p = game.players?.[s.p];
   const secret = p && open;
   document.body.className = secret ? 'secret' : '';
   document.querySelector('[name=theme-color]').content = secret ? '#4d0b20' : '#ffc61a';
@@ -125,7 +151,19 @@ const show = (name) => {
   scrollTo(0, 0); app.focus({ preventScroll: true });
 };
 
+const copy = async (b, text, box) => {
+  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren(app.querySelector(box)); b.textContent = 'Now copy the marked text'; }
+};
 const ACT = {
+  invite: () => show('invite'),
+  cover: () => show('cover'),
+  copy: (b) => copy(b, invitation(invite.when, invite.where), '.letter'),
+  pay: () => show('pay'),
+  buy: () => { location.href = payLink; },
+  unpay: () => (game.players ? go(freeUntil(game.players) - 1) : show('cover')),
+  paid: () => show('paid'),
+  copyLink: (b) => copy(b, paidLink(), '.link'),
   setup: () => show('setup'),
   resume: () => { game = load(); awake(); show(); },
   add: () => { names.push(''); show('setup'); document.getElementById(`name${names.length - 1}`).focus(); },
@@ -133,7 +171,10 @@ const ACT = {
   deal: () => { game = { players: deal(names.map((n, i) => n.trim() || `Player ${i + 1}`)), votes: [] }; awake(); go(0); },
   play: () => { if (sound.ended) sound.currentTime = 0; sound.paused ? sound.play().catch(() => {}) : sound.pause(); },
   open: () => { open = true; choice = null; show(); },
-  next: () => { open = false; next(); },
+  next: () => { open = again.length > 1 && open; if (again.length) { again.shift(); show(); } else next(); },
+  card: (b) => { again = (step().round === 1 ? [1] : [1, 2]).map((part) => ({ type: 'card', p: +b.dataset.p, part })); show(); },
+  hear: (b) => { again = [{ type: 'play', line: b.dataset.line }]; show(); },
+  back: () => { again = []; show(); },
   pick: (b) => { choice = b.dataset.guest; app.querySelectorAll('.pick button').forEach((o) => o.setAttribute('aria-pressed', o === b)); app.querySelector('[data-act=vote]').disabled = false; },
   vote: () => { game.votes[steps(game.players)[game.at].p] = choice; ACT.next(); },
   count: (b) => {
@@ -149,10 +190,13 @@ const ACT = {
   finish: () => { try { localStorage.removeItem(SAVE); } catch { /* nothing was saved */ } game = { players: null, at: 0, votes: [] }; show('cover'); },
 };
 app.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) ACT[b.dataset.act](b); });
-app.addEventListener('input', (e) => { names[e.target.dataset.i] = e.target.value; });
+app.addEventListener('input', ({ target: t }) => {
+  if (t.dataset.i) names[t.dataset.i] = t.value;
+  else { invite[t.name] = t.value; app.querySelector('.letter').textContent = invitation(invite.when, invite.where).replace(/'/g, '’'); app.querySelector('[data-act=copy]').textContent = 'Copy the invitation'; }
+});
 
 // Keep the screen on while they talk. Phones that refuse simply go to sleep, and the game waits.
 const awake = () => navigator.wakeLock?.request('screen').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden && game.players) awake(); });
 
-show('cover');
+show(bought ? 'paid' : 'cover');
