@@ -129,6 +129,9 @@ export const PROOF = [
   'Bianca had a drink with him at ten to eleven. She knew that he was not in Milan. So it was Tess.',
 ];
 
+/** The invitation that the host sends to her friends. The last line of the evening is about its first sentences. */
+export const invitation = (when, where) => ['Come to the Vale tonight. He will be there.', [when && `When: ${when}`, where && `Where: ${where}`].filter(Boolean).join('\n'), 'It is his birthday, so dress up. He likes red lipstick and gold heels.', 'P.S. Do not ask the others who invited them.'].filter(Boolean).join('\n\n');
+
 const shuffle = (list, random) => {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }

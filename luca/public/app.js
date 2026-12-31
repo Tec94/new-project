@@ -1,4 +1,4 @@
-import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, result, steps } from './game.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, invitation, result, steps } from './game.js';
 import times from './audio/times.js';
 
 const app = document.getElementById('app'), SAVE = 'everyone-dated-luca';
@@ -69,7 +69,7 @@ const playing = () => {
 for (const e of ['play', 'pause', 'ended']) sound.addEventListener(e, () => { playing(); follow(); });
 
 // ---- Screens
-let open = false, choice = null, ticking, names = ['', '', '', ''];
+let open = false, choice = null, ticking, names = ['', '', '', ''], invite = { when: '', where: '' };
 const ROUNDS = [
   ['Tell us about him', 'Take turns. Say who you are and how you met Luca, where he told you he was tonight, and where you were at a quarter past eleven. Then ask each other anything.'],
   ['Compare notes', 'Go around once. Each of you says what she noticed tonight, and asks one question. After that, ask anything. Who wears gold heels?'],
@@ -78,7 +78,11 @@ const ROUNDS = [
 const SCREEN = {
   cover: () => `<h1>Everyone Dated Luca</h1><p>One dead man, up to eight girlfriends, one phone. A murder mystery for 4 to 8 friends. About 45 minutes. The host plays too.</p>
     ${flower('<clipPath id="disk"><circle r="96"/></clipPath><image href="img/luca.jpg" x="-112" y="-104" width="200" height="248" clip-path="url(#disk)"/>', 'flower')}
-    <div class="foot">${load()?.players ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') : button('Start the evening', 'setup')}<small>Turn the sound up and put the phone in the middle of the table.</small></div>`,
+    <div class="foot">${load()?.players ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') : button('Start the evening', 'setup')}${button('Invite your friends', 'invite', 'quiet')}<small>Turn the sound up and put the phone in the middle of the table.</small></div>`,
+  invite: () => `<h1>Invite your friends</h1><p>Send this to each of them alone, not to the group. You will see why at the end.</p>
+    <label>When<input name="when" value="${esc(invite.when)}" placeholder="Saturday at eight" maxlength="60" autocomplete="off"></label><label>Where<input name="where" value="${esc(invite.where)}" placeholder="My kitchen" maxlength="60" autocomplete="off"></label>
+    <section class="paper"><p class="letter">${esc(invitation(invite.when, invite.where))}</p></section>
+    <div class="foot">${button('Copy the invitation', 'copy')}${button('Back', 'cover', 'quiet')}</div>`,
   setup: () => `<h1>Who is at the table?</h1><p>${MIN} to ${MAX} players. Each of you gets a character.</p><ul class="names">${names.map((n, i) => `<li><input id="name${i}" data-i="${i}" value="${esc(n)}" placeholder="Player ${i + 1}" maxlength="14" autocomplete="off" aria-label="Name of player ${i + 1}">${names.length > MIN ? button('×', 'drop', 'drop', `data-i="${i}" aria-label="Remove player ${i + 1}"`) : ''}</li>`).join('')}</ul>
     ${names.length < MAX ? button('Add a player', 'add', 'quiet') : ''}<div class="foot">${button('Deal the characters', 'deal')}</div>`,
   play: (s) => `${speak(s.line)}<div class="foot">${again.length ? button('Back to the table', 'next') : button('Skip', 'next', 'go', 'data-after="Continue"')}</div>`,
@@ -128,6 +132,12 @@ const show = (name) => {
 };
 
 const ACT = {
+  invite: () => show('invite'),
+  cover: () => show('cover'),
+  copy: async (b) => {
+    try { await navigator.clipboard.writeText(invitation(invite.when, invite.where)); b.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(app.querySelector('.letter')); b.textContent = 'Now copy the marked text'; }
+  },
   setup: () => show('setup'),
   resume: () => { game = load(); awake(); show(); },
   add: () => { names.push(''); show('setup'); document.getElementById(`name${names.length - 1}`).focus(); },
@@ -154,7 +164,10 @@ const ACT = {
   finish: () => { try { localStorage.removeItem(SAVE); } catch { /* nothing was saved */ } game = { players: null, at: 0, votes: [] }; show('cover'); },
 };
 app.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) ACT[b.dataset.act](b); });
-app.addEventListener('input', (e) => { names[e.target.dataset.i] = e.target.value; });
+app.addEventListener('input', ({ target: t }) => {
+  if (t.dataset.i) names[t.dataset.i] = t.value;
+  else { invite[t.name] = t.value; app.querySelector('.letter').textContent = invitation(invite.when, invite.where).replace(/'/g, '’'); app.querySelector('[data-act=copy]').textContent = 'Copy the invitation'; }
+});
 
 // Keep the screen on while they talk. Phones that refuse simply go to sleep, and the game waits.
 const awake = () => navigator.wakeLock?.request('screen').catch(() => {});

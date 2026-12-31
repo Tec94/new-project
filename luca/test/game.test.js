@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import times from '../public/audio/times.js';
-import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, result, steps } from '../public/game.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, invitation, result, steps } from '../public/game.js';
 
 const all = Object.keys(GUESTS), core = all.slice(0, 4), extra = all.slice(4);
 const tables = Array.from({ length: 2 ** extra.length }, (_, bits) => [...core, ...extra.filter((_, i) => bits >> i & 1)]);
@@ -57,6 +57,13 @@ test('before the reveal, no shared line names the killer', () => {
 test('the table has a different question for each card, and none of them is about a guest', () => {
   assert.equal(new Set(MEANWHILE).size, 2 * MAX);
   for (const q of MEANWHILE) for (const g of all) assert.ok(!q.includes(GUESTS[g].name), q);
+});
+
+test('the invitation is the one that the last line of the evening talks about', () => {
+  assert.ok(caption('goodnight').includes(invitation('', '').split('\n')[0]));
+  assert.equal(invitation('', '').includes('undefined'), false);
+  assert.match(invitation('Friday', 'My kitchen'), /\n\nWhen: Friday\nWhere: My kitchen\n\n/);
+  for (const g of all) assert.ok(!invitation('', '').includes(GUESTS[g].name));
 });
 
 test('deal gives each player a different guest and always seats the first four', () => {
