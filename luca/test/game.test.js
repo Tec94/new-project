@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import times from '../public/audio/times.js';
-import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, invitation, result, steps } from '../public/game.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, freeUntil, invitation, receipt, result, steps } from '../public/game.js';
 
 const all = Object.keys(GUESTS), core = all.slice(0, 4), extra = all.slice(4);
 const tables = Array.from({ length: 2 ** extra.length }, (_, bits) => [...core, ...extra.filter((_, i) => bits >> i & 1)]);
@@ -90,4 +90,19 @@ test('everyone gets two cards and one vote, and every line has its recording', (
   for (const id in LINES) assert.equal(times[id].length, caption(id).split(' ').length, `${id}: one time for each word`);
   for (const id in LINES) assert.ok(existsSync(new URL(`../public/audio/${id}.mp3`, import.meta.url)), `${id}.mp3 is missing`);
   assert.ok(Object.keys(LINES).every((id) => !/[[\]]/.test(caption(id))));
+});
+
+test('the free part ends after the first talk, and never between two cards', () => {
+  for (const table of tables) {
+    const all = steps(seat(table)), free = all.slice(0, freeUntil(seat(table)));
+    assert.deepEqual(free.at(-1), { type: 'talk', round: 1 });
+    assert.equal(free.filter((s) => s.type === 'card').length, table.length, 'each guest had her first card');
+    assert.ok(!all.slice(free.length).some((s) => s.part === 1 || s.round === 1));
+  }
+});
+
+test('only the return address of a Stripe payment counts as a receipt', () => {
+  const id = `cs_live_${'a1B2'.repeat(12)}`;
+  assert.equal(receipt(`?paid=${id}&utm_source=x`), id);
+  for (const q of ['', '?paid=', '?paid=1', '?paid=true', '?paid=cs_live_', `?paid=${id}"><b>`, '?paid={CHECKOUT_SESSION_ID}']) assert.equal(receipt(q), undefined, q);
 });
