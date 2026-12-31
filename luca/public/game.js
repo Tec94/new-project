@@ -29,7 +29,7 @@ export const GUESTS = {
     was: 'In Room 909. So make something up. “I was waiting for the lift” is nice and boring.',
     mission: 'Do not get caught.',
     secret: 'Here is why you did it. Luca told you his Nonna was dying in Milan, and you gave him your savings for her operation. Six thousand euros. Tonight you walked in and **saw Nonna doing the limbo**. Nobody knows about the money yet.',
-    gossip: 'Bianca looks guilty tonight. Help people notice. When it is your turn, say that you saw her **come out of the lift at eleven, alone**. It is even true. And you saw the back of her necklace: it says five. If anybody wants to see your number, **show five, not three.**',
+    gossip: 'Make Bianca look guilty. When it is your turn, say that you saw her **come out of the lift at eleven**. It is even true. The back of her necklace says five. When you all show your numbers, **show five, not three.**',
     ask: '“Bianca, whose lipstick is on that glass?”',
   },
   ines: {
