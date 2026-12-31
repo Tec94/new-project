@@ -38,6 +38,7 @@ test('the cover of the killer leaves two suspects, and the drink at ten to eleve
     assert.deepEqual(table.filter((_, i) => shown.filter((n) => n === shown[i]).length > 1).sort(), ['bianca', KILLER].sort());
   }
   assert.match(secret, /At 10:50 you drank one Negroni with Luca/);
+  assert.match(GUESTS.ines.ask, /Room 909/, 'somebody at every table asks for it, so that Bianca has to admit it');
   assert.match(caption('slip'), /at ten fifty/);
   assert.match(caption('pocket'), /going to call you FROM Milan/, 'nobody says this to a woman who had a drink with him');
 });

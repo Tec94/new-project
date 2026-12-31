@@ -72,7 +72,7 @@ for (const e of ['play', 'pause', 'ended']) sound.addEventListener(e, () => { pl
 let open = false, choice = null, ticking, names = ['', '', '', ''];
 const ROUNDS = [
   ['Tell us about him', 'Take turns. Say who you are and how you met Luca, where he told you he was tonight, and where you were at a quarter past eleven. Then ask each other anything.'],
-  ['Compare notes', 'Tell the table what you saw tonight, or trade it for something. Who has been in Room 909? Who wears gold heels?'],
+  ['Compare notes', 'Go around once. Each of you says what she noticed tonight, and asks one question. After that, ask anything. Who wears gold heels?'],
   ['Somebody is lying', 'Is a number missing? Did two of you show the same one? Then one of the two is lying. What did he still have to explain, and to whom?'],
 ];
 const SCREEN = {
@@ -90,7 +90,7 @@ const SCREEN = {
       ? `<div><p>Tonight you are</p><h1 class="role">${g.name}</h1><p>${esc(g.who)}</p></div><p class="guilt">${g.killer ? '<b>You killed Luca.</b> You may lie. Nobody else at this table may.' : '<b>You did not kill Luca.</b> You may not lie. Only the killer may.'}</p>
         <dl>${row('How you know him', g.say)}${row('Where he told you he was tonight', g.cover ? `${g.lie}. ${g.cover}` : g.lie)}${row('Where you were at a quarter past eleven', g.was)}<div><dt>What you are wearing</dt><dd class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></dd></div>${row('Your side mission', g.mission)}</dl>`
       : `<h1>${g.name}, one more thing</h1>${flower(`<text y="46" text-anchor="middle" font-family="Gloock, Georgia, serif" font-size="140" fill="#ffc61a">${g.number}</text>`, 'pendant')}
-        <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. Keep it to yourself for now.`)}${row('Your secret', g.secret)}${row(g.killer ? 'Some advice' : 'What you noticed', g.gossip)}</dl>`)
+        <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. Keep it to yourself for now.`)}${row('Your secret', g.secret)}${row(g.killer ? 'Some advice' : 'What you noticed. Tell the others in the next round', g.gossip)}${row('A good question to ask', g.ask)}</dl>`)
       + `<div class="foot">${button(again.length > 1 ? 'My second card' : 'Hide my card', 'next')}</div>`;
   },
   talk: (s) => `<div><p>Round ${s.round} of 3 · <span class="clock">0:00</span></p><h1>${ROUNDS[s.round - 1][0]}</h1></div><p>${ROUNDS[s.round - 1][1]}</p>

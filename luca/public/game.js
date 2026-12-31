@@ -10,6 +10,7 @@ export const GUESTS = {
     mission: 'Get someone to compliment your ring.',
     secret: 'You were in Room 909 tonight. At 10:50 you drank one Negroni with Luca and asked him why your ring turns your finger green. You left at eleven. **The red kiss on the glass is yours.** If someone asks, you have to admit it.',
     gossip: 'Around half past ten you heard Margot in the lobby, shouting “forty thousand!” into her phone.',
+    ask: '“Who here has met Nonna, and how was she?”',
   },
   margot: {
     name: 'Margot', who: 'His business partner', lips: 'plum', shoes: 'gold heels', number: 2, lie: 'At dinner with investors',
@@ -18,6 +19,7 @@ export const GUESTS = {
     mission: 'Get two different people to say the word “receipt”.',
     secret: 'Luca owes you forty thousand euros. Tonight you found out that **the beach bar does not exist**. The photos are of somebody else’s beach. If someone asks about money, you have to admit it.',
     gossip: 'Around ten you saw Ines push a sunflower into the ice crusher. Slowly.',
+    ask: '“Who else at this table gave him money?”',
   },
   tess: {
     name: 'Tess', who: 'His long-distance love', lips: 'nude', shoes: 'gold heels', number: 3, lie: 'In Milan until Monday', killer: true,
@@ -27,7 +29,8 @@ export const GUESTS = {
     was: 'In Room 909. So make something up. “I was waiting for the lift” is nice and boring.',
     mission: 'Do not get caught.',
     secret: 'Here is why you did it. Luca told you his Nonna was dying in Milan, and you gave him your savings for her operation. Six thousand euros. Tonight you walked in and **saw Nonna doing the limbo**. Nobody knows about the money yet.',
-    gossip: 'Bianca looks guilty tonight. Help people notice. And you saw the back of her necklace: it says five. If anybody wants to see your number, **show five, not three.**',
+    gossip: 'Bianca looks guilty tonight. Help people notice. When it is your turn, say that you saw her **come out of the lift at eleven, alone**. It is even true. And you saw the back of her necklace: it says five. If anybody wants to see your number, **show five, not three.**',
+    ask: '“Bianca, whose lipstick is on that glass?”',
   },
   ines: {
     name: 'Ines', who: 'Head bartender at this hotel', lips: 'red', shoes: 'black flats', number: 7, lie: 'In the cellar, choosing wine',
@@ -36,6 +39,7 @@ export const GUESTS = {
     mission: 'Make someone else pour you a drink.',
     secret: 'This afternoon you said “I will kill him” in front of the whole kitchen. If someone asks, you have to admit it.',
     gossip: 'Just before midnight a woman sat down at your bar and drank a double whisky in one go. The light was off, so you never saw her face. **She was barefoot, and her gold heels were on the counter.**',
+    ask: '“Which of you has been in Room 909 tonight?”',
   },
   coco: {
     name: 'Coco', who: 'Influencer', lips: 'pink', shoes: 'gold heels', number: 1, lie: 'On a digital detox in the mountains',
@@ -44,6 +48,7 @@ export const GUESTS = {
     mission: 'Take one group photo before the vote.',
     secret: 'You bought his followers. All eleven thousand of them. If someone asks, you have to admit it.',
     gossip: 'You watched your video of the limbo again. Behind the camera a woman whispers: **“That is Nonna?”** She sounds like she is about to cry. You never see her.',
+    ask: '“Who was near the dance floor when Nonna did the limbo?”',
   },
   frankie: {
     name: 'Frankie', who: 'His therapist', lips: 'bare', shoes: 'black boots', number: 4, lie: 'On a silent retreat',
@@ -52,6 +57,7 @@ export const GUESTS = {
     mission: 'Ask “And how did that make you feel?” three times.',
     secret: 'You wrote “charming, no morals, great hair” in his file, and then you gave him your number. If someone asks, you have to admit it.',
     gossip: 'In his last session he said: **“I told one of them that Nonna is dying. It worked really well.”** He did not say which one. You may break his confidence. He is dead.',
+    ask: '“What did he tell you about his family?”',
   },
   priya: {
     name: 'Priya', who: 'His lawyer', lips: 'red', shoes: 'silver heels', number: 6, lie: 'At a funeral',
@@ -60,6 +66,7 @@ export const GUESTS = {
     mission: 'Say “Objection!” twice, and mean it.',
     secret: 'You wrote a contract that says he may never marry anyone. He signed it without reading it. If someone asks, you have to admit it.',
     gossip: 'Last week he asked you if he has to pay back money that somebody gave him **“for an operation”**. You asked whose operation. He said: “Nobody’s.”',
+    ask: '“Did any of you ever pay for something, and never see it?”',
   },
   romy: {
     name: 'Romy', who: 'His first date tonight', lips: 'clear gloss', shoes: 'gold heels', number: 8, lie: 'Parking the car',
@@ -68,6 +75,7 @@ export const GUESTS = {
     mission: 'Get someone to tell you about their worst first date.',
     secret: 'You already told your mother that he is the one. If someone asks, you have to admit it.',
     gossip: 'At twenty to eleven a woman in gold heels stopped in front of you and stared at the dance floor. You only saw her back. She said: **“But she is dying.”**',
+    ask: '“Who took her shoes off tonight?”',
   },
 };
 
