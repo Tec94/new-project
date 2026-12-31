@@ -1,4 +1,4 @@
-import { GUESTS, KILLER, LINES, MIN, MAX, calendar, caption, deal, result, steps } from './game.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, calendar, caption, deal, result, steps } from './game.js';
 import times from './audio/times.js';
 
 const app = document.getElementById('app'), SAVE = 'everyone-dated-luca';
@@ -82,7 +82,7 @@ const SCREEN = {
   setup: () => `<h1>Who is at the table?</h1><p>${MIN} to ${MAX} players. Each of you gets a character.</p><ul class="names">${names.map((n, i) => `<li><input id="name${i}" data-i="${i}" value="${esc(n)}" placeholder="Player ${i + 1}" maxlength="14" autocomplete="off" aria-label="Name of player ${i + 1}">${names.length > MIN ? button('×', 'drop', 'drop', `data-i="${i}" aria-label="Remove player ${i + 1}"`) : ''}</li>`).join('')}</ul>
     ${names.length < MAX ? button('Add a player', 'add', 'quiet') : ''}<div class="foot">${button('Deal the characters', 'deal')}</div>`,
   play: (s) => `${speak(s.line)}<div class="foot">${again.length ? button('Back to the table', 'next') : button('Skip', 'next', 'go', 'data-after="Continue"')}</div>`,
-  gate: (s, p) => `<div class="grow"></div><p>Pass the phone to</p><h1 class="role">${esc(p.name)}</h1><p>${s.type === 'vote' ? 'Your vote is secret.' : 'Everybody else looks away.'}</p><div class="grow"></div><div class="foot">${button(`I am ${esc(p.name)}`, 'open')}${again.length ? button('Back to the table', 'back', 'quiet') : ''}</div>`,
+  gate: (s, p) => `<div class="grow"></div><p>Pass the phone to</p><h1 class="role">${esc(p.name)}</h1><p>${s.type === 'vote' ? 'Your vote is secret.' : 'Everybody else looks away.'}</p><div class="grow"></div>${s.type === 'card' && !again.length ? `<section class="paper"><p>${esc(p.name)}, read this out first. The others talk about it while you read your card.</p><h2>${esc(MEANWHILE[s.p + MAX * (s.part - 1)])}</h2></section>` : ''}<div class="foot">${button(`I am ${esc(p.name)}`, 'open')}${again.length ? button('Back to the table', 'back', 'quiet') : ''}</div>`,
   card: (s, p) => {
     const g = GUESTS[p.guest], row = (t, d) => `<div><dt>${t}</dt><dd>${rich(d)}</dd></div>`;
     // Both sides get the same red box, so that a neighbour cannot spot the killer from the colour.

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import times from '../public/audio/times.js';
-import { GUESTS, KILLER, LINES, MIN, MAX, calendar, caption, deal, result, steps } from '../public/game.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, calendar, caption, deal, result, steps } from '../public/game.js';
 
 const all = Object.keys(GUESTS), core = all.slice(0, 4), extra = all.slice(4);
 const tables = Array.from({ length: 2 ** extra.length }, (_, bits) => [...core, ...extra.filter((_, i) => bits >> i & 1)]);
@@ -49,6 +49,11 @@ test('nothing said out loud names a guest who may be missing', () => {
 
 test('before the reveal, no shared line names the killer', () => {
   for (const id of Object.keys(LINES).slice(0, Object.keys(LINES).indexOf('reveal'))) assert.ok(!caption(id).includes(GUESTS[KILLER].name), id);
+});
+
+test('the table has a different question for each card, and none of them is about a guest', () => {
+  assert.equal(new Set(MEANWHILE).size, 2 * MAX);
+  for (const q of MEANWHILE) for (const g of all) assert.ok(!q.includes(GUESTS[g].name), q);
 });
 
 test('deal gives each player a different guest and always seats the first four', () => {

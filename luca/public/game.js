@@ -93,6 +93,26 @@ export const LINES = {
 };
 export const caption = (id) => LINES[id][1].replace(/(\s*\[[^\]]*\])+\s*/g, ' ').replace(/Sunfl$/, 'Sunfl—').replace('nine oh nine', '909').trim();
 
+// For the table, while one player reads. The first eight are for the first card, the other eight for the second card.
+export const MEANWHILE = [
+  'What is the worst excuse a man ever gave you?',
+  'Who at this table would answer an ex at two in the morning?',
+  'What is the earliest red flag you ever ignored?',
+  'Which of your exes did your mother like too much?',
+  'Which text did you send and regret at once?',
+  'Who here gives the best advice and never takes it?',
+  'What is the shortest relationship you ever cried about?',
+  'Who here would check his phone, and who would admit it?',
+  'Who at this table is the best liar?',
+  'Who has not said much tonight? Ask her something.',
+  'Whose story do you believe the least so far?',
+  'Who here could hide a body, and who would help her carry it?',
+  'Who would you never want to make angry?',
+  'Who do you trust right now, and why?',
+  'Who would forgive him?',
+  'Who looked at the photo of Luca a little too long?',
+];
+
 const shuffle = (list, random) => {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
