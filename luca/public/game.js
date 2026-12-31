@@ -167,3 +167,9 @@ export const steps = (players) => {
     { type: 'play', line: 'reveal' }, { type: 'verdict' }, { type: 'play', line: 'goodnight' }, { type: 'end' },
   ];
 };
+
+/** Round one is free. The first step after it. */
+export const freeUntil = (players) => steps(players).findIndex((s) => s.line === 'stairs');
+
+// shortcut: the page does not ask Stripe if the receipt is real, and a buyer can share the link. Add a server check if sales pass the test.
+export const receipt = (query) => new URLSearchParams(query).get('paid')?.match(/^cs_\w{20,}$/)?.[0];

@@ -1,4 +1,5 @@
-import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, invitation, result, steps } from './game.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, freeUntil, invitation, receipt, result, steps } from './game.js';
+import { legal, payLink, price } from './config.js';
 import times from './audio/times.js';
 
 const app = document.getElementById('app'), SAVE = 'everyone-dated-luca';
@@ -10,7 +11,18 @@ const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(game)); } c
 const go = (at) => { game.at = at; game.since = Date.now(); save(); show(); };
 const next = () => go(game.at + 1);
 let again = []; // cards or recordings that somebody opens a second time. The game itself does not move.
-const step = () => again[0] ?? steps(game.players)[game.at];
+const step = () => again[0] ?? (locked() && game.at >= freeUntil(game.players) ? { type: 'pay' } : steps(game.players)[game.at]);
+
+// ---- Paid once, on this phone. The link with the receipt opens the game on any other phone.
+const PAID = `${SAVE}-paid`;
+let paid = receipt(location.search);
+const bought = !!paid;
+try {
+  if (!paid) paid = localStorage.getItem(PAID);
+  else { localStorage.setItem(PAID, paid); history.replaceState(null, '', location.pathname); } // saved, so nobody shares the paid link by accident
+} catch { /* private mode: the receipt stays in the address */ }
+const locked = () => payLink && !paid;
+const paidLink = () => `${location.origin}${location.pathname}?paid=${paid}`;
 
 // ---- Small pieces of page
 const esc = (s) => s.replace(/'/g, '’').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -28,6 +40,7 @@ const flower = (inside, cls) => `<svg class="${cls}" viewBox="-200 -200 400 400"
 const button = (label, act, cls = 'go', extra = '') => `<button class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
 const mouth = (g) => ({ bare: 'no lipstick', 'clear gloss': 'clear gloss' })[g.lips] ?? `${g.lips} lipstick`;
 const guestList = () => `<section class="paper"><h2>Who is here</h2><ul class="guests">${game.players.map((p, i) => { const g = GUESTS[p.guest]; return `<li><p><b>${g.name}</b> · ${esc(p.name)}</p><small>${esc(g.who)}</small><span class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></span>${button('My card', 'card', 'quiet', `data-p="${i}" aria-label="${esc(p.name)}, read your card again"`)}</li>`; }).join('')}</ul></section>`;
+const about = () => (payLink ? `<small>Voices and pictures are made with AI.${legal ? ` <a href="${esc(legal)}">Legal notice</a>` : ''}</small>` : '');
 const lies = () => `<ul class="lies">${calendar(game.players).map((l) => `<li><b>${l.number}</b><span>${esc(l.lie)}</span></li>`).join('')}</ul>`;
 
 /** What the table knows by now, in the order of the night. */
@@ -78,7 +91,14 @@ const ROUNDS = [
 const SCREEN = {
   cover: () => `<h1>Everyone Dated Luca</h1><p>One dead man, up to eight girlfriends, one phone. A murder mystery for 4 to 8 friends. About 45 minutes. The host plays too.</p>
     ${flower('<clipPath id="disk"><circle r="96"/></clipPath><image href="img/luca.jpg" x="-112" y="-104" width="200" height="248" clip-path="url(#disk)"/>', 'flower')}
-    <div class="foot">${load()?.players ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') : button('Start the evening', 'setup')}${button('Invite your friends', 'invite', 'quiet')}<small>Turn the sound up and put the phone in the middle of the table.</small></div>`,
+    <div class="foot">${load()?.players ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') : button('Start the evening', 'setup')}${button('Invite your friends', 'invite', 'quiet')}${locked() ? button(`Buy the whole evening, ${price}`, 'pay', 'quiet') : ''}${payLink && paid ? button('Open it on another phone', 'paid', 'quiet') : ''}<small>${locked() ? `Round one is free. The rest is ${price} once, for the whole table. ` : ''}Turn the sound up and put the phone in the middle of the table.</small>${about()}</div>`,
+  pay: () => `<div><p>${game.players ? 'That was round one' : 'Round one is free'}</p><h1>${price} for the rest of the night</h1></div><p>One of you pays, once. Then the whole table plays to the end.</p>
+    <section class="paper"><h2>Still to come</h2><ul class="more"><li>What the camera on the stairs saw</li><li>A second secret card for each of you</li><li>The last recording of Luca</li><li>Your vote, and who did it</li></ul></section>
+    <p>You can play again with other friends. No account, nothing to install.${game.players ? ' Your evening waits here while you pay.' : ''}</p>
+    <div class="foot">${button(`Pay ${price}`, 'buy')}${button(game.players ? 'Back to round one' : 'Back', 'unpay', 'quiet')}<small>You pay on the page of Stripe, and come back here.</small>${about()}</div>`,
+  paid: () => `<div><p>Paid. Thank you.</p><h1>The night is yours</h1></div><p>This link opens the whole game on any phone. Keep it, for example in a message to yourself.</p>
+    <section class="paper"><p class="link">${esc(paidLink())}</p></section>${button('Copy my link', 'copyLink', 'quiet')}
+    <div class="foot">${load()?.players ? button('Continue the evening', 'resume') : button('Start the evening', 'setup')}${button('Back', 'cover', 'quiet')}</div>`,
   invite: () => `<h1>Invite your friends</h1><p>Send this to each of them alone, not to the group. You will see why at the end.</p>
     <label>When<input name="when" value="${esc(invite.when)}" placeholder="Saturday at eight" maxlength="60" autocomplete="off"></label><label>Where<input name="where" value="${esc(invite.where)}" placeholder="My kitchen" maxlength="60" autocomplete="off"></label>
     <section class="paper"><p class="letter">${esc(invitation(invite.when, invite.where))}</p></section>
@@ -131,13 +151,19 @@ const show = (name) => {
   scrollTo(0, 0); app.focus({ preventScroll: true });
 };
 
+const copy = async (b, text, box) => {
+  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren(app.querySelector(box)); b.textContent = 'Now copy the marked text'; }
+};
 const ACT = {
   invite: () => show('invite'),
   cover: () => show('cover'),
-  copy: async (b) => {
-    try { await navigator.clipboard.writeText(invitation(invite.when, invite.where)); b.textContent = 'Copied'; }
-    catch { getSelection().selectAllChildren(app.querySelector('.letter')); b.textContent = 'Now copy the marked text'; }
-  },
+  copy: (b) => copy(b, invitation(invite.when, invite.where), '.letter'),
+  pay: () => show('pay'),
+  buy: () => { location.href = payLink; },
+  unpay: () => (game.players ? go(freeUntil(game.players) - 1) : show('cover')),
+  paid: () => show('paid'),
+  copyLink: (b) => copy(b, paidLink(), '.link'),
   setup: () => show('setup'),
   resume: () => { game = load(); awake(); show(); },
   add: () => { names.push(''); show('setup'); document.getElementById(`name${names.length - 1}`).focus(); },
@@ -173,4 +199,4 @@ app.addEventListener('input', ({ target: t }) => {
 const awake = () => navigator.wakeLock?.request('screen').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden && game.players) awake(); });
 
-show('cover');
+show(bought ? 'paid' : 'cover');

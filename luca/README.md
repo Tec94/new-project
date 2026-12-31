@@ -22,9 +22,20 @@ A voiced murder mystery for 4 to 8 friends on one phone. The phone narrates, goe
 
 ## Publish
 
-Not online. When it is time: `npx wrangler deploy -c luca/wrangler.jsonc`
+Not online. It needs the yes of the owner first.
+
+1. In the Stripe Dashboard, turn on [Managed Payments](https://dashboard.stripe.com/settings/managed-payments). Stripe is then the seller for the customer: it handles sales tax, refunds and consumer rules, for an extra fee. Stripe checks each account first. Without it, a seller in Germany has to add a withdrawal button to this page (§ 356a BGB) and handle EU sales tax.
+2. Make a payment link for one product, a video game, at $12, paid once. After payment, redirect to `https://<site>/?paid={CHECKOUT_SESSION_ID}`.
+3. Fill `public/config.js`: the payment link and the address of the legal notice. An empty `payLink` keeps the whole game free and hides the price.
+4. `npx wrangler deploy -c luca/wrangler.jsonc`
+5. Buy it once yourself, on a phone, from inside TikTok. Then refund it.
+
+Round one is free. The page asks for the payment before the stairs, never between two cards. The payment opens the game on that phone, and the link on the thank-you page opens it on any other. The page does not ask Stripe if the receipt is real, so a buyer can share that link. Fine for the first test, not after it.
+
+The page counts no visitors. The test needs that number, so turn on a counter before the first clip.
 
 ## Not checked yet
 
 - A real evening with real people: the length (45 minutes is a guess), the balance, and whether it is fun. On paper, a table that listens to everything has two suspects left after the finger count, and needs one more thought.
 - The page and the sound on a real iPhone.
+- A real payment. The way to Stripe and back was tested with a stand-in page.
