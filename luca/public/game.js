@@ -5,7 +5,7 @@
 export const GUESTS = {
   bianca: {
     name: 'Bianca', who: "Luca's fiancée", lips: 'red', shoes: 'gold heels', number: 5, lie: 'Upstairs with a headache',
-    say: 'You are engaged to him. You have the ring, the date and the dress.',
+    say: 'You are engaged to him. You have the ring, the date and a dress that Nonna chose.',
     was: 'In the ladies’ room, alone, practising your birthday speech.',
     mission: 'Get someone to compliment your ring.',
     secret: 'You were in Room 909 tonight. At 10:50 you drank one Negroni with Luca and asked him why your ring turns your finger green. You left at eleven. **The red kiss on the glass is yours.** If someone asks, you have to admit it.',
@@ -21,11 +21,13 @@ export const GUESTS = {
   },
   tess: {
     name: 'Tess', who: 'His long-distance love', lips: 'nude', shoes: 'gold heels', number: 3, lie: 'In Milan until Monday', killer: true,
+    // Without this cover the finger count points at her alone, at every table. With it, two women show five.
+    cover: 'Do not say that. Bianca will tell you all that he was **upstairs with a headache**. Say that he told you the same.',
     say: 'You are cabin crew. Three months of airport goodbyes, and he cried at every one.',
     was: 'In Room 909. So make something up. “I was waiting for the lift” is nice and boring.',
     mission: 'Do not get caught.',
     secret: 'Here is why you did it. Luca told you his Nonna was dying in Milan, and you gave him your savings for her operation. Six thousand euros. Tonight you walked in and **saw Nonna doing the limbo**. Nobody knows about the money yet.',
-    gossip: 'Bianca looks guilty tonight. Help people notice. And if anybody asks for your number, **do not say three.**',
+    gossip: 'Bianca looks guilty tonight. Help people notice. And you saw the back of her necklace: it says five. If anybody wants to see your number, **show five, not three.**',
   },
   ines: {
     name: 'Ines', who: 'Head bartender at this hotel', lips: 'red', shoes: 'black flats', number: 7, lie: 'In the cellar, choosing wine',

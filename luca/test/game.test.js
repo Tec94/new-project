@@ -28,9 +28,23 @@ test('the finger count exposes a lie: only the killer can leave a gap at Milan',
   }
 });
 
+test('the cover of the killer leaves two suspects, and the drink at ten to eleven clears the other one', () => {
+  const { cover, gossip } = GUESTS[KILLER], { lie, number, secret } = GUESTS.bianca;
+  assert.ok(cover.includes(lie.toLowerCase()), 'she claims the same lie as Bianca');
+  assert.equal(number, 5);
+  assert.match(gossip, /show five/);
+  for (const table of tables) {
+    const shown = table.map((g) => (g === KILLER ? number : GUESTS[g].number));
+    assert.deepEqual(table.filter((_, i) => shown.filter((n) => n === shown[i]).length > 1).sort(), ['bianca', KILLER].sort());
+  }
+  assert.match(secret, /At 10:50 you drank one Negroni with Luca/);
+  assert.match(caption('slip'), /at ten fifty/);
+  assert.match(caption('pocket'), /going to call you FROM Milan/, 'nobody says this to a woman who had a drink with him');
+});
+
 test('nothing said out loud names a guest who may be missing', () => {
   for (const id in LINES) for (const g of extra) assert.ok(!caption(id).includes(GUESTS[g].name), `${id} names ${g}`);
-  for (const g of all) for (const e of extra) if (g !== e) assert.ok(!`${GUESTS[g].secret}${GUESTS[g].gossip}`.includes(GUESTS[e].name), `${g} mentions ${e}`);
+  for (const g of all) for (const e of extra) if (g !== e) assert.ok(!Object.values(GUESTS[g]).join().includes(GUESTS[e].name), `${g} mentions ${e}`);
 });
 
 test('before the reveal, no shared line names the killer', () => {

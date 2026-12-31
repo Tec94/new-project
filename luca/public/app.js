@@ -32,9 +32,9 @@ const lies = () => `<ul class="lies">${calendar(game.players).map((l) => `<li><b
 const evidence = (round) => {
   const f = [['11:12', 'Luca sends one voice note to all of you. He is alive. Somebody is at the door.'], ['11:40', 'Celeste finds him. One hit with an ice bucket.']];
   if (round < 3) f.unshift(['Room', 'Two glasses in Room 909. One has a kiss in red lipstick.']);
-  else f.unshift(['11:00', '<span class="void">The red kiss on the glass.</span> She left by the lift, and Luca was alive after that.']);
+  else f.unshift(['10:50', 'The lady with the red lipstick drinks a Negroni with him in Room 909. She leaves by the lift at eleven. <span class="void">The red kiss on the glass.</span>']);
   if (round > 1) f.splice(1, 0, ['11:05', 'The lift breaks. Only the stairs go up.'], ['11:09', 'A woman walks up the stairs. Barefoot, gold heels in her hand.']);
-  if (round > 2) f.splice(4, 0, ['11:14', '“I can explain Milan.” Then the bucket.']);
+  if (round > 2) f.splice(4, 0, ['11:14', '“I can explain Milan. I was going to call you from Milan!” Then the bucket.']);
   return `<section class="paper"><h2>What we know</h2><ul class="facts">${f.map(([t, x]) => `<li><time>${t}</time><span>${x}</span></li>`).join('')}</ul></section>`;
 };
 
@@ -71,7 +71,7 @@ let open = false, choice = null, ticking, names = ['', '', '', ''];
 const ROUNDS = [
   ['Tell us about him', 'Take turns. Say who you are and how you met Luca, where he told you he was tonight, and where you were at a quarter past eleven. Then ask each other anything.'],
   ['Compare notes', 'Tell the table what you saw tonight, or trade it for something. Who has been in Room 909? Who wears gold heels?'],
-  ['Somebody is lying', 'Is a number missing? Did two of you show the same one? Think back to the first round: where did he tell each of you he was?'],
+  ['Somebody is lying', 'Is a number missing? Did two of you show the same one? Then one of the two is lying. What did he still have to explain, and to whom?'],
 ];
 const SCREEN = {
   cover: () => `<h1>Everyone Dated Luca</h1><p>One dead man, up to eight girlfriends, one phone. A murder mystery for 4 to 8 friends. About 45 minutes. The host plays too.</p>
@@ -86,7 +86,7 @@ const SCREEN = {
     // Both sides get the same red box, so that a neighbour cannot spot the killer from the colour.
     return (s.part === 1
       ? `<div><p>Tonight you are</p><h1 class="role">${g.name}</h1><p>${esc(g.who)}</p></div><p class="guilt">${g.killer ? '<b>You killed Luca.</b> You may lie. Nobody else at this table may.' : '<b>You did not kill Luca.</b> You may not lie. Only the killer may.'}</p>
-        <dl>${row('How you know him', g.say)}${row('Where he told you he was tonight', g.lie)}${row('Where you were at a quarter past eleven', g.was)}<div><dt>What you are wearing</dt><dd class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></dd></div>${row('Your side mission', g.mission)}</dl>`
+        <dl>${row('How you know him', g.say)}${row('Where he told you he was tonight', g.cover ? `${g.lie}. ${g.cover}` : g.lie)}${row('Where you were at a quarter past eleven', g.was)}<div><dt>What you are wearing</dt><dd class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></dd></div>${row('Your side mission', g.mission)}</dl>`
       : `<h1>${g.name}, one more thing</h1>${flower(`<text y="46" text-anchor="middle" font-family="Gloock, Georgia, serif" font-size="140" fill="#ffc61a">${g.number}</text>`, 'pendant')}
         <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. Keep it to yourself for now.`)}${row('Your secret', g.secret)}${row(g.killer ? 'Some advice' : 'What you noticed', g.gossip)}</dl>`)
       + `<div class="foot">${button('Hide my card', 'next')}</div>`;
