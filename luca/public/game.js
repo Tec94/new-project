@@ -140,6 +140,9 @@ export const PROOF = [
 /** The invitation that the host sends to her friends. The last line of the evening is about its first sentences. */
 export const invitation = (when, where) => ['Come to the Vale tonight. He will be there.', [when && `When: ${when}`, where && `Where: ${where}`].filter(Boolean).join('\n'), 'It is his birthday, so dress up. He likes red lipstick and gold heels.', 'P.S. Do not ask the others who invited them.'].filter(Boolean).join('\n\n');
 
+/** The first message, for the group chat. It says that this is a game. The invitation does not. */
+export const groupChat = (when, where, link) => [`${when || 'Girls’ night'}?${where && ` ${where}.`} It is a murder mystery. We find out that we all dated the same man, and one of us killed him. 4 to 8 people, one phone, about an hour. Who is in?`, link].filter(Boolean).join('\n');
+
 const shuffle = (list, random) => {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }

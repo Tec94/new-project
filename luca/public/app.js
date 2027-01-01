@@ -1,5 +1,5 @@
-import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, freeUntil, invitation, receipt, result, steps } from './game.js';
-import { legal, payLink, price } from './config.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, freeUntil, groupChat, invitation, receipt, result, steps } from './game.js';
+import { contact, legal, payLink, price, refundDays, seller } from './config.js';
 import times from './audio/times.js';
 
 const app = document.getElementById('app'), SAVE = 'everyone-dated-luca';
@@ -30,6 +30,7 @@ const count = (type) => { if (payLink && !counted.has(type)) { counted.add(type)
 const paidLink = () => `${location.origin}${location.pathname}?paid=${paid}`;
 
 // ---- Small pieces of page
+const money = (n) => `$${n.toFixed(2).replace('.00', '')}`;
 const esc = (s) => s.replace(/'/g, '’').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const rich = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const COLOR = { red: '#c8102e', plum: '#6d2348', nude: '#c98b6b', pink: '#f0569a', bare: '#e7c9b0', 'clear gloss': '#f3b9b2', 'gold heels': '#d99a00', 'silver heels': '#9aa3ad', 'black flats': '#1c1418', 'black boots': '#1c1418' };
@@ -82,6 +83,8 @@ const playing = () => {
   const b = app.querySelector('.play'), n = app.querySelector('[data-act=next]');
   if (b) { b.innerHTML = sound.paused ? PLAY : PAUSE; b.setAttribute('aria-label', sound.paused ? 'Play' : 'Pause'); }
   if (n && n.dataset.after) n.textContent = sound.ended ? n.dataset.after : 'Skip';
+  const after = app.querySelector('.after');
+  if (after && sound.ended) after.hidden = false;
 };
 for (const e of ['play', 'pause', 'ended']) sound.addEventListener(e, () => { playing(); follow(); });
 
@@ -95,23 +98,51 @@ const ROUNDS = [
   ['Somebody is lying', 'One of you lied with her fingers. Compare the numbers with his calendar. The necklaces stay on, and nobody may check one. You only have her word.', 'Is a number missing? Did two of you show the same one? What did Luca still have to explain, and to whom?'],
   ['The last word', 'Point at the two women you trust least. Each of them gets one minute. Everybody else may ask one question. Then vote. She is caught only if she has the most votes. With a tie, she walks.', 'Read what we know again. Who had already seen him tonight? Could he still tell her that he was in Milan?'],
 ];
+const FAQ = [
+  ['Is it made with AI?', 'The voices and the pictures, yes, and AI helped to write the story. It is one finished mystery. Nothing is made up while you play.'],
+  ['Who can play?', '4 to 8 people at one table, with one phone. It is written for women who like to accuse each other.'],
+  ['How long does it take?', 'About an hour, if nobody cries.'],
+  ['Can we play it twice?', 'No. The killer is the same in every game. But you can host it again for friends who do not know the ending.'],
+  refundDays && contact && ['What if we do not like it?', `Write to ${esc(contact)} within ${refundDays} days and you get the ${money(price)} back.`],
+  seller && ['Who sells this?', esc(seller)],
+].filter(Boolean);
+const whenWhere = () => `<label>When<input name="when" value="${esc(invite.when)}" placeholder="Saturday at eight" maxlength="60" autocomplete="off"></label><label>Where<input name="where" value="${esc(invite.where)}" placeholder="My kitchen" maxlength="60" autocomplete="off"></label>`;
+// What the button on each of these screens sends.
+const letter = {
+  ask: () => groupChat(invite.when, invite.where, payLink && `${location.origin}${location.pathname}?from=chat`),
+  invite: () => invitation(invite.when, invite.where),
+  paid: paidLink,
+};
+const SEND = !!navigator.share;
 const SCREEN = {
-  cover: () => `<h1>Everyone Dated Luca</h1><p>One dead man, up to eight girlfriends, one phone. A murder mystery for 4 to 8 friends. About 45 minutes. The host plays too.</p>
-    ${flower('<clipPath id="disk"><circle r="96"/></clipPath><image href="img/luca.jpg" x="-112" y="-104" width="200" height="248" clip-path="url(#disk)"/>', 'flower')}
-    <div class="foot">${load()?.players ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') : button('Start the evening', 'setup')}${button('Invite your friends', 'invite', 'quiet')}${locked() ? button(`Buy the whole evening, ${price}`, 'pay', 'quiet') : ''}${payLink && paid ? button('Open it on another phone', 'paid', 'quiet') : ''}<small>${locked() ? `Round one is free. The rest is ${price} once, for the whole table. ` : ''}Turn the sound up and put the phone in the middle of the table.</small>${about()}</div>`,
-  pay: () => `<div><p>${game.players ? 'That was round one' : 'Round one is free'}</p><h1>${price} for the whole table</h1></div><p>One of you pays, once. Then the whole table plays to the end.</p>
-    <section class="paper"><h2>Still to come</h2><ul class="more"><li>What the camera on the stairs saw</li><li>A second secret card for each of you</li><li>The last recording of Luca</li><li>Your vote, and who did it</li></ul></section>
-    <p>You can play again with other friends. No account, nothing to install.${!game.players ? '' : load() ? ' Your evening waits here while you pay.' : ' This browser cannot save your evening. Open this page in Safari or Chrome before you pay.'}</p>
-    <div class="foot">${button(`Pay ${price}`, 'buy')}${button(game.players ? 'Back to round one' : 'Back', 'unpay', 'quiet')}<small>You pay with Stripe, then come back here.</small>${about()}</div>`,
-  paid: () => `<div><p>Paid. Thank you.</p><h1>Back to the murder</h1></div><p>This link opens the whole game on any phone. Keep it, for example in a message to yourself.</p>
-    <section class="paper"><p class="link">${esc(paidLink())}</p></section>${button('Copy my link', 'copyLink', 'quiet')}
-    <div class="foot">${load()?.players ? button('Continue the evening', 'resume') : button('Start the evening', 'setup')}${button('Back', 'cover', 'quiet')}</div>`,
-  invite: () => `<h1>Invite your friends</h1><p>Send this to each of them alone, not to the group. You will see why at the end.</p>
-    <label>When<input name="when" value="${esc(invite.when)}" placeholder="Saturday at eight" maxlength="60" autocomplete="off"></label><label>Where<input name="where" value="${esc(invite.where)}" placeholder="My kitchen" maxlength="60" autocomplete="off"></label>
-    <section class="paper"><p class="letter">${esc(invitation(invite.when, invite.where))}</p></section>
-    <div class="foot">${button('Copy the invitation', 'copy')}${button('Back', 'cover', 'quiet')}</div>`,
-  setup: () => `<h1>Who is at the table?</h1><p>${MIN} to ${MAX} players. Each of you gets a character. Does somebody know the ending? Then she only watches.</p><ul class="names">${names.map((n, i) => `<li><input id="name${i}" data-i="${i}" value="${esc(n)}" placeholder="Player ${i + 1}" maxlength="14" autocomplete="off" aria-label="Name of player ${i + 1}">${names.length > MIN ? button('×', 'drop', 'drop', `data-i="${i}" aria-label="Remove player ${i + 1}"`) : ''}</li>`).join('')}</ul>
-    ${names.length < MAX ? button('Add a player', 'add', 'quiet') : ''}<div class="foot">${button('Deal the characters', 'deal')}${button('Back', 'cover', 'quiet')}</div>`,
+  cover: () => `<h1>Everyone Dated Luca</h1><p>Luca is dead. All of you were his girlfriend. One of you did it. A murder mystery for 4 to 8 friends and one phone.</p>
+    <div class="hero">${flower('<clipPath id="disk"><circle r="96"/></clipPath><image href="img/luca.jpg" x="-112" y="-104" width="200" height="248" clip-path="url(#disk)"/>', 'flower')}<button class="last" data-act="tease">${PLAY}Hear his last voice note</button></div>
+    <div class="band">${load()?.players ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') : button('Start the evening', 'setup')}${button('Ask the group chat', 'ask', 'quiet')}${locked() ? button(`Have the whole night ready, ${money(price)}`, 'pay', 'quiet') : ''}${payLink && paid ? button('Open it on another phone', 'paid', 'quiet') : ''}<small>${locked() ? `Round one is free. Then ${money(price)} once, for the whole table. ` : ''}About an hour. The host plays too. Nothing to print, nothing to install.</small></div>
+    <section class="paper"><h2>How the night goes</h2><ol class="proof"><li>The phone tells you what happened. Then it goes around, and each of you reads a secret card.</li><li>You talk for three rounds. Each round brings new evidence. Only the killer may lie.</li><li>You vote in secret. Then you hear who did it.</li></ol></section>
+    <section class="paper"><h2>Who would you be?</h2><ul class="cast">${Object.values(GUESTS).map((g) => `<li>${lips(g.lips)}<span><b>${g.name}</b> ${esc(g.who)}</span></li>`).join('')}</ul><p>The phone decides.</p></section>
+    ${payLink ? `<h2>Before you ask</h2>${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}` : ''}${about()}`,
+  tease: () => `${speak('note')}<p class="after" hidden>He sent that at 11:12. To all of you. At 11:40 he was dead.</p><div class="foot">${button('Ask the group chat', 'ask')}${button('Start the evening', 'setup', 'quiet')}${button('Back', 'cover', 'quiet')}</div>`,
+  ask: () => `<h1>Ask the group chat</h1><p>You need 4 to 8 people, you included.</p>${whenWhere()}
+    <section class="paper"><p class="letter">${esc(letter.ask())}</p></section>
+    <div class="foot">${button(SEND ? 'Send to the group chat' : 'Copy the message', 'send')}${button('Everybody is in. Now the secret invitation', 'invite', 'quiet')}${locked() ? button(`Have the whole night ready, ${money(price)}`, 'pay', 'quiet') : ''}${button('Back', 'cover', 'quiet')}</div>`,
+  invite: () => `<h1>The secret invitation</h1><p>Send this on the day, to each of them alone. Not to the group. You will see why at the end.</p>${whenWhere()}
+    <section class="paper"><p class="letter">${esc(letter.invite())}</p></section>
+    <div class="foot">${button(SEND ? 'Send the invitation' : 'Copy the invitation', 'send')}${button('Back', 'cover', 'quiet')}</div>`,
+  pay: () => {
+    const n = game.players?.length, promise = refundDays && contact ? ` Not your thing, or the party is off? Write to ${esc(contact)} within ${refundDays} days and you get the ${money(price)} back.` : '';
+    return (n
+      ? `<div><p>That was round one</p><h1>Somebody is lying to you</h1></div><p>${money(price)} opens the rest for the whole table. That is ${money(price / n)} for each of you. One of you pays, once.</p>
+        <section class="paper"><h2>Still to come</h2><ul class="more"><li>What the camera on the stairs saw</li><li>A second secret card for each of you</li><li>The last recording of Luca</li><li>Your vote, and who did it</li></ul></section>
+        <p>${load() ? 'Your evening waits here while you pay.' : 'This browser cannot save your evening. Open this page in Safari or Chrome before you pay.'}${promise}</p>`
+      : `<div><p>Before the party</p><h1>Have the whole night ready</h1></div><p>${money(price)} once, for everybody. Then nothing stops you after round one.</p>
+        <section class="paper"><h2>What you get</h2><ul class="more"><li>The whole mystery, for 4 to 8 players</li><li>It works on any phone with a browser</li><li>You can host it again for friends who do not know the ending</li></ul></section><p>No account, nothing to install.${promise}</p>`)
+      + `<div class="foot">${button(`Pay ${money(price)}`, 'buy')}${button(n ? 'Back to round one' : 'Play round one first, for free', 'unpay', 'quiet')}<small>You pay with Stripe, then come back here.</small>${about()}</div>`;
+  },
+  paid: () => `<div><p>Paid. Thank you.</p><h1>Save your link first</h1></div><p>It opens the whole game on any phone. You need it on the night, because this browser may forget you.</p>
+    <section class="paper"><p class="link">${esc(paidLink())}</p></section>
+    <div class="foot">${button(SEND ? 'Send it to myself' : 'Copy my link', 'send')}${load()?.players ? button('Continue the evening', 'resume', 'quiet') : button('Ask the group chat', 'ask', 'quiet') + button('Start the evening', 'setup', 'quiet')}${contact ? `<small>Lost it? Write to ${esc(contact)}.</small>` : ''}</div>`,
+  setup: () => `<h1>Are all of you in the room?</h1><p>Deal only when you are. The killer is the same in every game, and the cards give her away. Somebody knows the ending? Then she only keeps time.</p><ul class="names">${names.map((n, i) => `<li><input id="name${i}" data-i="${i}" value="${esc(n)}" placeholder="Player ${i + 1}" maxlength="14" autocomplete="off" required pattern=".*\\S.*" title="A name for each player" enterkeyhint="next" aria-label="Name of player ${i + 1}">${names.length > MIN ? button('×', 'drop', 'drop', `data-i="${i}" aria-label="Remove player ${i + 1}"`) : ''}</li>`).join('')}</ul>
+    ${names.length < MAX ? button('Add a player', 'add', 'quiet') : ''}<div class="foot">${button('We are all here. Deal the cards', 'deal')}${button('Back', 'cover', 'quiet')}</div>`,
   play: (s) => `${speak(s.line)}<div class="foot">${again.length ? button('Back to the table', 'next') : button('Skip', 'next', 'go', 'data-after="Continue"')}</div>`,
   gate: (s, p) => `<div class="grow"></div><p>Pass the phone to</p><h1 class="role">${esc(p.name)}</h1><p>${s.type === 'vote' ? 'Your vote is secret.' : 'Everybody else looks away.'}</p><div class="grow"></div>${s.type === 'card' && !again.length ? `<section class="paper"><p>${esc(p.name)}, read this out first. The others talk about it while you read your card.</p><h2>${esc(MEANWHILE[s.p + MAX * (s.part - 1)])}</h2></section>` : ''}<div class="foot">${button(`I am ${esc(p.name)}`, 'open')}${again.length ? button('Back to the table', 'back', 'quiet') : ''}</div>`,
   card: (s, p) => {
@@ -151,7 +182,7 @@ const show = (name) => {
   document.querySelector('[name=theme-color]').content = secret ? '#4d0b20' : '#ffc61a';
   app.className = secret ? '' : `on-${s.type}`;
   app.innerHTML = SCREEN[p && !open ? 'gate' : s.type](s, p);
-  if (s.type === 'pay' && game.players) count('round1');
+  if (s.type === 'pay' && Date.now() - game.dealt > 6e5) count('table'); // ten minutes: a real table, not somebody who taps through
   if (s.type === 'end') count('end');
   if (s.line) cue(s.line);
   if (s.type === 'verdict') cue(result(game.players, game.votes).caught ? 'caught' : 'escaped');
@@ -162,27 +193,34 @@ const show = (name) => {
   scrollTo(0, 0); const h = app.querySelector('h1'); h.tabIndex = -1; h.focus({ preventScroll: true });
 };
 
-const copy = async (b, text, box) => {
-  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
-  catch { getSelection().selectAllChildren(app.querySelector(box)); b.textContent = 'Now copy the marked text'; }
+// The share menu of the phone. Without one, or when the browser refuses it: copy.
+const send = async (b) => {
+  const name = app.className.slice(3), text = letter[name]();
+  try { if (SEND) return await navigator.share({ text }); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied. Now paste it'; }
+  catch { getSelection().selectAllChildren(app.querySelector('.letter, .link')); b.textContent = 'Now copy the marked text'; }
 };
 const ACT = {
   invite: () => show('invite'),
+  ask: () => show('ask'),
   cover: () => show('cover'),
-  copy: (b) => copy(b, invitation(invite.when, invite.where), '.letter'),
+  tease: () => { show('tease'); cue('note'); ACT.play(); },
+  send,
   pay: () => show('pay'),
-  buy: () => { count('pay'); location.href = payLink; },
-  unpay: () => (game.players ? go(freeUntil(game.players) - 1) : show('cover')),
+  buy: () => { count('pay'); const to = new URL(payLink); to.searchParams.set('client_reference_id', game.players ? 'table' : 'cover'); location.href = to; },
+  unpay: () => (game.players ? go(freeUntil(game.players) - 1) : show('setup')),
   paid: () => show('paid'),
-  copyLink: (b) => copy(b, paidLink(), '.link'),
   setup: () => show('setup'),
   resume: () => { const g = load(); if (!g) return show('cover'); game = g; awake(); show(); },
   add: () => { names.push(''); show('setup'); document.getElementById(`name${names.length - 1}`).focus(); },
   drop: (b) => { names.splice(b.dataset.i, 1); show('setup'); },
-  deal: () => { game = { players: deal(names.map((n, i) => n.trim() || `Player ${i + 1}`).map((n, i, all) => (all.indexOf(n) < i ? `${n} ${i + 1}` : n))), votes: [] }; count('start'); awake(); go(0); },
+  deal: () => {
+    if ([...app.querySelectorAll('input')].some((i) => !i.reportValidity())) return;
+    game = { players: deal(names.map((n) => n.trim()).map((n, i, all) => (all.indexOf(n) < i ? `${n} ${i + 1}` : n))), votes: [], dealt: Date.now() }; count('start'); awake(); go(0);
+  },
   play: () => { if (sound.error) sound.load(); if (sound.ended) sound.currentTime = 0; sound.paused ? sound.play().catch(() => {}) : sound.pause(); },
   open: () => { open = true; choice = null; show(); },
-  next: () => { open = again.length > 1 && open; if (again.length) { again.shift(); show(); } else next(); },
+  next: () => { open = again.length > 1 && open; if (again.length) { again.shift(); show(); return; } const was = step().type; next(); if (was === 'play' && step().type === 'play') ACT.play(); }, // one recording leads to the next
   card: (b) => { again = (step().round === 1 ? [1] : [1, 2]).map((part) => ({ type: 'card', p: +b.dataset.p, part })); show(); },
   hear: (b) => { again = [{ type: 'play', line: b.dataset.line }]; show(); },
   back: () => { again = []; show(); },
@@ -203,7 +241,7 @@ const ACT = {
 app.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && performance.now() - shown > 400) ACT[b.dataset.act](b); });
 app.addEventListener('input', ({ target: t }) => {
   if (t.dataset.i) names[t.dataset.i] = t.value;
-  else { invite[t.name] = t.value; app.querySelector('.letter').textContent = invitation(invite.when, invite.where).replace(/'/g, '’'); app.querySelector('[data-act=copy]').textContent = 'Copy the invitation'; }
+  else { invite[t.name] = t.value; app.querySelector('.letter').textContent = letter[app.className.slice(3)]().replace(/'/g, '’'); }
 });
 
 // Keep the screen on while they talk. Phones that refuse simply go to sleep, and the game waits.
@@ -213,5 +251,5 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && game.players) awake();
 });
 
-count(bought ? 'paid' : 'visit');
+count(bought ? 'paid' : new URLSearchParams(location.search).has('from') ? 'back' : 'visit');
 show(bought ? 'paid' : 'cover');

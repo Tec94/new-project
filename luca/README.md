@@ -25,17 +25,42 @@ A voiced murder mystery for 4 to 8 friends on one phone. The phone narrates, goe
 Not online. It needs the yes of the owner first.
 
 1. In the Stripe Dashboard, turn on [Managed Payments](https://dashboard.stripe.com/settings/managed-payments). Stripe is then the seller for the customer: it handles sales tax, refunds and consumer rules, for an extra fee. Stripe checks each account first. Without it, a seller in Germany has to add a withdrawal button to this page (§ 356a BGB) and handle EU sales tax.
-2. Make a payment link for one product, a video game, at $12, paid once. After payment, redirect to `https://<site>/?paid={CHECKOUT_SESSION_ID}`.
-3. Fill `public/config.js`: the payment link and the address of the legal notice. An empty `payLink` keeps the whole game free and hides the price.
+2. Make a payment link for one product, a video game, at $12, paid once. Set the tax behaviour of the price to **inclusive**, because Stripe adds tax on top by default and the page promises $12 in total. After payment, redirect to `https://<site>/?paid={CHECKOUT_SESSION_ID}`.
+3. Fill `public/config.js`. An empty `payLink` keeps the whole game free and hides the price. `refundDays` is a promise of the owner to the buyer: it shows only when `contact` is filled too. 30 days covers somebody who pays three weeks before the party.
 4. In `luca/`: `npx wrangler deploy` (makes the database and writes its id into `wrangler.jsonc`, commit that), then `npx wrangler d1 migrations apply DB --remote`, then `npx wrangler secret put STATS_KEY` (any long random text).
-5. Buy it once yourself, on a phone, from inside TikTok. Then refund it.
+5. If the address is not `everyone-dated-luca.jack-cao.workers.dev`, change it in the `og:` lines of `public/index.html`, or the group chat shows no picture.
+6. Buy it once yourself, on a phone, from inside TikTok. Then refund it.
 
 Round one is free. The page asks for the payment before the stairs, never between two cards. The payment opens the game on that phone, and the link on the thank-you page opens it on any other. The page does not ask Stripe if the receipt is real, so a buyer can share that link. Fine for the first test, not after it.
 
-Numbers per day: `/api/stats?key=<STATS_KEY>`. `visit` opened the page, `start` dealt the cards, `round1` reached the payment screen, `pay` tapped Pay, `paid` came back from Stripe, `end` saw the ending. It counts steps, not people, and keeps nothing about anybody. Nothing is counted while `payLink` is empty.
+The payment link gets `client_reference_id=cover` or `table`, so Stripe shows which screen sold.
+
+Numbers per day: `/api/stats?key=<STATS_KEY>`. They count steps, not people, and keep nothing about anybody. Nothing is counted while `payLink` is empty.
+
+| Step | When |
+|---|---|
+| `visit` | Opened the page |
+| `back` | Opened it from the message in the group chat |
+| `start` | Dealt the cards |
+| `table` | Reached the payment screen ten minutes or more after the cards, so a real table |
+| `pay` | Tapped Pay |
+| `paid` | Came back from Stripe |
+| `end` | Saw the ending |
+
+How to read them on 14 February. The limits are guesses, so agree on them before the first clip.
+
+| Numbers | Means |
+|---|---|
+| 10 sales or more to strangers | It sells. Write the second case. |
+| Under 500 visits | The clips failed. The game was not tested. |
+| 500 visits or more, `back` under 25 | The first page does not get the evening planned. |
+| `table` 20 or more, `pay` under 5 | Round one does not earn the money. |
+| `pay` 10 or more, under 5 sales | The checkout or the trust fails. |
+
+A TikTok account needs 1,000 followers, or a verified business, before its profile link can be tapped. Until then people type the address, so keep it short.
 
 ## Not checked yet
 
-- A real evening with real people: the length (45 minutes is a guess), the balance, and whether it is fun. On paper, a table that listens to everything has two suspects left after the finger count, and needs one more thought.
+- A real evening with real people: the length (an hour is a guess), the balance, and whether it is fun. On paper, a table that listens to everything has two suspects left after the finger count, and needs one more thought.
 - The page and the sound on a real iPhone.
 - A real payment. The way to Stripe and back was tested with a stand-in page.

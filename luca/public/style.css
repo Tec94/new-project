@@ -3,7 +3,7 @@
 @font-face { font-family: 'Instrument Sans'; src: url(fonts/instrument-sans.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
 :root { color-scheme: light; --sun: #ffc61a; --petal: #f29d00; --ink: #2a0b14; --wine: #4d0b20; --paper: #fff6dc; --red: #c8102e; }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; margin: 0; }
+html, body { height: 100%; margin: 0; overscroll-behavior-y: none; }
 body { background: var(--sun); color: var(--ink); font: 17px/1.5 'Instrument Sans', system-ui, sans-serif; overflow-wrap: anywhere; -webkit-text-size-adjust: 100%; transition: background-color .25s; }
 body.secret { --ground: var(--wine); background: var(--wine); color: var(--paper); }
 main { min-height: 100%; max-width: 520px; margin: auto; padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 18px; outline: 0; }
@@ -15,7 +15,7 @@ small { font-size: 14px; line-height: 1.4; }
 .grow { flex: 1; }
 .foot { margin-top: auto; padding-top: 8px; display: grid; gap: 6px; }
 
-button { font: 600 18px/1.2 'Instrument Sans', system-ui, sans-serif; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button { font: 600 18px/1.2 'Instrument Sans', system-ui, sans-serif; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .go { min-height: 58px; padding: 14px 22px; border-radius: 16px; background: var(--ink); color: var(--paper); transition: transform .12s ease-out; }
 .go:active { transform: scale(.98); }
 .go:disabled { opacity: .35; }
@@ -27,9 +27,16 @@ h1:focus { outline: 0; }
 
 /* Cover */
 .on-cover { overflow: hidden; }
-.flower { width: min(124vw, 640px); align-self: center; margin: -8px 0 -34%; display: block; flex: none; }
-.on-cover .foot { position: relative; background: var(--ink); color: var(--paper); margin-inline: -20px; margin-bottom: calc(-1 * max(20px, env(safe-area-inset-bottom))); padding: 22px 20px max(20px, env(safe-area-inset-bottom)); gap: 12px; }
-.on-cover .go { background: var(--sun); color: var(--ink); }
+.hero { position: relative; display: grid; justify-items: center; height: clamp(250px, 46svh, 400px); flex: none; }
+.flower { height: 128%; margin-top: -2%; display: block; }
+.last { position: absolute; bottom: 14px; min-height: 52px; padding: 0 22px 0 18px; border-radius: 26px; background: var(--red); color: #fff; font-size: 17px; display: flex; align-items: center; gap: 10px; white-space: nowrap; transition: transform .12s ease-out; }
+.last:active { transform: scale(.97); }
+.last svg { width: 20px; height: 20px; fill: currentColor; }
+.band { position: relative; background: var(--ink); color: var(--paper); margin-inline: -20px; margin-top: -18px; padding: 20px; display: grid; gap: 8px; }
+.band .go { background: var(--sun); color: var(--ink); }
+.band :focus-visible { outline-color: var(--sun); }
+.cast { display: grid; gap: 10px; }
+.cast li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: center; line-height: 1.35; }
 
 /* Names */
 .names { display: grid; gap: 10px; }

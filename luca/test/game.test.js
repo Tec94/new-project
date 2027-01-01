@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import times from '../public/audio/times.js';
-import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, freeUntil, invitation, receipt, result, steps } from '../public/game.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, freeUntil, groupChat, invitation, receipt, result, steps } from '../public/game.js';
 
 const all = Object.keys(GUESTS), core = all.slice(0, 4), extra = all.slice(4);
 const tables = Array.from({ length: 2 ** extra.length }, (_, bits) => [...core, ...extra.filter((_, i) => bits >> i & 1)]);
@@ -85,6 +85,12 @@ test('the invitation is the one that the last line of the evening talks about', 
   assert.equal(invitation('', '').includes('undefined'), false);
   assert.match(invitation('Friday', 'My kitchen'), /\n\nWhen: Friday\nWhere: My kitchen\n\n/);
   for (const g of all) assert.ok(!invitation('', '').includes(GUESTS[g].name));
+});
+
+test('the message for the group chat says that it is a game, and the invitation does not', () => {
+  assert.match(groupChat('Saturday at eight', 'My kitchen', 'https://x.test/?from=chat'), /^Saturday at eight\? My kitchen\. It is a murder mystery\..*\nhttps:\/\/x\.test\/\?from=chat$/);
+  assert.match(groupChat('', '', ''), /^Girls’ night\?.*Who is in\?$/);
+  assert.doesNotMatch(invitation('', ''), /mystery|game|murder/i);
 });
 
 test('deal gives each player a different guest and always seats the first four', () => {
