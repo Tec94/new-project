@@ -1,4 +1,4 @@
-// Counts the steps of the sale per day. No visitor, no address, no cookie. The game itself is static and never needs this.
+// Counts the steps of the sale per day. No visitor, no address, no cookie. And it sends the recordings in parts.
 const TYPES = ['visit', 'ask', 'back', 'start', 'table', 'pay', 'paid', 'end', 'ig', 'tt'];
 
 async function count(req, env) {
@@ -17,10 +17,29 @@ async function stats(url, env) {
   return Response.json({ total: sum(results), days: Object.fromEntries([...new Set(results.map((r) => r.day))].map((d) => [d, sum(results.filter((r) => r.day === d))])) }, { headers: { 'cache-control': 'no-store' } });
 }
 
+// An iPhone plays sound only from a server that sends parts of a file, and the static files of Cloudflare do not.
+// https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#range-requests
+async function recording(req, env) {
+  const ask = new Request(req);
+  ask.headers.delete('range');
+  const whole = await env.ASSETS.fetch(ask);
+  if (whole.status !== 200) return whole;
+  const headers = new Headers(whole.headers), [, a, b] = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range')) ?? [];
+  headers.set('accept-ranges', 'bytes');
+  if (req.method !== 'GET' || (!a && !b)) return new Response(whole.body, { headers });
+  const bytes = await whole.arrayBuffer(), size = bytes.byteLength;
+  const from = a ? +a : Math.max(0, size - b), to = a && b ? Math.min(+b, size - 1) : size - 1;
+  if (from > to) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
+  headers.delete('content-length'); // the one of the whole file
+  headers.set('content-range', `bytes ${from}-${to}/${size}`);
+  return new Response(bytes.slice(from, to + 1), { status: 206, headers });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'POST' && url.pathname === '/api/count') return count(req, env);
+    if (url.pathname.startsWith('/audio/')) return recording(req, env);
     if (req.method === 'GET' && url.pathname === '/api/stats') return stats(url, env);
     return new Response(null, { status: 404 });
   },
