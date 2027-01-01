@@ -216,8 +216,9 @@ const show = (name) => {
 // The share menu of the phone. Without one, or when the browser refuses it: copy.
 const send = async (b) => {
   const name = app.className.slice(3), text = letter[name](); b.dataset.label ??= b.textContent;
-  try { if (SEND) return await navigator.share({ text }); } catch (e) { if (/^(Abort|InvalidState)Error$/.test(e.name)) return; }
-  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied. Now paste it'; }
+  const sent = () => name === 'ask' && count('ask');
+  try { if (SEND) { await navigator.share({ text }); return sent(); } } catch (e) { if (/^(Abort|InvalidState)Error$/.test(e.name)) return; }
+  try { await navigator.clipboard.writeText(text); sent(); b.textContent = 'Copied. Now paste it'; }
   catch { getSelection().selectAllChildren(app.querySelector('.letter, .link')); b.textContent = 'Now copy the marked text'; }
 };
 const ACT = {

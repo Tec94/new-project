@@ -1,5 +1,5 @@
 // Counts the steps of the sale per day. No visitor, no address, no cookie. The game itself is static and never needs this.
-const TYPES = ['visit', 'back', 'start', 'table', 'pay', 'paid', 'end'];
+const TYPES = ['visit', 'ask', 'back', 'start', 'table', 'pay', 'paid', 'end'];
 
 async function count(req, env) {
   if (req.headers.get('content-length') > 9) return new Response(null, { status: 400 });

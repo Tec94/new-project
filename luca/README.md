@@ -40,6 +40,7 @@ Numbers per day: `/api/stats?key=<STATS_KEY>`. They count steps, not people, and
 | Step | When |
 |---|---|
 | `visit` | Opened the page |
+| `ask` | Sent or copied the message for the group chat |
 | `back` | Opened it from the message in the group chat |
 | `start` | Dealt the cards |
 | `table` | Reached the payment screen ten minutes or more after the cards, so a real table |
@@ -53,7 +54,8 @@ How to read them on 14 February. The limits are guesses, so agree on them before
 |---|---|
 | 10 sales or more to strangers | It sells. Write the second case. |
 | Under 500 visits | The clips failed. The game was not tested. |
-| 500 visits or more, `back` under 25 | The first page does not get the evening planned. |
+| 500 visits or more, `ask` under 25 | The first page does not get the evening planned. |
+| `ask` 25 or more, `back` under 25 | The message for the group chat does not get the friends. |
 | `table` 20 or more, `pay` under 5 | Round one does not earn the money. |
 | `pay` 10 or more, under 5 sales | The checkout or the trust fails. |
 
