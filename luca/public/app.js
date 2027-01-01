@@ -110,15 +110,15 @@ sound.addEventListener('error', () => {
 // ---- Screens
 let open = false, choice = null, ticking, names = ['', '', '', ''], invite = { when: '', where: '' };
 const ROUNDS = [
-  ['Tell us about him', ['Say who you are to Luca, where he told you he was tonight, and where you were at a quarter past eleven.', 'Then ask the question on your card. She answers at once. Now the next one.', 'After the last one, ask anything. Does your card say “Ask me later”? That is allowed in this round.']],
-  ['Compare notes', ['Go around once. Say what you noticed tonight, one or two sentences each. No questions yet.', 'Go around again with your questions. She answers at once. A question to all? Hands up, no speeches.', 'Then ask anything. “Ask me later” is over.']],
-  ['Somebody is lying', ['Compare your numbers with his calendar. No two necklaces have the same number, and the killer may lie with her fingers too. You may not check a necklace.', 'The calendar lay open in Room 909. The killer read every lie in it, before you told yours.', '<b>Did two of you show the same number? One of the two is lying, so those two are in trouble.</b> If not, count to three and point. The two with the most fingers are in trouble.', 'Each of the others asks one question. First one of the two answers it, then the other. Then go on.'], 'Is a number missing? Who of you would he have to explain it to?'],
-  ['One minute each', ['Each of the two in trouble gets one minute. Nobody interrupts.', 'The necklaces stay closed until the vote is over.', 'Then vote. She is caught only if she has the most votes. With a tie, she walks.'], 'Somebody had a drink with him at ten to eleven. Which lie did he tell her?'],
+  ['Tell us about him', ['Say who you are to Luca, where he told you he was tonight, and where you were at a quarter past eleven.', 'Then ask the question on your card. She answers at once. Now the next one.', 'After the last one, ask anything.']],
+  ['Compare notes', ['Go around once. Say what you noticed tonight, then ask the question on your card. She answers at once.', 'Then ask anything, but nobody gets two questions in a row. “Was it you?” is a waste. Ask about a time, a place or a thing.']],
+  ['Somebody is lying', ['Compare your numbers with his calendar. No two necklaces have the same number, and the killer may lie with her fingers too. You may not check a necklace.', 'The calendar lay open in Room 909. The killer read every lie in it, before you told yours.', '<b>Did two of you show the same number? Only the killer may lie, so it is one of those two.</b> If not, count to three and point. The two with the most fingers are in trouble.', 'The others take turns. The first asks one of the two a question, the next one asks the other. At the end the two ask each other.'], 'Is a number missing? Who of you would he have to explain it to?'],
+  ['One minute each', ['Each of the two in trouble gets one minute. Nobody interrupts.', 'The necklaces stay closed until the vote is over.', 'Then vote. She is caught only if she has the most votes. With a tie, she walks.'], 'Two of you say “headache”. When did he tell each of them?'],
 ];
 const HOUSE = [
   'Only the killer may lie. One question, one answer, then the next one. No answer? Then she takes a sip.',
-  'It is not on your card? If it is about you, say no. If it is about somebody else, say “I do not know.”',
-  'You do not like a question? Take a sip instead, once each round. Then nobody asks it again in this round.',
+  'It is not on your card? Then it did not happen, so say no. About somebody else, say “I do not know.”',
+  'You do not like a question? Take a sip and say “Ask me later.” Once each round. Then nobody asks it again in this round.',
   'Nobody can prove anything tonight, so do not ask for tickets or receipts. Ten minutes for each round is plenty.',
 ];
 const FAQ = [
@@ -195,7 +195,7 @@ const SCREEN = {
   fingers: () => `<h1>Your number, on your fingers</h1><p class="ready">After “1”, all of you hold up the number on your necklace. No talking. Keep your hands up.</p><div class="count" aria-live="assertive"></div><div class="foot">${button('Count us down', 'count')}</div>`,
   point: () => `<h1>Who do you trust least?</h1><p class="ready">After “1”, all of you point at her. The woman with the most fingers gets one more question.</p><p>Do you want this on video? Ask everybody, then film it with a second phone. It spoils nothing.</p><div class="count" aria-live="assertive"></div><div class="foot">${button('Count us down', 'count')}</div>`,
   heels: () => `<h1>Who wears gold heels?</h1><p class="ready">After “1”, hands up if you wear them. Keep your hand up if they came off tonight.</p><div class="count" aria-live="assertive"></div><div class="foot">${button('Count us down', 'count')}</div>`,
-  last: (s) => `<div><p>Before you vote</p><h1>${esc(game.players.find((p) => p.guest === s.guest).name)}, you remember something</h1></div><p>Read this to the table, word for word.</p><section class="paper"><p class="letter">${rich(GUESTS[s.guest].last)}</p></section><div class="foot">${button('I read it to them', 'next')}</div>`,
+  last: (s) => `<div><p>Something new</p><h1>${esc(game.players.find((p) => p.guest === s.guest).name)}, it is time to tell them</h1></div><p>Read this to the table, word for word.</p><section class="paper"><p class="letter">${rich(GUESTS[s.guest].last)}</p></section><div class="foot">${button('I read it to them', 'next')}</div>`,
   vote: (s, p) => `<h1>${esc(p.name)}, who killed Luca?</h1><ul class="pick">${game.players.filter((o) => o !== p).map((o) => `<li><button data-act="pick" data-guest="${o.guest}" aria-pressed="${choice === o.guest}">${GUESTS[o.guest].name}<small>${esc(o.name)}</small></button></li>`).join('')}</ul><div class="foot">${button('Lock in my vote', 'vote', 'go', choice ? '' : 'disabled')}</div>`,
   verdict: () => {
     const { count, caught } = result(game.players, game.votes);

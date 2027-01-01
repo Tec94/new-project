@@ -39,10 +39,11 @@ test('the cover of the killer leaves two suspects, and the call to the bar clear
   }
   assert.match(PROOF[1], new RegExp(`number ${GUESTS[KILLER].number}\\.`));
   assert.match(PROOF.at(-1), new RegExp(`Milan was for ${GUESTS[KILLER].name}\\.`));
-  assert.match(secret, /at 10:50 you drank one Negroni with him/i);
+  assert.match(secret, /at 10:50 you each drank a Negroni/i);
   assert.match(GUESTS[KILLER].ask, /^To Bianca: “Whose lipstick/, 'somebody at every table asks for it, so that Bianca has to admit it');
-  assert.match(answers, /same number as you\. Then she is the killer/, 'she can prove it to herself, so she does not waste her vote');
-  assert.deepEqual(kept, ['ines', 'margot'], 'before the vote come one clue for Bianca and one against her, at every table');
+  assert.match(answers, /same number as you\. Yours is the real one/, 'she can find out who the killer is, but the card does not say it');
+  assert.match(advice, /First he told her Milan\. Then she caught him/, 'her story still fits after the call to the bar, so the last duel is open');
+  assert.deepEqual(kept, ['ines', 'margot'], 'after the fingers comes one clue for Bianca, and before the vote comes one against her, at every table');
   assert.match(GUESTS.margot.last, /Bianca.*“I am not finished with him\.”/);
   assert.match(GUESTS.ines.last, /ten to eleven.*Room 909.*I told her that I have a headache\. She came up anyway/);
   assert.ok(all.every((g) => !!GUESTS[g].last === kept.includes(g)), 'no clue is lost');
@@ -73,8 +74,8 @@ test('in round one Bianca speaks after the killer, in every order of seats', () 
 
 test('each question goes to somebody who is always there, and never to herself', () => {
   for (const g of all) for (const q of ['first', 'ask']) {
-    const to = GUESTS[g][q].match(/^To (\w+)[,:]/)[1];
-    assert.ok(to === 'all' || (core.includes(to.toLowerCase()) && to.toLowerCase() !== g), g);
+    const to = GUESTS[g][q].match(/^To (the woman on your left|\w+)[,:]/)[1];
+    assert.ok(['all', 'the woman on your left'].includes(to) || (core.includes(to.toLowerCase()) && to.toLowerCase() !== g), g);
   }
 });
 
