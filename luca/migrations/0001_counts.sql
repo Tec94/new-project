@@ -1,0 +1,1 @@
+CREATE TABLE counts (day TEXT NOT NULL, type TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, type));
