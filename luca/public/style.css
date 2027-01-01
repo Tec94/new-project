@@ -88,7 +88,12 @@ dd { margin: 2px 0 0; }
 .more { list-style: disc; padding-left: 1.2em; display: grid; gap: 6px; }
 .link { overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 a { color: inherit; }
-.void { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+details { background: var(--paper); border-radius: 18px; padding: 0 18px; }
+summary { min-height: 48px; display: flex; align-items: center; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+summary::marker, summary::-webkit-details-marker { content: none; display: none; }
+summary::after { content: "+"; margin-left: auto; font: 400 26px/1 Gloock, Georgia, serif; }
+[open] > summary::after { content: "–"; }
+details > p { padding-bottom: 16px; }
 .clock { font-variant-numeric: tabular-nums; }
 .count { font: 400 min(56vw, 260px)/1 Gloock, Georgia, serif; text-align: center; margin: auto; }
 .lies { display: grid; gap: 12px; }

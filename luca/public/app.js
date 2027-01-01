@@ -49,8 +49,7 @@ const lies = () => `<ul class="lies">${calendar(game.players).map((l) => `<li><b
 /** What the table knows by now, in the order of the night. */
 const evidence = (round) => {
   const f = [['11:12', 'Luca sends one voice note to all of you. He is alive. Somebody is at the door.', 'note'], ['11:40', 'Celeste finds him. One hit with an ice bucket.']];
-  if (round < 3) f.unshift(['Room', 'Two glasses in Room 909. One has a kiss in red lipstick.']);
-  else f.unshift(['10:50', 'The lady with the red lipstick drinks a Negroni with him in Room 909. She leaves by the lift at eleven. <span class="void">The red kiss on the glass.</span>']);
+  f.unshift(round < 4 ? ['Room', 'Two glasses in Room 909. One has a kiss in red lipstick.'] : ['10:50', 'The lady with the red lipstick drinks a Negroni with him in Room 909. She leaves by the lift at eleven.']);
   if (round > 1) f.splice(1, 0, ['11:05', 'The lift breaks. Only the stairs go up.'], ['11:09', 'A woman walks up the stairs. Barefoot, gold heels in her hand.', 'stairs']);
   if (round > 2) f.splice(4, 0, ['11:14', '“I can explain Milan. I was going to call you from Milan!” Then the bucket.', 'pocket']);
   return `<section class="paper"><h2>What we know</h2><ul class="facts">${f.map(([t, x, line]) => `<li><time>${t}</time><span>${x}</span>${line ? button(PLAY, 'hear', 'hear', `data-line="${line}" aria-label="Hear the ${t} recording again"`) : ''}</li>`).join('')}</ul></section>`;
@@ -87,9 +86,10 @@ for (const e of ['play', 'pause', 'ended']) sound.addEventListener(e, () => { pl
 // ---- Screens
 let open = false, choice = null, ticking, names = ['', '', '', ''], invite = { when: '', where: '' };
 const ROUNDS = [
-  ['Tell us about him', 'Take turns. Say who you are and how you met Luca, where he told you he was tonight, and where you were at a quarter past eleven. Then ask each other anything. If your card has no answer yet, say “Ask me later.” You get a second card.'],
-  ['Compare notes', 'Go around once. Each of you says what she noticed tonight, and asks one question. After that, ask anything. Who wears gold heels?'],
-  ['Somebody is lying', 'Is a number missing? Did two of you show the same one? Then one of the two is lying. What did he still have to explain, and to whom?'],
+  ['Tell us about him', 'Go around once. Say who you are to Luca, where he told you he was tonight, and where you were at a quarter past eleven. Then ask the question on your card, and anything else. Not on your card? Say “Ask me later.” You get a second card.'],
+  ['Compare notes', 'Go around once. Each of you says what she noticed tonight, and asks her question. After that, ask anything. Who wears gold heels? You know everything now. If it is not on your card, it did not happen to you.'],
+  ['Somebody is lying', 'One of you lied with her fingers. Compare the numbers with his calendar. The necklaces stay on, and nobody may check one. You only have her word.', 'Is a number missing? Did two of you show the same one? What did Luca still have to explain, and to whom?'],
+  ['The last word', 'Point at the two women you trust least. Each of them gets one minute. Everybody else may ask one question. Then vote. She is caught only if she has the most votes. With a tie, she walks.', 'Read what we know again. Who had already seen him tonight? Could he still tell her that he was in Milan?'],
 ];
 const SCREEN = {
   cover: () => `<h1>Everyone Dated Luca</h1><p>One dead man, up to eight girlfriends, one phone. A murder mystery for 4 to 8 friends. About 45 minutes. The host plays too.</p>
@@ -106,7 +106,7 @@ const SCREEN = {
     <label>When<input name="when" value="${esc(invite.when)}" placeholder="Saturday at eight" maxlength="60" autocomplete="off"></label><label>Where<input name="where" value="${esc(invite.where)}" placeholder="My kitchen" maxlength="60" autocomplete="off"></label>
     <section class="paper"><p class="letter">${esc(invitation(invite.when, invite.where))}</p></section>
     <div class="foot">${button('Copy the invitation', 'copy')}${button('Back', 'cover', 'quiet')}</div>`,
-  setup: () => `<h1>Who is at the table?</h1><p>${MIN} to ${MAX} players. Each of you gets a character.</p><ul class="names">${names.map((n, i) => `<li><input id="name${i}" data-i="${i}" value="${esc(n)}" placeholder="Player ${i + 1}" maxlength="14" autocomplete="off" aria-label="Name of player ${i + 1}">${names.length > MIN ? button('×', 'drop', 'drop', `data-i="${i}" aria-label="Remove player ${i + 1}"`) : ''}</li>`).join('')}</ul>
+  setup: () => `<h1>Who is at the table?</h1><p>${MIN} to ${MAX} players. Each of you gets a character. Does somebody know the ending? Then she only watches.</p><ul class="names">${names.map((n, i) => `<li><input id="name${i}" data-i="${i}" value="${esc(n)}" placeholder="Player ${i + 1}" maxlength="14" autocomplete="off" aria-label="Name of player ${i + 1}">${names.length > MIN ? button('×', 'drop', 'drop', `data-i="${i}" aria-label="Remove player ${i + 1}"`) : ''}</li>`).join('')}</ul>
     ${names.length < MAX ? button('Add a player', 'add', 'quiet') : ''}<div class="foot">${button('Deal the characters', 'deal')}</div>`,
   play: (s) => `${speak(s.line)}<div class="foot">${again.length ? button('Back to the table', 'next') : button('Skip', 'next', 'go', 'data-after="Continue"')}</div>`,
   gate: (s, p) => `<div class="grow"></div><p>Pass the phone to</p><h1 class="role">${esc(p.name)}</h1><p>${s.type === 'vote' ? 'Your vote is secret.' : 'Everybody else looks away.'}</p><div class="grow"></div>${s.type === 'card' && !again.length ? `<section class="paper"><p>${esc(p.name)}, read this out first. The others talk about it while you read your card.</p><h2>${esc(MEANWHILE[s.p + MAX * (s.part - 1)])}</h2></section>` : ''}<div class="foot">${button(`I am ${esc(p.name)}`, 'open')}${again.length ? button('Back to the table', 'back', 'quiet') : ''}</div>`,
@@ -115,14 +115,14 @@ const SCREEN = {
     // Both sides get the same red box, so that a neighbour cannot spot the killer from the colour.
     return (s.part === 1
       ? `<div><p>Tonight you are</p><h1 class="role">${g.name}</h1><p>${esc(g.who)}</p></div><p class="guilt">${g.killer ? '<b>You killed Luca.</b> You may lie. Nobody else at this table may.' : '<b>You did not kill Luca.</b> You may not lie. Only the killer may.'}</p>
-        <dl>${row('How you know him', g.say)}${row('Where he told you he was tonight', g.cover ? `${g.lie}. ${g.cover}` : g.lie)}${row('Where you were at a quarter past eleven', g.was)}<div><dt>What you are wearing</dt><dd class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></dd></div>${row('Your side mission', g.mission)}</dl>`
+        <dl>${row('How you know him', g.say)}${row('Where he told you he was tonight', g.cover ? `${g.lie}. ${g.cover}` : g.lie)}${row('Where you were at a quarter past eleven', g.was)}${row('Your question for round one', g.first)}<div><dt>What you are wearing</dt><dd class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></dd></div>${row('Your side mission', g.mission)}</dl>`
       : `<h1>${g.name}, one more thing</h1>${flower(`<text y="46" text-anchor="middle" font-family="Gloock, Georgia, serif" font-size="140" fill="#ffc61a">${g.number}</text>`, 'pendant')}
-        <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. Keep it to yourself for now.`)}${row('Your secret', g.secret)}${row(g.killer ? 'Some advice' : 'What you noticed. Tell the others in the next round', g.gossip)}${row('A good question to ask', g.ask)}</dl>`)
+        <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. Keep it to yourself until the phone counts to three.`)}${row('Your secret', g.secret)}${row(g.killer ? 'Some advice' : 'What you noticed. Tell the others in the next round', g.gossip)}${row('Your question for round two', g.ask)}</dl>`)
       + `<div class="foot">${button(again.length > 1 ? 'My second card' : 'Hide my card', 'next')}</div>`;
   },
-  talk: (s) => `<div><p>Round ${s.round} of 3 · <span class="clock">0:00</span></p><h1>${ROUNDS[s.round - 1][0]}</h1></div><p>${ROUNDS[s.round - 1][1]}</p>
-    ${s.round === 3 ? `<section class="paper"><h2>What he told you</h2>${lies()}</section>` : ''}${evidence(s.round)}${guestList()}<p><small>Only the killer may lie. Do not like a question? Take a sip. One sip each round. Ten minutes is plenty.</small></p>
-    <div class="foot">${button(s.round === 3 ? 'We are ready to vote' : 'We are done talking', 'next')}</div>`,
+  talk: (s) => `<div><p>${s.round < 4 ? `Round ${s.round} of 3` : 'Before you vote'} · <span class="clock">0:00</span></p><h1>${ROUNDS[s.round - 1][0]}</h1></div><p>${ROUNDS[s.round - 1][1]}</p>
+    ${ROUNDS[s.round - 1][2] ? `<details><summary>We are stuck</summary><p>${ROUNDS[s.round - 1][2]}</p></details>` : ''}${s.round > 2 ? `<section class="paper"><h2>What he told you</h2>${lies()}</section>` : ''}${evidence(s.round)}${guestList()}<p><small>Only the killer may lie. Do not like a question? Take a sip. One sip each round, so if they ask again, you answer. ${s.round < 4 ? 'Ten' : 'Five'} minutes is plenty.</small></p>
+    <div class="foot">${button(s.round === 4 ? 'We are ready to vote' : 'We are done talking', 'next')}</div>`,
   fingers: () => `<h1>Your number, on your fingers</h1><p class="ready">After “1”, all of you hold up the number on your necklace. No talking. Keep your hands up.</p><div class="count" aria-live="assertive"></div><div class="foot">${button('Count us down', 'count')}</div>`,
   vote: (s, p) => `<h1>${esc(p.name)}, who killed Luca?</h1><ul class="pick">${game.players.filter((o) => o !== p).map((o) => `<li><button data-act="pick" data-guest="${o.guest}" aria-pressed="${choice === o.guest}">${GUESTS[o.guest].name}<small>${esc(o.name)}</small></button></li>`).join('')}</ul><div class="foot">${button('Lock in my vote', 'vote', 'go', choice ? '' : 'disabled')}</div>`,
   verdict: () => {

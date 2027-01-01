@@ -45,6 +45,27 @@ test('the cover of the killer leaves two suspects, and the drink at ten to eleve
   assert.match(caption('pocket'), /going to call you FROM Milan/, 'nobody says this to a woman who had a drink with him');
 });
 
+test('no recording breaks the alibi that the card gives to the killer', () => {
+  const { was, gossip } = GUESTS[KILLER], alibi = was.split('“')[1].split('”')[0];
+  for (const word of ['lift', 'stairs', 'bar', 'terrace', 'lobby']) assert.ok(!alibi.includes(word), word);
+  assert.match(gossip, /Bianca/);
+  assert.match(GUESTS.bianca.was, /Ask me later/, 'Bianca must not deny the room before her second card tells her about it');
+});
+
+test('the slip that clears Bianca comes after the finger count, and the table talks once more before the vote', () => {
+  const s = steps(seat(core)), at = (f) => s.findIndex(f);
+  assert.ok(at((x) => x.type === 'fingers') < at((x) => x.round === 3) && at((x) => x.round === 3) < at((x) => x.line === 'slip'));
+  assert.ok(at((x) => x.line === 'slip') < at((x) => x.round === 4) && at((x) => x.round === 4) < at((x) => x.line === 'vote'));
+  assert.ok(!/apology|means nothing/.test(caption('slip')), 'the narrator does not clear her, the table does');
+});
+
+test('each first question goes to somebody who is always there, and never to herself', () => {
+  for (const g of all) {
+    const to = GUESTS[g].first.match(/^To (\w+):/)[1];
+    assert.ok(to === 'all' || (core.includes(to.toLowerCase()) && to.toLowerCase() !== g), g);
+  }
+});
+
 test('nothing said out loud names a guest who may be missing', () => {
   for (const id in LINES) for (const g of extra) assert.ok(!caption(id).includes(GUESTS[g].name), `${id} names ${g}`);
   for (const g of all) for (const e of extra) if (g !== e) assert.ok(!Object.values(GUESTS[g]).join().includes(GUESTS[e].name), `${g} mentions ${e}`);
