@@ -43,7 +43,7 @@ test('the cover of the killer leaves two suspects, and the call to the bar clear
   assert.match(GUESTS[KILLER].ask, /^To Bianca: “Whose lipstick/, 'somebody at every table asks for it, so that Bianca has to admit it');
   assert.match(answers, /same number as you\. Yours is the real one/, 'she can find out who the killer is, but the card does not say it');
   assert.match(advice, /First he told her Milan\. Then she caught him/, 'her story still fits after the call to the bar, so the last duel is open');
-  assert.deepEqual(kept, ['ines', 'margot'], 'after the fingers comes one clue for Bianca, and before the vote comes one against her, at every table');
+  assert.deepEqual(kept, ['margot', 'ines'], 'after the fingers comes one clue against Bianca, and before the vote comes one for her, at every table');
   assert.match(GUESTS.margot.last, /Bianca.*“I am not finished with him\.”/);
   assert.match(GUESTS.ines.last, /ten to eleven.*Room 909.*I told her that I have a headache\. She came up anyway/);
   assert.ok(all.every((g) => !!GUESTS[g].last === kept.includes(g)), 'no clue is lost');

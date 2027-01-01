@@ -55,7 +55,10 @@ const evidence = (round) => {
   const f = [['11:12', 'Luca sends one voice note to all of you. He is alive. Somebody is at the door.', 'note'], ['11:40', 'Celeste finds him. One hit with an ice bucket.']];
   f.unshift(['Room', 'Two glasses in Room 909. One has a kiss in red lipstick.']);
   if (round > 1) f.splice(1, 0, ['11:05', 'The lift breaks. Only the stairs go up.'], ['11:09', 'A woman walks up the stairs. Barefoot, gold heels in her hand.', 'stairs']);
-  if (round > 2) f.splice(4, 0, ['11:14', '“I can explain Milan. I was going to call you from Milan!” Then the bucket.', 'pocket']);
+  if (round > 2) {
+    f[0][1] += ' His calendar lay open there, so anybody in the room could read every lie in it.';
+    f.splice(4, 0, ['11:14', '“I can explain Milan. I was going to call you from Milan!” Then the bucket.', 'pocket'], ['11:30', 'A barefoot woman leaves a napkin at the bar: “6,000 € for Nonna’s operation in Milan.”']);
+  }
   return `<section class="paper"><h2>What we know</h2><ul class="facts">${f.map(([t, x, line]) => `<li><time>${t}</time><span>${x}</span>${line ? button(PLAY, 'hear', 'hear', `data-line="${line}" aria-label="Hear the ${t} recording again"`) : ''}</li>`).join('')}</ul></section>`;
 };
 
@@ -121,12 +124,12 @@ sound.addEventListener('error', () => {
 let open = false, choice = null, ticking, names = ['', '', '', ''], invite = { when: '', where: '' };
 const ROUNDS = [
   ['Tell us about him', ['Say who you are to Luca, where he told you he was tonight, and where you were at a quarter past eleven.', 'Then ask the question on your card. She answers at once. Now the next one.', 'After the last one, ask anything.']],
-  ['Compare notes', ['Go around once. Say what you noticed tonight, then ask the question on your card. She answers at once.', 'Then ask anything, but nobody gets two questions in a row. “Was it you?” is a waste. Ask about a time, a place or a thing.']],
-  ['Somebody is lying', ['Compare your numbers with his calendar. No two necklaces have the same number, and the killer may lie with her fingers too. You may not check a necklace.', 'The calendar lay open in Room 909. The killer read every lie in it, before you told yours.', '<b>Did two of you show the same number? Only the killer may lie, so it is one of those two.</b> If not, count to three and point. The two with the most fingers are in trouble.', 'The others take turns. The first asks one of the two a question, the next one asks the other. At the end the two ask each other.'], 'Is a number missing? Who of you would he have to explain it to?'],
-  ['One minute each', ['Each of the two in trouble gets one minute. Nobody interrupts.', 'The necklaces stay closed until the vote is over.', 'Then vote. She is caught only if she has the most votes. With a tie, she walks.'], 'Two of you say “headache”. When did he tell each of them?'],
+  ['Compare notes', ['Go around once. Say what you noticed tonight, then ask the question on your card. She answers at once.', 'Then ask anything, but nobody gets two questions in a row. “Was it you?” is a waste. Ask about money, Nonna or the napkin. Shoes alone will not catch her.']],
+  ['Somebody is lying', ['Compare your numbers with his calendar. No two necklaces have the same number, and the killer may lie with her fingers too. You may not check a necklace.', '<b>Did two of you show the same number? Only the killer may lie, so it is one of those two.</b> If not, count to three and point. The two with the most fingers are in trouble.', 'The others take turns. The first asks one of the two a question, the next one asks the other. At the end the two ask each other.'], 'Is a number missing? Who of you would he have to explain it to?'],
+  ['One minute each', ['Each of the two in trouble gets one minute. Nobody interrupts. Then the others ask each of them one last question.', 'The necklaces stay closed until the vote is over.', 'Then vote. She is caught only if she has the most votes. With a tie, she walks.'], 'Two of you say “headache”. When did he tell each of them?'],
 ];
 const HOUSE = [
-  'Only the killer may lie. One question, one answer, then the next one. No answer? Then she takes a sip.',
+  'Only the killer may lie. One question, one answer, then the next one. A question to all? Everybody answers, one after the other. No answer? Then she takes a sip.',
   'It is not on your card? Then it did not happen, so say no. About somebody else, say “I do not know.”',
   'You do not like a question? Take a sip and say “Ask me later.” Once each round. Then nobody asks it again in this round.',
   'Nobody can prove anything tonight, so do not ask for tickets or receipts. Ten minutes for each round is plenty.',
@@ -282,7 +285,7 @@ const ACT = {
     ticking = setInterval(() => {
       if (say.length) { box.textContent = say.shift(); return; }
       clearInterval(ticking); shown = performance.now();
-      box.className = 'counted'; box.ariaLive = 'off'; box.innerHTML = { point: '<p>Point! Who has the most fingers? Ask her one more question, and look at her face.</p>', heels: '<p>Hands up! Whose hand is still up? Ask her where she took them off.</p>', fingers: `<p>Hands up! Look around. This is Luca’s calendar:</p><section class="paper">${lies()}</section>` }[type];
+      box.className = 'counted'; box.ariaLive = 'off'; box.innerHTML = { point: '<p>Point! Who has the most fingers? Ask her one more question, and look at her face.</p>', heels: '<p>Hands up! Is your hand still up? Then say where and when they came off. One sentence.</p>', fingers: `<p>Hands up! Look around. This is Luca’s calendar:</p><section class="paper">${lies()}</section>` }[type];
       b.textContent = { point: 'She has answered', heels: 'Now talk', fingers: 'Continue' }[type]; b.dataset.act = 'next'; b.disabled = false; box.tabIndex = -1; box.focus({ preventScroll: true });
     }, 1000);
   },
