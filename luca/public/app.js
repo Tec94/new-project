@@ -157,7 +157,7 @@ const SCREEN = {
     const n = game.players?.length, promise = refundDays && contact ? ` Not your thing, or the party is off? Write to ${esc(contact)} within ${refundDays} days and you get the ${money(price)} back.` : '';
     return (n
       ? `<div><p>That was round one</p><h1>Somebody is lying to you</h1></div><p>${money(price)} opens the rest for the whole table. That is ${money(price / n)} for each of you. One of you pays, once.</p>
-        <section class="paper"><h2>Still to come</h2><ul class="more"><li>What the camera on the stairs saw</li><li>A second secret card for each of you</li><li>The last recording of Luca</li><li>Your vote, and who did it</li></ul></section>
+        <section class="paper"><h2>Still to come</h2><ul class="more"><li>Who the woman on the stairs was</li><li>A second secret card for each of you</li><li>The last recording of Luca</li><li>Your vote, and who did it</li></ul></section>
         <p>${load() ? 'Your evening waits here while you pay.' : 'This browser cannot save your evening. Open this page in Safari or Chrome before you pay.'}${promise}</p>`
       : `<div><p>Before the party</p><h1>Have the whole night ready</h1></div><p>${money(price)} once, for the whole group. If you pay now, the game will not stop after round one.</p>
         <section class="paper"><h2>What you get</h2><ul class="more"><li>The whole mystery, for 4 to 8 players</li><li>It works on any phone with a browser</li><li>You can host it again for friends who do not know the ending</li></ul></section><p>No account, nothing to install.${promise}</p>`)

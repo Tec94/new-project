@@ -131,10 +131,10 @@ test('everyone gets two cards and one vote, and every line has its recording', (
   assert.ok(Object.keys(LINES).every((id) => !/[[\]]/.test(caption(id))));
 });
 
-test('the free part ends after the first talk, and never between two cards', () => {
+test('the free part ends after the recording of the stairs, and never between two cards', () => {
   for (const table of tables) {
     const all = steps(seat(table)), free = all.slice(0, freeUntil(seat(table)));
-    assert.deepEqual(free.slice(-2), [{ type: 'talk', round: 1 }, { type: 'point' }]);
+    assert.deepEqual(free.slice(-3), [{ type: 'talk', round: 1 }, { type: 'point' }, { type: 'play', line: 'stairs' }]);
     assert.equal(free.filter((s) => s.type === 'card').length, table.length, 'each guest had her first card');
     assert.ok(!all.slice(free.length).some((s) => s.part === 1 || s.round === 1));
   }

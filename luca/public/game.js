@@ -188,8 +188,8 @@ export const steps = (players) => {
 /** Bianca speaks last in round one. Her lie is the true one, so the copy must not come after it at some tables and before it at others. */
 export const starter = (players) => players[(players.findIndex((p) => p.guest === 'bianca') + 1) % players.length];
 
-/** Round one is free. The first step after it. */
-export const freeUntil = (players) => steps(players).findIndex((s) => s.line === 'stairs');
+/** Round one is free, and so is the recording of the woman on the stairs. The first step after it. */
+export const freeUntil = (players) => steps(players).findIndex((s) => s.line === 'stairs') + 1;
 
 // shortcut: the page does not ask Stripe if the receipt is real, and a buyer can share the link. Add a server check if sales pass the test.
 export const receipt = (query) => new URLSearchParams(query).get('paid')?.match(/^(cs_\w{20,})[\s.,)]*$/)?.[1];
