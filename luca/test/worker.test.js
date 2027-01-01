@@ -13,6 +13,12 @@ const call = (path, body) => worker.fetch(new Request(`https://x.test${path}`, b
 test('counts the steps of the sale, and shows them only with the key', async () => {
   for (const t of ['visit', 'visit', 'pay']) assert.equal((await call('/api/count', t)).status, 204);
   assert.equal((await call('/api/count', 'nonsense')).status, 400);
+  assert.equal((await call('/api/count')).status, 404);
+  let pieces = 0;
+  const endless = new ReadableStream({ pull: (c) => { pieces++; c.enqueue(new Uint8Array(1000)); } });
+  const big = new Request('https://x.test/api/count', { method: 'POST', body: endless, duplex: 'half' });
+  assert.equal((await worker.fetch(big, env)).status, 400);
+  assert.ok(pieces < 5, 'it does not read a large body to the end');
   assert.equal((await call('/api/stats')).status, 404);
   assert.equal((await call('/api/stats?key=wrong')).status, 404);
   const { total, days } = await (await call('/api/stats?key=k')).json();
