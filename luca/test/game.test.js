@@ -88,8 +88,8 @@ test('the invitation is the one that the last line of the evening talks about', 
 });
 
 test('the message for the group chat says that it is a game, and the invitation does not', () => {
-  assert.match(groupChat('Saturday at eight', 'My kitchen', 'https://x.test/?from=chat'), /^Saturday at eight\? My kitchen\. It is a murder mystery\..*\nhttps:\/\/x\.test\/\?from=chat$/);
-  assert.match(groupChat('', '', ''), /^Girls’ night\?.*Who is in\?$/);
+  assert.match(groupChat('Saturday at eight', 'My kitchen', 'https://x.test/?from=chat'), /^Saturday at eight\? My kitchen\. It’s a murder mystery game\..*\nhttps:\/\/x\.test\/\?from=chat$/);
+  assert.match(groupChat('', '', ''), /^Girls’ night\?.*Who’s in\?$/);
   assert.doesNotMatch(invitation('', ''), /mystery|game|murder/i);
 });
 
