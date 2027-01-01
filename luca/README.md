@@ -1,6 +1,6 @@
 # Everyone Dated Luca
 
-A voiced murder mystery for 4 to 8 friends on one phone. The phone narrates, goes around for secret cards, and counts the vote. A static page with no account, no server and no tracking.
+A voiced murder mystery for 4 to 8 friends on one phone. The phone narrates, goes around for secret cards, and counts the vote. A static page with no account. A small worker counts the steps of the sale, and the game plays without it.
 
 **Spoiler: `public/game.js` and the tests name the killer. Play first, read later.**
 
@@ -25,17 +25,47 @@ A voiced murder mystery for 4 to 8 friends on one phone. The phone narrates, goe
 Not online. It needs the yes of the owner first.
 
 1. In the Stripe Dashboard, turn on [Managed Payments](https://dashboard.stripe.com/settings/managed-payments). Stripe is then the seller for the customer: it handles sales tax, refunds and consumer rules, for an extra fee. Stripe checks each account first. Without it, a seller in Germany has to add a withdrawal button to this page (§ 356a BGB) and handle EU sales tax.
-2. Make a payment link for one product, a video game, at $12, paid once. After payment, redirect to `https://<site>/?paid={CHECKOUT_SESSION_ID}`.
-3. Fill `public/config.js`: the payment link and the address of the legal notice. An empty `payLink` keeps the whole game free and hides the price.
-4. `npx wrangler deploy -c luca/wrangler.jsonc`
-5. Buy it once yourself, on a phone, from inside TikTok. Then refund it.
+2. Make a payment link for one product, a video game, at $12, paid once. Set the tax behaviour of the price to **inclusive**, because Stripe adds tax on top by default and the page promises $12 in total. After payment, redirect to `https://<site>/?paid={CHECKOUT_SESSION_ID}`.
+3. Fill `public/config.js`. An empty `payLink` keeps the whole game free and hides the price. `refundDays` is a promise of the owner to the buyer: it shows only when `contact` is filled too. 30 days covers somebody who pays three weeks before the party.
+4. In `luca/`: `npx wrangler deploy` (makes the database and writes its id into `wrangler.jsonc`, commit that), then `npx wrangler d1 migrations apply DB --remote`, then `npx wrangler secret put STATS_KEY` (any long random text).
+5. If the address is not `everyone-dated-luca.jack-cao.workers.dev`, change it in the `og:` lines of `public/index.html`, or the group chat shows no picture.
+6. Buy it once yourself, on a phone, from inside TikTok. Then refund it.
 
-Round one is free. The page asks for the payment before the stairs, never between two cards. The payment opens the game on that phone, and the link on the thank-you page opens it on any other. The page does not ask Stripe if the receipt is real, so a buyer can share that link. Fine for the first test, not after it.
+Round one is free. The page asks for the payment after the recording of the stairs, never between two cards. The friend who pays can do it on her own phone: the payment screen sends her the payment link, and she sends the paid link back. The host opens that link, or pastes it on the payment screen when her chat app opens another browser. The payment opens the game on that phone, and the link on the thank-you page opens it on any other. The page does not ask Stripe if the receipt is real, so a buyer can share that link. Fine for the first test, not after it.
 
-The page counts no visitors. The test needs that number, so turn on a counter before the first clip.
+The payment link gets `client_reference_id=cover`, `table` or `friend`, so Stripe shows which screen sold.
+
+Use `https://<site>/?from=ig` as the profile link on Instagram and `?from=tt` on TikTok. Then the numbers say where the visits come from.
+
+Numbers per day: `/api/stats?key=<STATS_KEY>`. They count steps, not people, and keep nothing about anybody. Nothing is counted while `payLink` is empty.
+
+| Step | When |
+|---|---|
+| `visit` | Opened the page |
+| `ask` | Sent or copied the message for the group chat |
+| `back` | Opened it from the message in the group chat |
+| `start` | Dealt the cards |
+| `table` | Reached the payment screen ten minutes or more after the cards, so a real table |
+| `pay` | Tapped Pay |
+| `paid` | Came back from Stripe, or opened the link of the buyer on another phone |
+| `end` | Saw the ending |
+| `ig`, `tt` | Came from the profile on Instagram or TikTok. They are in `visit` too |
+
+How to read them on 14 February. The limits are guesses, so agree on them before the first clip.
+
+| Numbers | Means |
+|---|---|
+| 10 sales or more to strangers | It sells. Write the second case. |
+| Under 500 visits | The clips failed. The game was not tested. |
+| 500 visits or more, `ask` under 25 | The first page does not get the evening planned. |
+| `ask` 25 or more, `back` under 25 | The message for the group chat does not get the friends. |
+| `table` 20 or more, `pay` under 5 | Round one does not earn the money. |
+| `pay` 10 or more, under 5 sales | The checkout or the trust fails. |
+
+A TikTok account needs 1,000 followers, or a verified business, before its profile link can be tapped. Until then people type the address, so keep it short.
 
 ## Not checked yet
 
-- A real evening with real people: the length (45 minutes is a guess), the balance, and whether it is fun. On paper, a table that listens to everything has two suspects left after the finger count, and needs one more thought.
+- A real evening with real people: the length (an hour is a guess), the balance, and whether it is fun. On paper, a table that listens to everything has two suspects left after the finger count, and needs one more thought.
 - The page and the sound on a real iPhone.
 - A real payment. The way to Stripe and back was tested with a stand-in page.
