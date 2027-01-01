@@ -2,6 +2,7 @@
 """Turns the raw voice files into public/audio/.
 
   python3 luca/audio.py <folder>     reads <folder>/<line>.mp3 and <line>.json (word times), and <folder>/clang.mp3
+  python3 luca/audio.py <folder> luca/clips/audio     the same for the recordings that only the clips use
 
 The voice model rushes its pauses, and a joke needs them. This adds real silence at every [pause].
 It also writes times.js: the second at which each caption word starts, so that the text appears as it is spoken. Needs ffmpeg and numpy.
@@ -15,7 +16,7 @@ RATE, PAUSE = 44100, {'[short': .55, '[pause]': 1.1, '[long': 2.4}  # seconds; '
 PHONE = ('loudnorm=I=-17:TP=-1.5,highpass=f=180:p=2,equalizer=f=300:t=q:w=1:g=-3,equalizer=f=2800:t=q:w=0.9:g=5,'
          'acompressor=threshold=-28dB:ratio=3:attack=5:release=120:makeup=4,alimiter=limit=0.28:attack=2:release=60:level=false')
 LEVEL = 'loudnorm=I=-15:TP=-2:LRA=11'
-src, out = Path(sys.argv[1]), Path(__file__).parent / 'public' / 'audio'
+src, out = Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).parent / 'public' / 'audio'
 silence = lambda s: np.zeros(max(0, round(s * RATE)), np.float32)
 read = lambda f: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', str(RATE), '-'],
                                               capture_output=True, check=True).stdout, np.float32)

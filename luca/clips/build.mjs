@@ -10,11 +10,13 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { CAST, CLIPS } from './clips.mjs';
+import { CAST, CLIPS, NOTES } from './clips.mjs';
+import noteTimes from './audio/times.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const game = new URL('public/', process.env.GAME ? pathToFileURL(`${resolve(process.env.GAME)}/`) : new URL('../', import.meta.url)), PUBLIC = fileURLToPath(game), FPS = 30, GAP = 0.13, LUFS = -14;
-const { GUESTS, KILLER, LINES, caption, steps } = await import(new URL('game.js', game)), { default: times } = await import(new URL('audio/times.js', game));
+const { GUESTS, KILLER, LINES, caption, steps } = await import(new URL('game.js', game)), { default: gameTimes } = await import(new URL('audio/times.js', game)), times = { ...gameTimes, ...noteTimes };
+Object.assign(LINES, NOTES);
 const args = process.argv.slice(2), still = args.includes('--still') ? args.splice(args.indexOf('--still'), 2)[1].split(',').map(Number) : null;
 const [out, ...only] = args;
 if (!out) { console.error('Give an output folder.'); process.exit(1); }
@@ -28,7 +30,7 @@ const killer = new RegExp(`\\b${GUESTS[KILLER].name}\\b`, 'i');
 if (CAST.includes(KILLER) || CLIPS.some((c) => killer.test(JSON.stringify(c)) || c.beats.some(({ show: s }) => [s.card, ...(s.lies ?? [])].some((g) => g && !CAST.includes(g))))) fail('A clip names the killer, or a guest who is not in CAST.');
 
 // ---- Recordings: where words are silent, how loud each file is, and its waveform
-const file = (line) => `${PUBLIC}audio/${line}.mp3`, known = {};
+const file = (line) => NOTES[line] ? fileURLToPath(new URL(`audio/${line}.mp3`, import.meta.url)) : `${PUBLIC}audio/${line}.mp3`, known = {};
 const recording = (line) => known[line] ??= {
   words: caption(line).split(' '), at: times[line],
   silent: [...String(ff('-i', file(line), '-af', 'silencedetect=n=-38dB:d=0.12', '-f', 'null', '-').stderr).matchAll(/silence_start: (\S+)[^]*?silence_end: (\S+)/g)].map((m) => [+m[1], +m[2]]),

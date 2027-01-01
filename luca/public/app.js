@@ -9,7 +9,8 @@ let game = { players: null, at: 0, votes: [] };
 const load = () => { try { const g = JSON.parse(localStorage.getItem(SAVE)); return g.votes && steps(g.players)[g.at] && g.players.every((p) => p.name && GUESTS[p.guest]) ? g : null; } catch { return null; } };
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(game)); } catch { /* private mode: play without it */ } };
 const go = (at) => { game.at = at; game.since = Date.now(); save(); show(); };
-const next = () => { const at = game.back ?? game.at + 1; delete game.back; go(at); }; // back: they left the payment screen to talk a little more
+const minutes = (since) => Math.round((Date.now() - since) / 6e4);
+const next = () => { const { type, round } = step(); if (type === 'talk') { game.talked ??= {}; game.talked[round] = (game.talked[round] ?? 0) + minutes(game.since); } const at = game.back ?? game.at + 1; delete game.back; go(at); }; // back: they left the payment screen to talk a little more
 let place = -1; // the button that opened a card or a recording again
 let again = []; // cards or recordings that somebody opens a second time. The game itself does not move.
 const step = () => again[0] ?? (locked() && game.at >= freeUntil(game.players) ? { type: 'pay' } : steps(game.players)[game.at]);
@@ -199,7 +200,7 @@ const SCREEN = {
       ? `<div><p>Tonight you are</p><h1 class="role">${g.name}</h1><p>${esc(g.who)}</p></div><p class="guilt">${g.killer ? '<b>You killed Luca.</b> You may lie. Nobody else at this table may.' : '<b>You did not kill Luca.</b> You may not lie. Only the killer may.'}</p>
         <dl>${row('How you know him', g.say)}${row('Where he told you he was tonight', g.cover ? `${g.lie}. ${g.cover}` : g.lie)}${row('Where you were at a quarter past eleven', g.was)}${row('Your question for round one', g.first)}${g.confess ? row('Your secret. Say it in round one, out loud', g.confess) : ''}<div><dt>What you are wearing</dt><dd class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></dd></div>${row('Your side mission', g.mission)}</dl>`
       : `<h1>${g.name}, one more thing</h1>${flower(`<text y="46" text-anchor="middle" font-family="Gloock, Georgia, serif" font-size="140" fill="#ffc61a">${g.number}</text>`, 'pendant')}
-        <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. ${g.killer ? 'Never show that number.' : 'Keep the number to yourself until the phone counts to three.'}`)}${g.secret ? row('Your secret', g.secret) : ''}${row('What you noticed. Tell the others in the next round', g.gossip)}${row('Your question for round two', g.ask)}${g.advice ? row('Some advice', g.advice) : ''}${g.answers ? row('If they ask', g.answers) : ''}</dl>`)
+        <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. ${g.killer ? 'Never show that number.' : 'Keep the number to yourself until the phone counts to three.'}`)}${g.secret ? row('Your secret', g.secret) : ''}${row('What you noticed. Tell the others in the next round', g.gossip)}${row('Your question for round two', g.ask)}${g.advice ? row('Some advice', g.advice) : ''}${g.answers ? row('If they ask', g.answers) : ''}</dl>${g.secret ? '' : '<p>Your card is short. Keep looking at it for a moment, so that nobody notices.</p>'}`)
       + `<div class="foot">${button(again.length > 1 ? 'My second card' : 'Hide my card', 'next')}</div>`;
   },
   talk: (s) => `<div><p>${s.round < 4 ? `Round ${s.round} of 3` : 'Before you vote'} · <span class="clock">0:00</span></p><h1>${ROUNDS[s.round - 1][0]}</h1></div><ol class="proof">${ROUNDS[s.round - 1][1].map((x, i) => `<li>${s.round === 1 && !i ? `<b>${esc(starter(game.players).name)} starts.</b> ` : ''}${x}</li>`).join('')}</ol>
@@ -216,7 +217,9 @@ const SCREEN = {
   },
   end: () => {
     const { winners, caught } = result(game.players, game.votes);
-    return `<div><p>${caught ? 'The best detectives' : 'She got away with it'}</p><h1>${winners.map((p) => esc(p.name)).join(' & ')}</h1></div>
+    game.took ??= minutes(game.dealt); save();
+    const long = game.talked && game.took > 9 && game.took < 360 ? `<p>You played for ${game.took} minutes. The talks took ${new Intl.ListFormat('en').format(Object.values(game.talked).map(String))}.</p>` : ''; // not for a quick look, not after a night in between
+    return `<div><p>${caught ? 'The best detectives' : 'She got away with it'}</p><h1>${winners.map((p) => esc(p.name)).join(' & ')}</h1></div>${long}
       <section class="paper"><h2>Did they do it?</h2><p>Each of you had a side mission. The table is the judge.</p><ul class="facts missions">${game.players.map((p) => `<li><span><b>${esc(p.name)}</b></span><span>${esc(GUESTS[p.guest].mission)}</span></li>`).join('')}</ul></section>
       <div class="foot">${button('Finish', 'finish')}${button('Send it to a friend who was not here', 'send', 'quiet')}<small>You know who did it now. Host it for friends who do not.</small></div>`;
   },
