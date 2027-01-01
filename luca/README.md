@@ -31,7 +31,7 @@ Not online. It needs the yes of the owner first.
 5. If the address is not `everyone-dated-luca.jack-cao.workers.dev`, change it in the `og:` lines of `public/index.html`, or the group chat shows no picture.
 6. Buy it once yourself, on a phone, from inside TikTok. Then refund it.
 
-Round one is free. The page asks for the payment after the recording of the stairs, never between two cards. The friend who pays can do it on her own phone: the payment screen sends her the payment link, and she sends the paid link back. The payment opens the game on that phone, and the link on the thank-you page opens it on any other. The page does not ask Stripe if the receipt is real, so a buyer can share that link. Fine for the first test, not after it.
+Round one is free. The page asks for the payment after the recording of the stairs, never between two cards. The friend who pays can do it on her own phone: the payment screen sends her the payment link, and she sends the paid link back. The host opens that link, or pastes it on the payment screen when her chat app opens another browser. The payment opens the game on that phone, and the link on the thank-you page opens it on any other. The page does not ask Stripe if the receipt is real, so a buyer can share that link. Fine for the first test, not after it.
 
 The payment link gets `client_reference_id=cover`, `table` or `friend`, so Stripe shows which screen sold.
 
