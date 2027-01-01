@@ -95,6 +95,8 @@ const playing = () => {
   const after = app.querySelector('.after');
   if (after && done) after.hidden = false;
 };
+const readIt = () => app.querySelectorAll('.said span').forEach((w) => w.classList.add('on')); // no sound: read it
+sound.addEventListener('stalled', () => { if (!sound.paused && !sound.currentTime) readIt(); });
 for (const e of ['play', 'pause', 'ended']) sound.addEventListener(e, () => { playing(); follow(); });
 
 // A dead connection gives no error for half a minute, only silence. So play the copy.
@@ -111,7 +113,7 @@ sound.addEventListener('error', () => {
     cue(line); sound.currentTime = at; if (wasPlaying) ACT.play(); else playing();
     return;
   }
-  sound.pause(); playing(); app.querySelectorAll('.said span').forEach((w) => w.classList.add('on')); // no sound: read it
+  sound.pause(); playing(); readIt();
 });
 
 // ---- Screens
