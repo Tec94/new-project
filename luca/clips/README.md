@@ -1,6 +1,6 @@
 # Clips
 
-Seven vertical teasers for Everyone Dated Luca: 1080x1920, 30 fps, 16 to 25 seconds, captions burned in.
+Thirteen vertical teasers for Everyone Dated Luca: 1080x1920, 30 fps, 14 to 25 seconds, captions burned in.
 
 - `clips.mjs`: the list. Each clip is a row of beats: what is said, what is shown.
 - `build.mjs`: makes the videos. It needs Playwright and ffmpeg, and no other package.
@@ -15,7 +15,7 @@ Set `GAME=<folder>` to take the game from another checkout of `luca/`. Build on 
 
 ## How it works
 
-- The voices are cut from `public/audio` with the word times in `times.js`. The build stops if a sentence is not in the recording or on the card.
+- The voices are cut from `public/audio` with the word times in `times.js`. The voice notes of clips 9 to 14 are not in the game: their texts are `NOTES` in `clips.mjs`, their sound is in `clips/audio/` (made with `luca/audio.py <folder> luca/clips/audio`). The build stops if a sentence is not in the recording or on the card.
 - The game screens are the real page, clicked in a phone frame. After a change to the game, build again and look at every clip.
 - The taps, pops and the hotel bell are made from formulas. There is no music.
 

@@ -66,6 +66,6 @@ A TikTok account needs 1,000 followers, or a verified business, before its profi
 
 ## Not checked yet
 
-- A real evening with real people: the length (an hour is a guess), the balance, and whether it is fun. On paper, a table that listens to everything has two suspects left after the finger count, and needs one more thought.
+- A real evening with real people: the length (an hour is a guess; the last screen shows how many minutes it took), the balance, and whether it is fun. On paper, a table that listens to everything has two suspects left after the finger count, and needs one more thought.
 - The page and the sound on a real iPhone.
 - A real payment. The way to Stripe and back was tested with a stand-in page.
