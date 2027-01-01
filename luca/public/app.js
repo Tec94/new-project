@@ -22,6 +22,9 @@ try {
   else { localStorage.setItem(PAID, paid); history.replaceState(null, '', location.pathname); } // saved, so nobody shares the paid link by accident
 } catch { /* private mode: the receipt stays in the address */ }
 const locked = () => payLink && !paid;
+// Counts a step of the sale, once per page load. No name, no id. See `src/worker.js`.
+const counted = new Set();
+const count = (type) => { if (payLink && !counted.has(type)) { counted.add(type); navigator.sendBeacon?.('/api/count', type); } };
 const paidLink = () => `${location.origin}${location.pathname}?paid=${paid}`;
 
 // ---- Small pieces of page
@@ -142,6 +145,8 @@ const show = (name) => {
   document.querySelector('[name=theme-color]').content = secret ? '#4d0b20' : '#ffc61a';
   app.className = secret ? '' : `on-${s.type}`;
   app.innerHTML = SCREEN[p && !open ? 'gate' : s.type](s, p);
+  if (s.type === 'pay' && game.players) count('round1');
+  if (s.type === 'end') count('end');
   if (s.line) cue(s.line);
   if (s.type === 'verdict') cue(result(game.players, game.votes).caught ? 'caught' : 'escaped');
   if (s.type === 'talk') {
@@ -160,7 +165,7 @@ const ACT = {
   cover: () => show('cover'),
   copy: (b) => copy(b, invitation(invite.when, invite.where), '.letter'),
   pay: () => show('pay'),
-  buy: () => { location.href = payLink; },
+  buy: () => { count('pay'); location.href = payLink; },
   unpay: () => (game.players ? go(freeUntil(game.players) - 1) : show('cover')),
   paid: () => show('paid'),
   copyLink: (b) => copy(b, paidLink(), '.link'),
@@ -168,7 +173,7 @@ const ACT = {
   resume: () => { game = load(); awake(); show(); },
   add: () => { names.push(''); show('setup'); document.getElementById(`name${names.length - 1}`).focus(); },
   drop: (b) => { names.splice(b.dataset.i, 1); show('setup'); },
-  deal: () => { game = { players: deal(names.map((n, i) => n.trim() || `Player ${i + 1}`)), votes: [] }; awake(); go(0); },
+  deal: () => { game = { players: deal(names.map((n, i) => n.trim() || `Player ${i + 1}`)), votes: [] }; count('start'); awake(); go(0); },
   play: () => { if (sound.ended) sound.currentTime = 0; sound.paused ? sound.play().catch(() => {}) : sound.pause(); },
   open: () => { open = true; choice = null; show(); },
   next: () => { open = again.length > 1 && open; if (again.length) { again.shift(); show(); } else next(); },
@@ -199,4 +204,5 @@ app.addEventListener('input', ({ target: t }) => {
 const awake = () => navigator.wakeLock?.request('screen').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden && game.players) awake(); });
 
+count(bought ? 'paid' : 'visit');
 show(bought ? 'paid' : 'cover');
