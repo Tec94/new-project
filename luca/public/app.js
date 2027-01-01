@@ -221,10 +221,11 @@ const SCREEN = {
     const long = game.talked && game.took > 9 && game.took < 360 ? `<p>You played for ${game.took} minutes. The talks took ${new Intl.ListFormat('en').format(Object.values(game.talked).map(String))}.</p>` : ''; // not for a quick look, not after a night in between
     return `<div><p>${caught ? 'The best detectives' : 'She got away with it'}</p><h1>${winners.map((p) => esc(p.name)).join(' & ')}</h1></div>${long}
       <section class="paper"><h2>Did they do it?</h2><p>Each of you had a side mission. The table is the judge.</p><ul class="facts missions">${game.players.map((p) => `<li><span><b>${esc(p.name)}</b></span><span>${esc(GUESTS[p.guest].mission)}</span></li>`).join('')}</ul></section>
-      <div class="foot">${button('Finish', 'finish')}${button('Send it to a friend who was not here', 'send', 'quiet')}<small>You know who did it now. Host it for friends who do not.</small></div>`;
+      <div class="foot">${button('Finish', 'finish')}<span class="story"></span>${button('Send it to a friend who was not here', 'send', 'quiet')}<small>You know who did it now. Host it for friends who do not.</small></div>`;
   },
 };
 
+let picture; // for a story
 let shown = 0; // the second tap of a double tap must not land on the next screen
 const show = (name) => {
   shown = performance.now();
@@ -236,7 +237,11 @@ const show = (name) => {
   app.className = secret ? '' : `on-${s.type}`;
   app.innerHTML = SCREEN[p && !open ? 'gate' : s.type](s, p);
   if (s.type === 'pay' && Date.now() - game.dealt > 6e5) count('table'); // ten minutes: a real table, not somebody who taps through
-  if (s.type === 'end') count('end');
+  if (s.type === 'end') {
+    count('end');
+    // Made before the tap, because a share menu opens only right after one. No button on a phone that cannot share a picture.
+    story().then((f) => { const at = app.querySelector('.story'); if (!at || !navigator.canShare?.({ files: [f] })) return; at.outerHTML = button('Picture for your story', 'story', 'quiet'); picture = f; }).catch(() => {});
+  }
   if (s.line) cue(s.line);
   if (s.type === 'verdict') cue(result(game.players, game.votes).caught ? 'caught' : 'escaped');
   if (s.type === 'talk') {
@@ -247,6 +252,23 @@ const show = (name) => {
   if (over?.tagName === 'P') { over.id = 'over'; h.id = 'title'; h.setAttribute('aria-labelledby', 'over title'); } // “Pass the phone to Jule”, not only “Jule”
   h.tabIndex = -1; h.focus({ preventScroll: true });
   if (place >= 0 && !again.length) { app.querySelectorAll('[data-act]')[place]?.focus(); place = -1; }
+};
+
+// A picture for a story. It says who played and how it went, never who did it.
+const story = async () => {
+  const image = (src) => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
+  const [sun, luca] = await Promise.all([image(`data:image/svg+xml,${encodeURIComponent(flower('', 'flower').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900"'))}`), image('img/luca.jpg'), document.fonts.load('96px Gloock'), document.fonts.load('600 44px "Instrument Sans"')]);
+  const c = Object.assign(document.createElement('canvas'), { width: 1080, height: 1920 }), x = c.getContext('2d'), { caught } = result(game.players, game.votes);
+  const line = (text, y, font, color = '#2a0b14') => { x.fillStyle = color; x.font = font; x.fillText(text, 540, y, 920); };
+  x.textAlign = 'center'; x.fillStyle = '#ffc61a'; x.fillRect(0, 0, 1080, 1920);
+  line('We all dated', 390, '110px Gloock'); line('the same man', 505, '110px Gloock');
+  x.drawImage(sun, 90, 560, 900, 900);
+  x.save(); x.beginPath(); x.arc(540, 1010, 205, 0, 7); x.clip(); x.drawImage(luca, 300, 790, 480, 596); x.restore();
+  const names = game.players.map((p) => p.name), half = Math.ceil(names.length / 2);
+  line(`${names.slice(0, half).join(', ')},`, 1510, '600 44px "Instrument Sans"'); line(new Intl.ListFormat('en').format(names.slice(half)), 1566, '600 44px "Instrument Sans"');
+  line(caught ? 'We caught her.' : 'She got away with it.', 1672, '76px Gloock', '#c8102e');
+  line(['Everyone Dated Luca', payLink && location.host].filter(Boolean).join(' · '), 1740, '600 34px "Instrument Sans"');
+  return new File([await new Promise((done) => c.toBlob(done))], 'everyone-dated-luca.png', { type: 'image/png' });
 };
 
 // The share menu of the phone. Without one, or when the browser refuses it: copy.
@@ -265,6 +287,7 @@ const ACT = {
   ...Object.fromEntries(['cover', 'ask', 'invite', 'pay', 'paid', 'setup'].map((name) => [name, () => show(name)])),
   tease: () => { show('tease'); cue('note'); ACT.play(); },
   send,
+  story: () => navigator.share({ files: [picture] }).catch(() => {}),
   buy: () => { count('pay'); location.href = checkout(game.players ? 'table' : 'cover'); },
   unpay: () => (game.players ? (game.back = game.at, go(steps(game.players).findIndex((s) => s.type === 'talk'))) : show('setup')),
   resume: () => { const g = load(); if (!g) return show('cover'); game = g; awake(); keep(); show(); },
