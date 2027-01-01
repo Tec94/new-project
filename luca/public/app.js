@@ -98,7 +98,12 @@ for (const e of ['play', 'pause', 'ended']) sound.addEventListener(e, () => { pl
 
 sound.addEventListener('error', () => {
   const { line } = sound.dataset;
-  if (kept[line]) { kept[line] = ''; cue(line); return; } // a page that may not play from memory
+  if (kept[line]) {
+    const wasPlaying = !sound.paused, at = sound.currentTime;
+    if (sound.src.startsWith('blob:')) kept[line] = ''; // a page that may not play from memory
+    cue(line); sound.currentTime = at; if (wasPlaying) ACT.play(); else playing();
+    return;
+  }
   sound.pause(); playing(); app.querySelectorAll('.said span').forEach((w) => w.classList.add('on')); // no sound: read it
 });
 
