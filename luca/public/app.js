@@ -9,7 +9,7 @@ let game = { players: null, at: 0, votes: [] };
 const load = () => { try { const g = JSON.parse(localStorage.getItem(SAVE)); return g.votes && steps(g.players)[g.at] && g.players.every((p) => p.name && GUESTS[p.guest]) ? g : null; } catch { return null; } };
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(game)); } catch { /* private mode: play without it */ } };
 const go = (at) => { game.at = at; game.since = Date.now(); save(); show(); };
-const next = () => go(game.at + 1);
+const next = () => { const at = game.back ?? game.at + 1; delete game.back; go(at); }; // back: they left the payment screen to talk a little more
 let again = []; // cards or recordings that somebody opens a second time. The game itself does not move.
 const step = () => again[0] ?? (locked() && game.at >= freeUntil(game.players) ? { type: 'pay' } : steps(game.players)[game.at]);
 
@@ -255,7 +255,7 @@ const ACT = {
   tease: () => { show('tease'); cue('note'); ACT.play(); },
   send,
   buy: () => { count('pay'); location.href = checkout(game.players ? 'table' : 'cover'); },
-  unpay: () => (game.players ? go(steps(game.players).findIndex((s) => s.type === 'talk')) : show('setup')),
+  unpay: () => (game.players ? (game.back = game.at, go(steps(game.players).findIndex((s) => s.type === 'talk'))) : show('setup')),
   resume: () => { const g = load(); if (!g) return show('cover'); game = g; awake(); keep(); show(); },
   add: () => { names.push(''); show('setup'); document.getElementById(`name${names.length - 1}`).focus(); shown = 0; },
   drop: (b) => { names.splice(b.dataset.i, 1); show('setup'); },
