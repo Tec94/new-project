@@ -205,7 +205,7 @@ const show = (name) => {
   if (s.line) cue(s.line);
   if (s.type === 'verdict') cue(result(game.players, game.votes).caught ? 'caught' : 'escaped');
   if (s.type === 'talk') {
-    const tick = () => { const t = Math.max(0, Math.floor((Date.now() - game.since) / 1000)); app.querySelector('.clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+    const tick = () => { const t = Math.max(0, Math.floor((Date.now() - game.since) / 1000)); app.querySelector('.clock').textContent = t < 3600 ? `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` : ''; }; // no clock when they continue on another day
     tick(); ticking = setInterval(tick, 1000);
   }
   scrollTo(0, 0); const h = app.querySelector('h1'); h.tabIndex = -1; h.focus({ preventScroll: true });
