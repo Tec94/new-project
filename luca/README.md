@@ -31,13 +31,15 @@ Not online. It needs the yes of the owner first.
 5. If the address is not `everyone-dated-luca.jack-cao.workers.dev`, change it in the `og:` lines of `public/index.html`, or the group chat shows no picture.
 6. Buy it once yourself, on a phone, from inside TikTok. Then refund it.
 
-Round one is free. The page asks for the payment after the recording of the stairs, never between two cards. The friend who pays can do it on her own phone: the payment screen sends her the payment link, and she sends the paid link back. The host opens that link, or pastes it on the payment screen when her chat app opens another browser. The payment opens the game on that phone, and the link on the thank-you page opens it on any other. The page does not ask Stripe if the receipt is real, so a buyer can share that link. Fine for the first test, not after it.
+**Free at first?** Skip steps 1 and 2, leave `payLink` empty and fill only `legal`. The page then shows the legal notice, says that it is made with AI, puts its address in the message for the group chat, and counts the steps. Later, fill `payLink` and deploy again in the morning, because an evening after round one would stop at the payment screen.
+
+Round one is free. The page asks for the payment after the recording of the stairs, never between two cards. The friend who pays can do it on her own phone: the payment screen sends her the payment link, and she sends the paid link back. The host opens that link, or pastes it on the payment screen when her chat app opens another browser. The payment opens the game on that phone, and the link on the thank-you page opens it on any other. The page does not ask Stripe if the receipt is real, so a buyer can share that link. That is a choice: a check that fails would stop a table that has paid, in the middle of its evening. `paid` against the sales in Stripe shows how often it happens.
 
 The payment link gets `client_reference_id=cover`, `table` or `friend`, so Stripe shows which screen sold.
 
 Use `https://<site>/?from=ig` as the profile link on Instagram and `?from=tt` on TikTok. Then the numbers say where the visits come from.
 
-Numbers per day: `/api/stats?key=<STATS_KEY>`. They count steps, not people, and keep nothing about anybody. Nothing is counted while `payLink` is empty.
+Numbers per day: `/api/stats?key=<STATS_KEY>`. They count steps, not people, and keep nothing about anybody. Nothing is counted while `payLink` and `legal` are both empty. While the page is free there is no `table`, `pay` or `paid`: read `start` and `end`.
 
 | Step | When |
 |---|---|
@@ -61,11 +63,12 @@ How to read them on 14 February. The limits are guesses, so agree on them before
 | `ask` 25 or more, `back` under 25 | The message for the group chat does not get the friends. |
 | `table` 20 or more, `pay` under 5 | Round one does not earn the money. |
 | `pay` 10 or more, under 5 sales | The checkout or the trust fails. |
+| `paid` more than three times the sales | Buyers share their link. Let the worker ask Stripe before it opens the game. |
 
 A TikTok account needs 1,000 followers, or a verified business, before its profile link can be tapped. Until then people type the address, so keep it short.
 
 ## Not checked yet
 
 - A real evening with real people: the length (an hour is a guess; the last screen shows how many minutes it took), the balance, and whether it is fun. On paper, a table that listens to everything has two suspects left after the finger count, and needs one more thought.
-- The page, the sound and the picture for a story on a real iPhone.
+- The page, the sound and the picture for a story on a real iPhone. Whole evenings ran without an error in the engine of Safari (WebKitGTK 2.52), at 320 to 844 pixels.
 - A real payment. The way to Stripe and back was tested with a stand-in page.
