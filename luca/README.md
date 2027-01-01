@@ -44,7 +44,7 @@ Numbers per day: `/api/stats?key=<STATS_KEY>`. They count steps, not people, and
 | `start` | Dealt the cards |
 | `table` | Reached the payment screen ten minutes or more after the cards, so a real table |
 | `pay` | Tapped Pay |
-| `paid` | Came back from Stripe |
+| `paid` | Came back from Stripe, or opened the link of the buyer on another phone |
 | `end` | Saw the ending |
 
 How to read them on 14 February. The limits are guesses, so agree on them before the first clip.

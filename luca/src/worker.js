@@ -2,6 +2,7 @@
 const TYPES = ['visit', 'back', 'start', 'table', 'pay', 'paid', 'end'];
 
 async function count(req, env) {
+  if (req.headers.get('content-length') > 9) return new Response(null, { status: 400 });
   const type = await req.text();
   if (!TYPES.includes(type)) return new Response(null, { status: 400 });
   // shortcut: anybody can send made-up counts. Compare `paid` with the sales in Stripe, which are the number that decides.
