@@ -89,9 +89,10 @@ const cue = (line) => { sound.dataset.line = line; sound.src = kept[line] || `au
 // Loads every recording while the first one plays, so that a weak connection cannot stop the evening.
 let faces; // holds the portraits, so that they show without a connection
 // "no-store": without it the player waits until this copy is complete.
+const copy = async (line) => { const r = await fetch(`audio/${line}.mp3`, { cache: 'no-store' }); if (r.ok) kept[line] ??= URL.createObjectURL(await r.blob()); };
 const keep = async () => {
   faces = Object.keys(WHO).map((who) => Object.assign(new Image(), { src: `img/${who}.jpg` }));
-  for (const line in LINES) try { const r = await fetch(`audio/${line}.mp3`, { cache: 'no-store' }); if (r.ok) kept[line] ??= URL.createObjectURL(await r.blob()); } catch { /* it loads when they play it */ }
+  for (const line in LINES) try { if (!kept[line]) await copy(line); } catch { /* it loads when they play it */ }
 };
 const playing = () => {
   const b = app.querySelector('.play'), n = app.querySelector('[data-act=next]');
@@ -111,8 +112,10 @@ sound.addEventListener('waiting', () => {
   if (!kept[line] || sound.src.startsWith('blob:')) return;
   const at = sound.currentTime; cue(line); sound.currentTime = at; ACT.play();
 });
-sound.addEventListener('error', () => {
+sound.addEventListener('error', async () => {
   const { line } = sound.dataset;
+  // An iPhone plays only from a server that sends a file in parts. The copy in memory plays from any server.
+  if (kept[line] === undefined) { await copy(line).catch(() => {}); if (sound.dataset.line !== line || !sound.error) return; }
   if (kept[line]) {
     const wasPlaying = !sound.paused, at = sound.currentTime;
     if (sound.src.startsWith('blob:')) kept[line] = ''; // a page that may not play from memory
