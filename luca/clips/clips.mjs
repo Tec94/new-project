@@ -28,7 +28,9 @@ const pick = (guest, line, hold) => ({ hold, show: { card: guest, line }, sfx: [
 const excuse = (id, title, line, said, celeste, last) => ({
   id, cover: 0.8, title, until: 1,
   beats: [
-    { say: said.map((text) => [line, text]), tail: 0.5, show: { flowers: 1, wave: 1 } },
+    { say: said.slice(0, -2).map((text) => [line, text]), tail: 0.3, show: { flowers: 1, wave: 1 } },
+    { say: [[line, said.at(-2)]], tail: 0.6, show: { photo: 'luca', zoom: [1.02, 1.08], x: 62, wave: 1 } },
+    { say: [[line, said.at(-1)]], tail: 0.5, show: { photo: 'luca', zoom: [1.35, 1.42], x: 62, wave: 1 } },
     { hold: 0.5, show: { cut: '' }, sfx: [['stop', 0]] },
     { say: celeste.map((text) => ['excuses', text]), tail: 0.5, show: { photo: 'celeste', zoom: [1.02, 1.12], x: 40 } },
     end([last], 'Send this to his other ex'),
@@ -117,8 +119,8 @@ export const CLIPS = [
   },
   excuse('9-five-minutes', '“I am five minutes away.”', 'five', ['Sunflower, I am five minutes away.', 'I just have to shower, get dressed and find my keys.', 'One small question.', 'Where do you live?'], ['They had been together for seven months.'], ['intro', 'He is very dead.']),
   excuse('10-still-getting-over', 'He is still getting over his ex', 'over', ["Sunflower, I can't come tonight.", "I'm still getting over my last relationship.", 'It was very painful.', 'It ends on Friday.'], ['Friday was their anniversary.'], ['rules', 'One of you did it.']),
-  excuse('11-saw-it-now', '“I only saw your message now.”', 'saw', ["Sunflower, I only saw your message now, so it's too late to come.", "I didn't see it at five, and I didn't see it again at seven."], ['He did not see it very carefully.'], ['intro', 'He is very dead.']),
-  excuse('12-asleep', '“I am already asleep.”', 'asleep', ["Sunflower, I can't come tonight, I'm already asleep.", 'If you see me online, that is just how I sleep.'], ['A heavy sleeper, with very fast thumbs.'], ['rules', 'One of you did it.']),
+  excuse('11-saw-it-now', '“I only saw your message now.”', 'saw', ["Sunflower, I only saw your message now, so it's too late to come.", "I didn't see it at five,", "and I didn't see it again at seven."], ['He did not see it very carefully.'], ['intro', 'He is very dead.']),
+  excuse('12-asleep', '“I am already asleep.”', 'asleep', ["Sunflower, I can't come tonight, I'm already asleep.", 'If you see me online,', 'that is just how I sleep.'], ['A heavy sleeper, with very fast thumbs.'], ['rules', 'One of you did it.']),
   excuse('13-birthday', 'He forgot your birthday', 'birthday', ["Sunflower, I can't come tonight.", 'I forgot your birthday, and the way you mentioned it really hurt me.', 'Take your time.', "I'll accept your apology tomorrow."], ['She sent him flowers.', 'I signed for them.'], ['intro', 'He is very dead.']),
   excuse('14-alone', 'He needs to be alone tonight', 'alone', ["Sunflower, I can't come.", 'I need to be completely alone tonight.', "It's going really well.", 'We both think so.'], ['He asked me for a second pillow.'], ['rules', 'One of you did it.']),
 ];
