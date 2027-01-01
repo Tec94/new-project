@@ -110,7 +110,7 @@ details > p { padding-bottom: 16px; }
 details > label { padding-bottom: 18px; }
 details input { background: var(--sun); }
 .clock { font-variant-numeric: tabular-nums; }
-.count { font: 400 min(56vw, 260px)/1 Gloock, Georgia, serif; text-align: center; margin: auto; }
+.count { font: 400 min(56vw, 48svh, 260px)/1 Gloock, Georgia, serif; text-align: center; margin: auto; }
 .lies { display: grid; gap: 12px; }
 .lies li { line-height: 1.3; display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 18px; }
 .lies b { font: 400 34px/1 Gloock, Georgia, serif; text-align: center; }
@@ -131,7 +131,11 @@ details input { background: var(--sun); }
 /* A phone with the page zoom at 200%. */
 @media (max-width: 280px) {
   h1 { font-size: 34px; }
-  .speaker h1 { font-size: 22px; right: 100px; }
+  .speaker { height: max(34vh, 160px); }
+  .speaker h1 { font-size: 22px; right: 20px; bottom: 58px; }
+  .tally li { grid-template-columns: minmax(0, 1fr) 20px; }
+  .tally i { display: none; }
+  .tally small { grid-column: 1 / -1; }
   .facts li, .facts li:has(.hear) { grid-template-columns: minmax(0, 1fr); }
   .guests .quiet { grid-area: auto; justify-self: start; padding: 0; }
 }
