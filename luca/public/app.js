@@ -81,10 +81,10 @@ const speak = (line) => {
 const kept = {};
 const cue = (line) => { sound.dataset.line = line; sound.src = kept[line] || `audio/${line}.mp3`; };
 // Loads every recording while the first one plays, so that a weak connection cannot stop the evening.
-const adrian = new Image(); // the only picture that is not on a screen before the connection can fail
+let faces; // holds the portraits, so that they show without a connection
 // "no-store": without it the player waits until this copy is complete.
 const keep = async () => {
-  adrian.src = 'img/adrian.jpg';
+  faces = Object.keys(WHO).map((who) => Object.assign(new Image(), { src: `img/${who}.jpg` }));
   for (const line in LINES) try { const r = await fetch(`audio/${line}.mp3`, { cache: 'no-store' }); if (r.ok) kept[line] ??= URL.createObjectURL(await r.blob()); } catch { /* it loads when they play it */ }
 };
 const playing = () => {
