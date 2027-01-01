@@ -245,7 +245,7 @@ const show = (name) => {
 
 // The share menu of the phone. Without one, or when the browser refuses it: copy.
 const send = async (b) => {
-  const name = app.className.slice(3), text = letter[name](); b.dataset.label ??= b.textContent;
+  const name = app.className.slice(3), text = letter[name](); b.dataset.label ??= b.textContent; b.ariaLive = 'polite';
   const sent = () => name === 'ask' && count('ask');
   try { if (SEND) { await navigator.share({ text }); return sent(); } } catch (e) { if (/^(Abort|InvalidState)Error$/.test(e.name)) return; }
   try { await navigator.clipboard.writeText(text); sent(); b.textContent = 'Copied. Now paste it'; }
@@ -282,8 +282,8 @@ const ACT = {
     ticking = setInterval(() => {
       if (say.length) { box.textContent = say.shift(); return; }
       clearInterval(ticking); shown = performance.now();
-      box.className = 'counted'; box.innerHTML = { point: '<p>Point! Who has the most fingers? Ask her one more question, and look at her face.</p>', heels: '<p>Hands up! Whose hand is still up? Ask her where she took them off.</p>', fingers: `<p>Hands up! Look around. This is Luca’s calendar:</p><section class="paper">${lies()}</section>` }[type];
-      b.textContent = { point: 'She has answered', heels: 'Now talk', fingers: 'Continue' }[type]; b.dataset.act = 'next'; b.disabled = false; b.focus({ preventScroll: true });
+      box.className = 'counted'; box.ariaLive = 'off'; box.innerHTML = { point: '<p>Point! Who has the most fingers? Ask her one more question, and look at her face.</p>', heels: '<p>Hands up! Whose hand is still up? Ask her where she took them off.</p>', fingers: `<p>Hands up! Look around. This is Luca’s calendar:</p><section class="paper">${lies()}</section>` }[type];
+      b.textContent = { point: 'She has answered', heels: 'Now talk', fingers: 'Continue' }[type]; b.dataset.act = 'next'; b.disabled = false; box.tabIndex = -1; box.focus({ preventScroll: true });
     }, 1000);
   },
   finish: () => { try { localStorage.removeItem(SAVE); } catch { /* nothing was saved */ } game = { players: null, at: 0, votes: [] }; show('cover'); },
