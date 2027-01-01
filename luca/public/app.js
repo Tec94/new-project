@@ -95,7 +95,7 @@ let open = false, choice = null, ticking, names = ['', '', '', ''], invite = { w
 const ROUNDS = [
   ['Tell us about him', 'Go around once. Say who you are to Luca, where he told you he was tonight, and where you were at a quarter past eleven. Then ask the question on your card, and anything else. Not on your card? Say “Ask me later.” You get a second card.'],
   ['Compare notes', 'Go around once. Each of you says what she noticed tonight, and asks her question. After that, ask anything. Who wears gold heels? You know everything now. If it is not on your card, it did not happen to you.'],
-  ['Somebody is lying', 'One of you lied with her fingers. Compare the numbers with his calendar. The necklaces stay on, and nobody may check one. You only have her word.', 'Is a number missing? Did two of you show the same one? What did Luca still have to explain, and to whom?'],
+  ['Somebody is lying', 'The killer may lie with her fingers too. Compare the numbers with his calendar. The necklaces stay on, and nobody may check one. You only have her word.', 'Is a number missing? Did two of you show the same one? What did Luca still have to explain, and to whom?'],
   ['The last word', 'Point at the two women you trust least. Each of them gets one minute. Everybody else may ask one question. Then vote. She is caught only if she has the most votes. With a tie, she walks.', 'Read what we know again. Who had already seen him tonight? Could he still tell her that he was in Milan?'],
 ];
 const FAQ = [
