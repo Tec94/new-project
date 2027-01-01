@@ -49,6 +49,7 @@ input::placeholder { color: #7d4657; }
 /* Invitation */
 label { display: grid; gap: 6px; font-weight: 600; }
 .letter { white-space: pre-line; font: 400 22px/1.35 Gloock, Georgia, serif; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.letter b { font-weight: inherit; color: var(--red); } /* Gloock has one weight, and a browser makes an ugly bold from it */
 
 /* Somebody speaks */
 .speaker { position: relative; margin: calc(-1 * max(20px, env(safe-area-inset-top))) -20px 0; height: min(46vh, 440px); flex: none; background: var(--ink); }

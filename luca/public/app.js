@@ -25,10 +25,11 @@ try {
 } catch { /* private mode: the receipt stays in the address */ }
 addEventListener('storage', (e) => { if (e.key === PAID) location.reload(); });      // paid in another tab
 addEventListener('pageshow', (e) => { try { if (e.persisted && !paid && localStorage.getItem(PAID)) location.reload(); } catch { /* private mode: keep the evening on the screen */ } });      // Back from Stripe shows an old, locked page
+const live = payLink || legal; // online, free or for sale. The owner needs a legal notice before the first visitor.
 const locked = () => payLink && !paid;
 // Counts a step of the sale, once per page load. No name, no id. See `src/worker.js`.
 const counted = new Set();
-const count = (type) => { if (payLink && !counted.has(type)) { counted.add(type); navigator.sendBeacon?.('/api/count', type); } };
+const count = (type) => { if (live && !counted.has(type)) { counted.add(type); navigator.sendBeacon?.('/api/count', type); } };
 const paidLink = () => `${location.origin}${location.pathname}?paid=${paid}`;
 
 // ---- Small pieces of page
@@ -48,7 +49,7 @@ const flower = (inside, cls) => `<svg class="${cls}" viewBox="-200 -200 400 400"
 const button = (label, act, cls = 'go', extra = '') => `<button class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
 const mouth = (g) => ({ bare: 'no lipstick', 'clear gloss': 'clear gloss' })[g.lips] ?? `${g.lips} lipstick`;
 const guestList = () => `<section class="paper"><h2>Who is here</h2><ul class="guests">${game.players.map((p, i) => { const g = GUESTS[p.guest]; return `<li><p><b>${g.name}</b> · ${esc(p.name)}</p><small>${esc(g.who)}</small><span class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></span>${button('My card', 'card', 'quiet', `data-p="${i}" aria-label="My card, ${esc(p.name)}"`)}</li>`; }).join('')}</ul></section>`;
-const about = () => (payLink ? `<small>Voices and pictures are made with AI.${legal ? ` <a href="${esc(legal)}">Legal notice</a>` : ''}</small>` : '');
+const about = () => (live ? `<small>Voices and pictures are made with AI.${legal ? ` <a href="${esc(legal)}">Legal notice</a>` : ''}</small>` : '');
 const lies = () => `<ul class="lies">${calendar(game.players).map((l) => `<li><b>${l.number}</b><span>${esc(l.lie)}</span></li>`).join('')}</ul>`;
 
 /** What the table knows by now, in the order of the night. */
@@ -140,17 +141,17 @@ const FAQ = [
   ['Who can play?', '4 to 8 people at one table, with one phone. You do not have to act. Your card tells you what to say. It is written for women who like to accuse each other.'],
   ['How long does it take?', 'About an hour, if nobody cries.'],
   ['Can we play it twice?', 'No. The killer is the same in every game. But you can host it again for friends who do not know the ending.'],
-  refundDays && contact && ['What if we do not like it?', `Write to ${esc(contact)} within ${refundDays} days and you get the ${money(price)} back.`],
+  payLink && refundDays && contact && ['What if we do not like it?', `Write to ${esc(contact)} within ${refundDays} days and you get the ${money(price)} back.`],
   seller && ['Who sells this?', esc(seller)],
 ].filter(Boolean);
 const whenWhere = () => `<label>When<input name="when" value="${esc(invite.when)}" placeholder="Saturday at eight" maxlength="60" autocomplete="off"></label><label>Where<input name="where" value="${esc(invite.where)}" placeholder="My kitchen" maxlength="60" autocomplete="off"></label>`;
 // What the button on each of these screens sends.
 const letter = {
-  ask: () => groupChat(invite.when, invite.where, payLink && `${location.origin}${location.pathname}?from=chat`),
+  ask: () => groupChat(invite.when, invite.where, live && `${location.origin}${location.pathname}?from=chat`),
   invite: () => invitation(invite.when, invite.where),
   paid: paidLink,
   pay: () => payForUs(checkout('friend')),
-  end: () => tellAFriend(payLink && `${location.origin}${location.pathname}`),
+  end: () => tellAFriend(live && `${location.origin}${location.pathname}`),
 };
 const SEND = !!navigator.share;
 const from = new URLSearchParams(location.search).get('from');
@@ -158,7 +159,7 @@ const checkout = (where) => { const to = new URL(payLink); to.searchParams.set('
 const early = () => (locked() && !load() ? button(`Buy it before the party, ${money(price)}`, 'pay', 'quiet') : '');
 // A stranger is alone, so the chat comes first. Somebody who paid or comes from the chat is there to play.
 const begin = () => {
-  const alone = locked() && from !== 'chat';
+  const alone = live && !paid && from !== 'chat';
   const two = [button('Start the evening', 'setup', alone ? 'quiet' : 'go'), button('Ask the group chat', 'ask', alone ? 'go' : 'quiet')];
   return (alone ? two.reverse() : two).join('');
 };
@@ -168,7 +169,7 @@ const SCREEN = {
     <div class="band">${load() ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') + button('Ask the group chat', 'ask', 'quiet') : begin()}${early()}${payLink && paid ? button('Open it on another phone', 'paid', 'quiet') : ''}<small>One phone, about an hour. The host plays too. Nothing to print, nothing to install.</small></div>
     <section class="paper"><h2>How the night goes</h2><ol class="proof"><li>The phone tells you what happened. Then it goes around, and each of you reads a secret card.</li><li>You talk for three rounds. Each round brings new evidence. Only the killer may lie.</li><li>You vote in secret. Then you hear who did it, and how you could have known.</li></ol></section>
     <section class="paper"><h2>Who would you be?</h2><ul class="cast">${Object.values(GUESTS).map((g) => `<li>${lips(g.lips)}<span><b>${g.name}</b> ${esc(g.who)}</span></li>`).join('')}</ul><p>The phone decides. Coco’s card starts like this: “${esc(GUESTS.coco.say)}”</p></section>
-    ${payLink ? `<h2>Before you ask</h2>${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}` : ''}${about()}`,
+    ${live ? `<h2>Before you ask</h2>${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}` : ''}${about()}`,
   tease: () => `${speak('note')}<p class="after" hidden>He sent that at 11:12. To all of you. At 11:40 he was dead.</p><div class="foot">${button('Ask the group chat', 'ask')}${button('Start the evening', 'setup', 'quiet')}${button('Back', 'cover', 'quiet')}</div>`,
   ask: () => `<h1>Ask the group chat</h1><p>You need 4 to 8 people, you included. Day and place can stay empty.</p>${whenWhere()}
     <section class="paper"><p class="letter">${esc(letter.ask())}</p></section>
@@ -267,7 +268,7 @@ const story = async () => {
   const names = game.players.map((p) => p.name), half = Math.ceil(names.length / 2);
   line(`${names.slice(0, half).join(', ')},`, 1510, '600 44px "Instrument Sans"'); line(new Intl.ListFormat('en').format(names.slice(half)), 1566, '600 44px "Instrument Sans"');
   line(caught ? 'We caught her.' : 'She got away with it.', 1672, '76px Gloock', '#c8102e');
-  line(['Everyone Dated Luca', payLink && location.host].filter(Boolean).join(' · '), 1740, '600 34px "Instrument Sans"');
+  line(['Everyone Dated Luca', live && location.host].filter(Boolean).join(' · '), 1740, '600 34px "Instrument Sans"');
   return new File([await new Promise((done) => c.toBlob(done))], 'everyone-dated-luca.png', { type: 'image/png' });
 };
 
