@@ -6,7 +6,7 @@ const app = document.getElementById('app'), SAVE = 'everyone-dated-luca';
 
 // ---- State. It survives a locked phone or a reload, because the game takes 45 minutes.
 let game = { players: null, at: 0, votes: [] };
-const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catch { return null; } };
+const load = () => { try { const g = JSON.parse(localStorage.getItem(SAVE)); return g.votes && steps(g.players)[g.at] && g.players.every((p) => p.name && GUESTS[p.guest]) ? g : null; } catch { return null; } };
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(game)); } catch { /* private mode: play without it */ } };
 const go = (at) => { game.at = at; game.since = Date.now(); save(); show(); };
 const next = () => go(game.at + 1);
@@ -21,6 +21,8 @@ try {
   if (!paid) paid = localStorage.getItem(PAID);
   else { localStorage.setItem(PAID, paid); history.replaceState(null, '', location.pathname); } // saved, so nobody shares the paid link by accident
 } catch { /* private mode: the receipt stays in the address */ }
+addEventListener('storage', (e) => { if (e.key === PAID) location.reload(); });      // paid in another tab
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });      // Back from Stripe shows an old, locked page
 const locked = () => payLink && !paid;
 // Counts a step of the sale, once per page load. No name, no id. See `src/worker.js`.
 const counted = new Set();
@@ -67,7 +69,7 @@ const follow = () => {
   bar.style.width = `${100 * sound.currentTime / (sound.duration || 1)}%`;
   let last;
   words.forEach((w, i) => { if ((sound.ended || at[i] <= sound.currentTime) && !w.classList.contains('on')) { w.classList.add('on'); last = w; } });
-  last?.scrollIntoView({ block: 'nearest' });
+  if (last) { const box = last.parentElement; box.scrollTop = Math.max(box.scrollTop, last.offsetTop + last.offsetHeight - box.offsetTop - box.clientHeight); } // only the words, never the page
   if (!sound.paused) frame = requestAnimationFrame(follow);
 };
 const speak = (line) => {
@@ -83,6 +85,8 @@ const playing = () => {
 };
 for (const e of ['play', 'pause', 'ended']) sound.addEventListener(e, () => { playing(); follow(); });
 
+sound.addEventListener('error', () => { sound.pause(); app.querySelectorAll('.said span').forEach((w) => w.classList.add('on')); }); // no sound: read it
+
 // ---- Screens
 let open = false, choice = null, ticking, names = ['', '', '', ''], invite = { when: '', where: '' };
 const ROUNDS = [
@@ -97,7 +101,7 @@ const SCREEN = {
     <div class="foot">${load()?.players ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') : button('Start the evening', 'setup')}${button('Invite your friends', 'invite', 'quiet')}${locked() ? button(`Buy the whole evening, ${price}`, 'pay', 'quiet') : ''}${payLink && paid ? button('Open it on another phone', 'paid', 'quiet') : ''}<small>${locked() ? `Round one is free. The rest is ${price} once, for the whole table. ` : ''}Turn the sound up and put the phone in the middle of the table.</small>${about()}</div>`,
   pay: () => `<div><p>${game.players ? 'That was round one' : 'Round one is free'}</p><h1>${price} for the whole table</h1></div><p>One of you pays, once. Then the whole table plays to the end.</p>
     <section class="paper"><h2>Still to come</h2><ul class="more"><li>What the camera on the stairs saw</li><li>A second secret card for each of you</li><li>The last recording of Luca</li><li>Your vote, and who did it</li></ul></section>
-    <p>You can play again with other friends. No account, nothing to install.${game.players ? ' Your evening waits here while you pay.' : ''}</p>
+    <p>You can play again with other friends. No account, nothing to install.${!game.players ? '' : load() ? ' Your evening waits here while you pay.' : ' This browser cannot save your evening. Open this page in Safari or Chrome before you pay.'}</p>
     <div class="foot">${button(`Pay ${price}`, 'buy')}${button(game.players ? 'Back to round one' : 'Back', 'unpay', 'quiet')}<small>You pay with Stripe, then come back here.</small>${about()}</div>`,
   paid: () => `<div><p>Paid. Thank you.</p><h1>Back to the murder</h1></div><p>This link opens the whole game on any phone. Keep it, for example in a message to yourself.</p>
     <section class="paper"><p class="link">${esc(paidLink())}</p></section>${button('Copy my link', 'copyLink', 'quiet')}
@@ -107,7 +111,7 @@ const SCREEN = {
     <section class="paper"><p class="letter">${esc(invitation(invite.when, invite.where))}</p></section>
     <div class="foot">${button('Copy the invitation', 'copy')}${button('Back', 'cover', 'quiet')}</div>`,
   setup: () => `<h1>Who is at the table?</h1><p>${MIN} to ${MAX} players. Each of you gets a character. Does somebody know the ending? Then she only watches.</p><ul class="names">${names.map((n, i) => `<li><input id="name${i}" data-i="${i}" value="${esc(n)}" placeholder="Player ${i + 1}" maxlength="14" autocomplete="off" aria-label="Name of player ${i + 1}">${names.length > MIN ? button('×', 'drop', 'drop', `data-i="${i}" aria-label="Remove player ${i + 1}"`) : ''}</li>`).join('')}</ul>
-    ${names.length < MAX ? button('Add a player', 'add', 'quiet') : ''}<div class="foot">${button('Deal the characters', 'deal')}</div>`,
+    ${names.length < MAX ? button('Add a player', 'add', 'quiet') : ''}<div class="foot">${button('Deal the characters', 'deal')}${button('Back', 'cover', 'quiet')}</div>`,
   play: (s) => `${speak(s.line)}<div class="foot">${again.length ? button('Back to the table', 'next') : button('Skip', 'next', 'go', 'data-after="Continue"')}</div>`,
   gate: (s, p) => `<div class="grow"></div><p>Pass the phone to</p><h1 class="role">${esc(p.name)}</h1><p>${s.type === 'vote' ? 'Your vote is secret.' : 'Everybody else looks away.'}</p><div class="grow"></div>${s.type === 'card' && !again.length ? `<section class="paper"><p>${esc(p.name)}, read this out first. The others talk about it while you read your card.</p><h2>${esc(MEANWHILE[s.p + MAX * (s.part - 1)])}</h2></section>` : ''}<div class="foot">${button(`I am ${esc(p.name)}`, 'open')}${again.length ? button('Back to the table', 'back', 'quiet') : ''}</div>`,
   card: (s, p) => {
@@ -137,7 +141,9 @@ const SCREEN = {
   },
 };
 
+let shown = 0; // the second tap of a double tap must not land on the next screen
 const show = (name) => {
+  shown = performance.now();
   sound.pause(); clearInterval(ticking);
   const s = name ? { type: name } : step(), p = game.players?.[s.p];
   const secret = p && open;
@@ -153,7 +159,7 @@ const show = (name) => {
     const tick = () => { const t = Math.max(0, Math.floor((Date.now() - game.since) / 1000)); app.querySelector('.clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
     tick(); ticking = setInterval(tick, 1000);
   }
-  scrollTo(0, 0); app.focus({ preventScroll: true });
+  scrollTo(0, 0); const h = app.querySelector('h1'); h.tabIndex = -1; h.focus({ preventScroll: true });
 };
 
 const copy = async (b, text, box) => {
@@ -170,11 +176,11 @@ const ACT = {
   paid: () => show('paid'),
   copyLink: (b) => copy(b, paidLink(), '.link'),
   setup: () => show('setup'),
-  resume: () => { game = load(); awake(); show(); },
+  resume: () => { const g = load(); if (!g) return show('cover'); game = g; awake(); show(); },
   add: () => { names.push(''); show('setup'); document.getElementById(`name${names.length - 1}`).focus(); },
   drop: (b) => { names.splice(b.dataset.i, 1); show('setup'); },
-  deal: () => { game = { players: deal(names.map((n, i) => n.trim() || `Player ${i + 1}`)), votes: [] }; count('start'); awake(); go(0); },
-  play: () => { if (sound.ended) sound.currentTime = 0; sound.paused ? sound.play().catch(() => {}) : sound.pause(); },
+  deal: () => { game = { players: deal(names.map((n, i) => n.trim() || `Player ${i + 1}`).map((n, i, all) => (all.indexOf(n) < i ? `${n} ${i + 1}` : n))), votes: [] }; count('start'); awake(); go(0); },
+  play: () => { if (sound.error) sound.load(); if (sound.ended) sound.currentTime = 0; sound.paused ? sound.play().catch(() => {}) : sound.pause(); },
   open: () => { open = true; choice = null; show(); },
   next: () => { open = again.length > 1 && open; if (again.length) { again.shift(); show(); } else next(); },
   card: (b) => { again = (step().round === 1 ? [1] : [1, 2]).map((part) => ({ type: 'card', p: +b.dataset.p, part })); show(); },
@@ -188,13 +194,13 @@ const ACT = {
     ticking = setInterval(() => {
       if (say.length) { box.textContent = say.shift(); return; }
       clearInterval(ticking);
-      box.outerHTML = `<p>Hands up! Look around. This is Luca’s calendar:</p><section class="paper">${lies()}</section>`;
-      b.textContent = 'Now talk'; b.dataset.act = 'next'; b.disabled = false;
+      box.className = 'counted'; box.innerHTML = `<p>Hands up! Look around. This is Luca’s calendar:</p><section class="paper">${lies()}</section>`;
+      b.textContent = 'Now talk'; b.dataset.act = 'next'; b.disabled = false; b.focus({ preventScroll: true });
     }, 1000);
   },
   finish: () => { try { localStorage.removeItem(SAVE); } catch { /* nothing was saved */ } game = { players: null, at: 0, votes: [] }; show('cover'); },
 };
-app.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) ACT[b.dataset.act](b); });
+app.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && performance.now() - shown > 400) ACT[b.dataset.act](b); });
 app.addEventListener('input', ({ target: t }) => {
   if (t.dataset.i) names[t.dataset.i] = t.value;
   else { invite[t.name] = t.value; app.querySelector('.letter').textContent = invitation(invite.when, invite.where).replace(/'/g, '’'); app.querySelector('[data-act=copy]').textContent = 'Copy the invitation'; }
@@ -202,7 +208,10 @@ app.addEventListener('input', ({ target: t }) => {
 
 // Keep the screen on while they talk. Phones that refuse simply go to sleep, and the game waits.
 const awake = () => navigator.wakeLock?.request('screen').catch(() => {});
-document.addEventListener('visibilitychange', () => { if (!document.hidden && game.players) awake(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && open) { open = false; show(); } // a locked phone must not wake up with a secret card
+  if (!document.hidden && game.players) awake();
+});
 
 count(bought ? 'paid' : 'visit');
 show(bought ? 'paid' : 'cover');
