@@ -45,7 +45,7 @@ const petals = (n, r, len, w, fill, turn = 0) => Array.from({ length: n }, (_, i
 const flower = (inside, cls) => `<svg class="${cls}" viewBox="-200 -200 400 400" aria-hidden="true">${petals(18, 88, 108, 26, '#e08600', 10)}${petals(18, 84, 104, 25, cls === 'flower' ? '#fff1b8' : '#ffc61a')}<circle r="104" fill="#3a1a10"/>${petals(30, 90, 14, 5, '#7a3d14')}${inside}</svg>`;
 const button = (label, act, cls = 'go', extra = '') => `<button class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
 const mouth = (g) => ({ bare: 'no lipstick', 'clear gloss': 'clear gloss' })[g.lips] ?? `${g.lips} lipstick`;
-const guestList = () => `<section class="paper"><h2>Who is here</h2><ul class="guests">${game.players.map((p, i) => { const g = GUESTS[p.guest]; return `<li><p><b>${g.name}</b> · ${esc(p.name)}</p><small>${esc(g.who)}</small><span class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></span>${button('My card', 'card', 'quiet', `data-p="${i}" aria-label="${esc(p.name)}, read your card again"`)}</li>`; }).join('')}</ul></section>`;
+const guestList = () => `<section class="paper"><h2>Who is here</h2><ul class="guests">${game.players.map((p, i) => { const g = GUESTS[p.guest]; return `<li><p><b>${g.name}</b> · ${esc(p.name)}</p><small>${esc(g.who)}</small><span class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></span>${button('My card', 'card', 'quiet', `data-p="${i}" aria-label="My card, ${esc(p.name)}"`)}</li>`; }).join('')}</ul></section>`;
 const about = () => (payLink ? `<small>Voices and pictures are made with AI.${legal ? ` <a href="${esc(legal)}">Legal notice</a>` : ''}</small>` : '');
 const lies = () => `<ul class="lies">${calendar(game.players).map((l) => `<li><b>${l.number}</b><span>${esc(l.lie)}</span></li>`).join('')}</ul>`;
 
@@ -89,7 +89,7 @@ const keep = async () => {
 const playing = () => {
   const b = app.querySelector('.play'), n = app.querySelector('[data-act=next]');
   if (b) { b.innerHTML = sound.paused ? PLAY : PAUSE; b.setAttribute('aria-label', sound.paused ? 'Play' : 'Pause'); }
-  if (n && n.dataset.after) n.textContent = sound.ended ? n.dataset.after : 'Skip';
+  if (n && n.dataset.after) { n.textContent = sound.ended ? n.dataset.after : 'Skip'; n.className = sound.ended ? 'go' : 'quiet'; }
   const after = app.querySelector('.after');
   if (after && sound.ended) after.hidden = false;
 };
@@ -161,7 +161,7 @@ const SCREEN = {
     <div class="foot">${button(SEND ? 'Send it to myself' : 'Copy my link', 'send')}${load()?.players ? button('Continue the evening', 'resume', 'quiet') : button('Ask the group chat', 'ask', 'quiet') + button('Start the evening', 'setup', 'quiet')}${contact ? `<small>Lost it? Write to ${esc(contact)}.</small>` : ''}</div>`,
   setup: () => `<h1>Are all of you in the room?</h1><p>Deal only when you are. The killer is the same in every game, and the cards give her away. Somebody knows the ending? Then she only keeps time.</p><ul class="names">${names.map((n, i) => `<li><input id="name${i}" data-i="${i}" value="${esc(n)}" placeholder="Player ${i + 1}" maxlength="14" autocomplete="off" required pattern=".*\\S.*" title="A name for each player" enterkeyhint="next" aria-label="Name of player ${i + 1}">${names.length > MIN ? button('×', 'drop', 'drop', `data-i="${i}" aria-label="Remove player ${i + 1}"`) : ''}</li>`).join('')}</ul>
     ${names.length < MAX ? button('Add a player', 'add', 'quiet') : ''}<div class="foot">${button('We are all here. Deal the cards', 'deal')}${button('Not yet. Ask the group chat', 'ask', 'quiet')}</div>`,
-  play: (s) => `${speak(s.line)}<div class="foot">${again.length ? button('Back to the table', 'next') : button('Skip', 'next', 'go', 'data-after="Continue"')}</div>`,
+  play: (s) => `${speak(s.line)}<div class="foot">${again.length ? button('Back to the table', 'next') : button('Skip', 'next', 'quiet', 'data-after="Continue"')}</div>`,
   gate: (s, p) => `<div class="grow"></div><p>Pass the phone to</p><h1 class="role">${esc(p.name)}</h1><p>${s.type === 'vote' ? 'Your vote is secret.' : 'Everybody else looks away.'}</p><div class="grow"></div>${s.type === 'card' && !again.length ? `<section class="paper"><p>${esc(p.name)}, read this out first. The others talk about it while you read your card.</p><h2>${esc(MEANWHILE[s.p + MAX * (s.part - 1)])}</h2></section>` : ''}<div class="foot">${button(`I am ${esc(p.name)}`, 'open')}${again.length ? button('Back to the table', 'back', 'quiet') : ''}</div>`,
   card: (s, p) => {
     const g = GUESTS[p.guest], row = (t, d) => `<div><dt>${t}</dt><dd>${rich(d)}</dd></div>`;
@@ -174,13 +174,13 @@ const SCREEN = {
       + `<div class="foot">${button(again.length > 1 ? 'My second card' : 'Hide my card', 'next')}</div>`;
   },
   talk: (s) => `<div><p>${s.round < 4 ? `Round ${s.round} of 3` : 'Before you vote'} · <span class="clock">0:00</span></p><h1>${ROUNDS[s.round - 1][0]}</h1></div><ol class="proof">${ROUNDS[s.round - 1][1].map((x, i) => `<li>${s.round === 1 && !i ? `<b>${esc(starter(game.players).name)} starts.</b> ` : ''}${x}</li>`).join('')}</ol>
-    ${ROUNDS[s.round - 1][2] ? `<details><summary>We are stuck</summary><p>${ROUNDS[s.round - 1][2]}</p></details>` : ''}${s.round > 2 ? `<section class="paper"><h2>What he told you</h2>${lies()}</section>` : ''}${evidence(s.round)}${guestList()}<p><small>Only the killer may lie. One question at a time. Do not like it? Take a sip instead, once each round. If they ask again, you answer. ${s.round < 3 ? 'Ten' : 'Five'} minutes is plenty.</small></p>
+    ${ROUNDS[s.round - 1][2] ? `<details><summary>We are stuck</summary><p>${ROUNDS[s.round - 1][2]}</p></details>` : ''}${s.round > 2 ? `<section class="paper"><h2>What he told you</h2>${lies()}</section>` : ''}${evidence(s.round)}${guestList()}<small>Only the killer may lie. One question at a time. Do not like it? Take a sip instead, once each round. If they ask again, you answer. ${s.round < 3 ? 'Ten' : 'Five'} minutes is plenty.</small>
     <div class="foot">${button(s.round === 4 ? 'We are ready to vote' : 'We are done talking', 'next')}</div>`,
   fingers: () => `<h1>Your number, on your fingers</h1><p class="ready">After “1”, all of you hold up the number on your necklace. No talking. Keep your hands up.</p><div class="count" aria-live="assertive"></div><div class="foot">${button('Count us down', 'count')}</div>`,
   vote: (s, p) => `<h1>${esc(p.name)}, who killed Luca?</h1><ul class="pick">${game.players.filter((o) => o !== p).map((o) => `<li><button data-act="pick" data-guest="${o.guest}" aria-pressed="${choice === o.guest}">${GUESTS[o.guest].name}<small>${esc(o.name)}</small></button></li>`).join('')}</ul><div class="foot">${button('Lock in my vote', 'vote', 'go', choice ? '' : 'disabled')}</div>`,
   verdict: () => {
     const { count, caught } = result(game.players, game.votes);
-    return `${speak(caught ? 'caught' : 'escaped')}<section class="paper"><h2>Your votes</h2><ul class="tally">${game.players.map((p) => `<li class="${p.guest === KILLER ? 'hit' : ''}"><span>${GUESTS[p.guest].name}</span><i style="width:${100 * count[p.guest] / game.players.length}%"></i><b>${count[p.guest]}</b>${count[p.guest] ? `<small>from ${esc(game.players.filter((_, i) => game.votes[i] === p.guest).map((o) => o.name).join(', '))}</small>` : ''}</li>`).join('')}</ul></section><section class="paper"><h2>How you could have known</h2><ol class="proof">${PROOF.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></section><div class="foot">${button('Skip', 'next', 'go', 'data-after="One last thing"')}</div>`;
+    return `${speak(caught ? 'caught' : 'escaped')}<section class="paper"><h2>Your votes</h2><ul class="tally">${game.players.map((p) => `<li class="${p.guest === KILLER ? 'hit' : ''}"><span>${GUESTS[p.guest].name}</span><i style="width:${100 * count[p.guest] / game.players.length}%"></i><b>${count[p.guest]}</b>${count[p.guest] ? `<small>from ${esc(game.players.filter((_, i) => game.votes[i] === p.guest).map((o) => o.name).join(', '))}</small>` : ''}</li>`).join('')}</ul></section><section class="paper"><h2>How you could have known</h2><ol class="proof">${PROOF.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></section><div class="foot">${button('Skip', 'next', 'quiet', 'data-after="One last thing"')}</div>`;
   },
   end: () => {
     const { winners, caught } = result(game.players, game.votes);
