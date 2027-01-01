@@ -1,6 +1,6 @@
 # Everyone Dated Luca
 
-A voiced murder mystery for 4 to 8 friends on one phone. The phone narrates, goes around for secret cards, and counts the vote. A static page with no account. A small worker counts the steps of the sale, and the game plays without it.
+A voiced murder mystery for 4 to 8 friends on one phone. The phone narrates, goes around for secret cards, and counts the vote. A static page with no account. A small worker counts the steps of the sale and sends the recordings in parts, because an iPhone plays no others and the static files of Cloudflare come only whole. On a server without parts, the page plays a copy from memory.
 
 **Spoiler: `public/game.js` and the tests name the killer. Play first, read later.**
 
@@ -29,7 +29,8 @@ Not online. It needs the yes of the owner first.
 3. Fill `public/config.js`. An empty `payLink` keeps the whole game free and hides the price. `refundDays` is a promise of the owner to the buyer: it shows only when `contact` is filled too. 30 days covers somebody who pays three weeks before the party.
 4. In `luca/`: `npx wrangler deploy` (makes the database and writes its id into `wrangler.jsonc`, commit that), then `npx wrangler d1 migrations apply DB --remote`, then `npx wrangler secret put STATS_KEY` (any long random text).
 5. If the address is not `everyone-dated-luca.jack-cao.workers.dev`, change it in the `og:` lines of `public/index.html`, or the group chat shows no picture.
-6. Buy it once yourself, on a phone, from inside TikTok. Then refund it.
+6. Check that `curl -s -o /dev/null -w '%{http_code}' -H 'Range: bytes=0-1' https://<site>/audio/note.mp3` prints 206. Then open the page on an iPhone and listen.
+7. Buy it once yourself, on a phone, from inside TikTok. Then refund it.
 
 **Free at first?** Skip steps 1 and 2, leave `payLink` empty and fill only `legal`. The page then shows the legal notice, says that it is made with AI, puts its address in the message for the group chat, and counts the steps. Later, fill `payLink` and deploy again in the morning, because an evening after round one would stop at the payment screen.
 
