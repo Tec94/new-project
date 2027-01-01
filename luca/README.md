@@ -33,7 +33,9 @@ Not online. It needs the yes of the owner first.
 
 Round one is free. The page asks for the payment after the recording of the stairs, never between two cards. The friend who pays can do it on her own phone: the payment screen sends her the payment link, and she sends the paid link back. The payment opens the game on that phone, and the link on the thank-you page opens it on any other. The page does not ask Stripe if the receipt is real, so a buyer can share that link. Fine for the first test, not after it.
 
-The payment link gets `client_reference_id=cover` or `table`, so Stripe shows which screen sold.
+The payment link gets `client_reference_id=cover`, `table` or `friend`, so Stripe shows which screen sold.
+
+Use `https://<site>/?from=ig` as the profile link on Instagram and `?from=tt` on TikTok. Then the numbers say where the visits come from.
 
 Numbers per day: `/api/stats?key=<STATS_KEY>`. They count steps, not people, and keep nothing about anybody. Nothing is counted while `payLink` is empty.
 
@@ -47,6 +49,7 @@ Numbers per day: `/api/stats?key=<STATS_KEY>`. They count steps, not people, and
 | `pay` | Tapped Pay |
 | `paid` | Came back from Stripe, or opened the link of the buyer on another phone |
 | `end` | Saw the ending |
+| `ig`, `tt` | Came from the profile on Instagram or TikTok. They are in `visit` too |
 
 How to read them on 14 February. The limits are guesses, so agree on them before the first clip.
 

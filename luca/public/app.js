@@ -134,8 +134,10 @@ const letter = {
 const SEND = !!navigator.share;
 const early = () => (locked() ? button(`Buy it before the party, ${money(price)}`, 'pay', 'quiet') : '');
 // A stranger is alone, so the chat comes first. Somebody who paid or comes from the chat is there to play.
+const from = new URLSearchParams(location.search).get('from');
+const checkout = (where) => { const to = new URL(payLink); to.searchParams.set('client_reference_id', where); return to.href; };
 const begin = () => {
-  const alone = locked() && !new URLSearchParams(location.search).has('from');
+  const alone = locked() && from !== 'chat';
   const two = [button('Start the evening', 'setup', alone ? 'quiet' : 'go'), button('Ask the group chat', 'ask', alone ? 'go' : 'quiet')];
   return (alone ? two.reverse() : two).join('');
 };
@@ -275,5 +277,6 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && game.players) awake();
 });
 
-count(bought ? 'paid' : new URLSearchParams(location.search).has('from') ? 'back' : 'visit');
+count(bought ? 'paid' : from === 'chat' ? 'back' : 'visit');
+if (/^(ig|tt)$/.test(from)) count(from); // the link in the profile on Instagram or TikTok
 show(bought ? 'paid' : 'cover');

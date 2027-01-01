@@ -16,6 +16,6 @@ test('counts the steps of the sale, and shows them only with the key', async () 
   assert.equal((await call('/api/stats')).status, 404);
   assert.equal((await call('/api/stats?key=wrong')).status, 404);
   const { total, days } = await (await call('/api/stats?key=k')).json();
-  assert.deepEqual(total, { visit: 2, ask: 0, back: 0, start: 0, table: 0, pay: 1, paid: 0, end: 0 });
+  assert.deepEqual(total, { visit: 2, ask: 0, back: 0, start: 0, table: 0, pay: 1, paid: 0, end: 0, ig: 0, tt: 0 });
   assert.equal(Object.values(days)[0].visit, 2);
 });
