@@ -150,7 +150,7 @@ const letter = {
 const SEND = !!navigator.share;
 const from = new URLSearchParams(location.search).get('from');
 const checkout = (where) => { const to = new URL(payLink); to.searchParams.set('client_reference_id', where); return to.href; };
-const early = () => (locked() ? button(`Buy it before the party, ${money(price)}`, 'pay', 'quiet') : '');
+const early = () => (locked() && !load() ? button(`Buy it before the party, ${money(price)}`, 'pay', 'quiet') : '');
 // A stranger is alone, so the chat comes first. Somebody who paid or comes from the chat is there to play.
 const begin = () => {
   const alone = locked() && from !== 'chat';
