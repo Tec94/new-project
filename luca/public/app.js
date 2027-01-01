@@ -95,11 +95,11 @@ const SCREEN = {
   cover: () => `<h1>Everyone Dated Luca</h1><p>One dead man, up to eight girlfriends, one phone. A murder mystery for 4 to 8 friends. About 45 minutes. The host plays too.</p>
     ${flower('<clipPath id="disk"><circle r="96"/></clipPath><image href="img/luca.jpg" x="-112" y="-104" width="200" height="248" clip-path="url(#disk)"/>', 'flower')}
     <div class="foot">${load()?.players ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') : button('Start the evening', 'setup')}${button('Invite your friends', 'invite', 'quiet')}${locked() ? button(`Buy the whole evening, ${price}`, 'pay', 'quiet') : ''}${payLink && paid ? button('Open it on another phone', 'paid', 'quiet') : ''}<small>${locked() ? `Round one is free. The rest is ${price} once, for the whole table. ` : ''}Turn the sound up and put the phone in the middle of the table.</small>${about()}</div>`,
-  pay: () => `<div><p>${game.players ? 'That was round one' : 'Round one is free'}</p><h1>${price} for the rest of the night</h1></div><p>One of you pays, once. Then the whole table plays to the end.</p>
+  pay: () => `<div><p>${game.players ? 'That was round one' : 'Round one is free'}</p><h1>${price} for the whole table</h1></div><p>One of you pays, once. Then the whole table plays to the end.</p>
     <section class="paper"><h2>Still to come</h2><ul class="more"><li>What the camera on the stairs saw</li><li>A second secret card for each of you</li><li>The last recording of Luca</li><li>Your vote, and who did it</li></ul></section>
     <p>You can play again with other friends. No account, nothing to install.${game.players ? ' Your evening waits here while you pay.' : ''}</p>
-    <div class="foot">${button(`Pay ${price}`, 'buy')}${button(game.players ? 'Back to round one' : 'Back', 'unpay', 'quiet')}<small>You pay on the page of Stripe, and come back here.</small>${about()}</div>`,
-  paid: () => `<div><p>Paid. Thank you.</p><h1>The night is yours</h1></div><p>This link opens the whole game on any phone. Keep it, for example in a message to yourself.</p>
+    <div class="foot">${button(`Pay ${price}`, 'buy')}${button(game.players ? 'Back to round one' : 'Back', 'unpay', 'quiet')}<small>You pay with Stripe, then come back here.</small>${about()}</div>`,
+  paid: () => `<div><p>Paid. Thank you.</p><h1>Back to the murder</h1></div><p>This link opens the whole game on any phone. Keep it, for example in a message to yourself.</p>
     <section class="paper"><p class="link">${esc(paidLink())}</p></section>${button('Copy my link', 'copyLink', 'quiet')}
     <div class="foot">${load()?.players ? button('Continue the evening', 'resume') : button('Start the evening', 'setup')}${button('Back', 'cover', 'quiet')}</div>`,
   invite: () => `<h1>Invite your friends</h1><p>Send this to each of them alone, not to the group. You will see why at the end.</p>
@@ -123,7 +123,7 @@ const SCREEN = {
   talk: (s) => `<div><p>Round ${s.round} of 3 · <span class="clock">0:00</span></p><h1>${ROUNDS[s.round - 1][0]}</h1></div><p>${ROUNDS[s.round - 1][1]}</p>
     ${s.round === 3 ? `<section class="paper"><h2>What he told you</h2>${lies()}</section>` : ''}${evidence(s.round)}${guestList()}<p><small>Only the killer may lie. Do not like a question? Take a sip. One sip each round. Ten minutes is plenty.</small></p>
     <div class="foot">${button(s.round === 3 ? 'We are ready to vote' : 'We are done talking', 'next')}</div>`,
-  fingers: () => `<h1>Your number, on your fingers</h1><p class="ready">After the count, all of you hold up the number on your necklace. Use your fingers. At the same time, and no talking.</p><div class="count" aria-live="assertive"></div><div class="foot">${button('Count us down', 'count')}</div>`,
+  fingers: () => `<h1>Your number, on your fingers</h1><p class="ready">After “1”, all of you hold up the number on your necklace. No talking. Keep your hands up.</p><div class="count" aria-live="assertive"></div><div class="foot">${button('Count us down', 'count')}</div>`,
   vote: (s, p) => `<h1>${esc(p.name)}, who killed Luca?</h1><ul class="pick">${game.players.filter((o) => o !== p).map((o) => `<li><button data-act="pick" data-guest="${o.guest}" aria-pressed="${choice === o.guest}">${GUESTS[o.guest].name}<small>${esc(o.name)}</small></button></li>`).join('')}</ul><div class="foot">${button('Lock in my vote', 'vote', 'go', choice ? '' : 'disabled')}</div>`,
   verdict: () => {
     const { count, caught } = result(game.players, game.votes);
@@ -132,8 +132,8 @@ const SCREEN = {
   end: () => {
     const { winners, caught } = result(game.players, game.votes);
     return `<div><p>${caught ? 'The best detectives' : 'She got away with it'}</p><h1>${winners.map((p) => esc(p.name)).join(' & ')}</h1></div>
-      <section class="paper"><h2>Did they do it?</h2><p>Everybody had a side mission. The table decides who managed.</p><ul class="facts missions">${game.players.map((p) => `<li><span><b>${esc(p.name)}</b></span><span>${esc(GUESTS[p.guest].mission)}</span></li>`).join('')}</ul></section>
-      <div class="foot">${button('Finish', 'finish')}<small>You know the ending now, so give the phone to friends who do not.</small></div>`;
+      <section class="paper"><h2>Did they do it?</h2><p>Each of you had a side mission. The table is the judge.</p><ul class="facts missions">${game.players.map((p) => `<li><span><b>${esc(p.name)}</b></span><span>${esc(GUESTS[p.guest].mission)}</span></li>`).join('')}</ul></section>
+      <div class="foot">${button('Finish', 'finish')}<small>You know who did it now. Host it for friends who do not.</small></div>`;
   },
 };
 
@@ -188,7 +188,7 @@ const ACT = {
     ticking = setInterval(() => {
       if (say.length) { box.textContent = say.shift(); return; }
       clearInterval(ticking);
-      box.outerHTML = `<p>Hands up! Look around. This is the calendar of Luca:</p><section class="paper">${lies()}</section>`;
+      box.outerHTML = `<p>Hands up! Look around. This is Luca’s calendar:</p><section class="paper">${lies()}</section>`;
       b.textContent = 'Now talk'; b.dataset.act = 'next'; b.disabled = false;
     }, 1000);
   },
