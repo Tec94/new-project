@@ -104,10 +104,10 @@ sound.addEventListener('error', () => {
 // ---- Screens
 let open = false, choice = null, ticking, names = ['', '', '', ''], invite = { when: '', where: '' };
 const ROUNDS = [
-  ['Tell us about him', ['Say who you are to Luca, and where he told you he was tonight.', 'Ask the question on your card. She answers at once. Then the next one.', 'After the last one, ask anything. Where was everybody at a quarter past eleven? Not on your card? Say “Ask me later.”', 'Before you go on, count to three, and all of you point at the woman you trust least. She gets one more question.']],
-  ['Compare notes', ['Go around once. Say what you noticed tonight, and ask your question. She answers at once.', 'Then ask anything. Who wears gold heels?', '“Ask me later” is over. If it is not on your card, it did not happen to you.']],
-  ['Somebody is lying', ['Compare your numbers with his calendar. No two necklaces have the same number.', 'The killer may lie with her fingers too.', 'The necklaces stay on, and nobody may check one. You only have her word.'], 'Is a number missing? Did two of you show the same one?'],
-  ['The last word', ['Two of you kept something for this moment. Say it now.', 'Did two of you show the same number? Those two speak. If not, count to three and point. The two with the most fingers speak.', 'Each of the two gets one minute. Everybody else asks one question.', 'Then vote. She is caught only if she has the most votes. With a tie, she walks.'], 'Ask Ines again. Which of his lies did he use in Room 909 at ten to eleven? Who was with him?'],
+  ['Tell us about him', ['Say who you are to Luca, and where he told you he was tonight.', 'Ask the question on your card. She answers at once. Then the next one.', 'After the last one, ask anything. Where was everybody at a quarter past eleven? Not on your card? Say “I do not know.”']],
+  ['Compare notes', ['Go around once. Say what you noticed tonight, and ask your question. She answers at once. A question to all? Everybody answers.', 'Then ask anything. Who wears gold heels? Who took them off?', '“Ask me later” is over. If it is not on your card, it did not happen to you.']],
+  ['Somebody is lying', ['Compare your numbers with his calendar. No two necklaces have the same number.', 'The killer may lie with her fingers too. The necklaces stay on, and nobody may check one.', 'Did two of you show the same number? If not, count to three and point. The two with the most fingers are in trouble.', 'Everybody else asks each of the two one question. Then go on.'], 'Is a number missing? Who of you would he have to explain it to?'],
+  ['The last word', ['Two of you kept something for this moment. Say it now.', 'Then each of the two in trouble gets one minute. Nobody interrupts.', 'Then vote. She is caught only if she has the most votes. With a tie, she walks.'], 'Ask Ines who called her bar, and ask who drank with him.'],
 ];
 const FAQ = [
   ['Is it made with AI?', 'The voices and the pictures, yes, and AI helped to write the story. It is one finished mystery. Nothing is made up while you play.'],
@@ -168,15 +168,16 @@ const SCREEN = {
     // Both sides get the same red box, so that a neighbour cannot spot the killer from the colour.
     return (s.part === 1
       ? `<div><p>Tonight you are</p><h1 class="role">${g.name}</h1><p>${esc(g.who)}</p></div><p class="guilt">${g.killer ? '<b>You killed Luca.</b> You may lie. Nobody else at this table may.' : '<b>You did not kill Luca.</b> You may not lie. Only the killer may.'}</p>
-        <dl>${row('How you know him', g.say)}${row('Where he told you he was tonight', g.cover ? `${g.lie}. ${g.cover}` : g.lie)}${row('Where you were at a quarter past eleven', g.was)}${row('Your question for round one', g.first)}<div><dt>What you are wearing</dt><dd class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></dd></div>${row('Your side mission', g.mission)}</dl>`
+        <dl>${row('How you know him', g.say)}${row('Where he told you he was tonight', g.cover ? `${g.lie}. ${g.cover}` : g.lie)}${row('Where you were at a quarter past eleven', g.was)}${row('Your question for round one', g.first)}${g.confess ? row('Your secret. Say it in round one, out loud', g.confess) : ''}<div><dt>What you are wearing</dt><dd class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></dd></div>${row('Your side mission', g.mission)}</dl>`
       : `<h1>${g.name}, one more thing</h1>${flower(`<text y="46" text-anchor="middle" font-family="Gloock, Georgia, serif" font-size="140" fill="#ffc61a">${g.number}</text>`, 'pendant')}
-        <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. Keep it to yourself until the phone counts to three.`)}${row('Your secret', g.secret)}${row(g.killer ? 'Some advice' : 'What you noticed. Tell the others in the next round', g.gossip)}${row('Your question for round two', g.ask)}${g.last ? row(g.killer ? 'If they ask' : 'Keep this for the last word, after round three', g.last) : ''}</dl>`)
+        <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. Keep it to yourself until the phone counts to three.`)}${g.secret ? row('Your secret', g.secret) : ''}${row(g.killer ? 'Some advice' : 'What you noticed. Tell the others in the next round', g.gossip)}${row('Your question for round two', g.ask)}${g.last ? row(g.killer ? 'If they ask' : 'Keep this for the last word, after round three', g.last) : ''}</dl>`)
       + `<div class="foot">${button(again.length > 1 ? 'My second card' : 'Hide my card', 'next')}</div>`;
   },
   talk: (s) => `<div><p>${s.round < 4 ? `Round ${s.round} of 3` : 'Before you vote'} · <span class="clock">0:00</span></p><h1>${ROUNDS[s.round - 1][0]}</h1></div><ol class="proof">${ROUNDS[s.round - 1][1].map((x, i) => `<li>${s.round === 1 && !i ? `<b>${esc(starter(game.players).name)} starts.</b> ` : ''}${x}</li>`).join('')}</ol>
-    ${ROUNDS[s.round - 1][2] ? `<details><summary>We are stuck</summary><p>${ROUNDS[s.round - 1][2]}</p></details>` : ''}${s.round > 2 ? `<section class="paper"><h2>What he told you</h2>${lies()}</section>` : ''}${evidence(s.round)}${guestList()}<small>Only the killer may lie. One question at a time. Do not like it? Take a sip instead, once each round. If they ask again, you answer. ${s.round < 3 ? 'Ten' : 'Five'} minutes is plenty.</small>
+    ${ROUNDS[s.round - 1][2] ? `<details><summary>We are stuck</summary><p>${ROUNDS[s.round - 1][2]}</p></details>` : ''}${s.round > 2 ? `<section class="paper"><h2>What he told you</h2>${lies()}</section>` : ''}${evidence(s.round)}${guestList()}<small>Only the killer may lie. One question at a time. Do not like it? Take a sip instead, once each round. Then nobody asks that again in this round. ${s.round < 3 ? 'Ten' : 'Five'} minutes is plenty.</small>
     <div class="foot">${button(s.round === 4 ? 'We are ready to vote' : 'We are done talking', 'next')}</div>`,
   fingers: () => `<h1>Your number, on your fingers</h1><p class="ready">After “1”, all of you hold up the number on your necklace. No talking. Keep your hands up.</p><div class="count" aria-live="assertive"></div><div class="foot">${button('Count us down', 'count')}</div>`,
+  point: () => `<h1>Who do you trust least?</h1><p class="ready">After “1”, all of you point at her. The woman with the most fingers gets one more question.</p><div class="count" aria-live="assertive"></div><div class="foot">${button('Count us down', 'count')}</div>`,
   vote: (s, p) => `<h1>${esc(p.name)}, who killed Luca?</h1><ul class="pick">${game.players.filter((o) => o !== p).map((o) => `<li><button data-act="pick" data-guest="${o.guest}" aria-pressed="${choice === o.guest}">${GUESTS[o.guest].name}<small>${esc(o.name)}</small></button></li>`).join('')}</ul><div class="foot">${button('Lock in my vote', 'vote', 'go', choice ? '' : 'disabled')}</div>`,
   verdict: () => {
     const { count, caught } = result(game.players, game.votes);
@@ -245,13 +246,13 @@ const ACT = {
   pick: (b) => { choice = b.dataset.guest; app.querySelectorAll('.pick button').forEach((o) => o.setAttribute('aria-pressed', o === b)); app.querySelector('[data-act=vote]').disabled = false; },
   vote: () => { game.votes[steps(game.players)[game.at].p] = choice; ACT.next(); },
   count: (b) => {
-    const box = app.querySelector('.count'), say = ['3', '2', '1'];
+    const box = app.querySelector('.count'), say = ['3', '2', '1'], point = step().type === 'point';
     b.disabled = true; app.querySelector('.ready').remove(); box.textContent = say.shift();
     ticking = setInterval(() => {
       if (say.length) { box.textContent = say.shift(); return; }
       clearInterval(ticking);
-      box.className = 'counted'; box.innerHTML = `<p>Hands up! Look around. This is Luca’s calendar:</p><section class="paper">${lies()}</section>`;
-      b.textContent = 'Now talk'; b.dataset.act = 'next'; b.disabled = false; b.focus({ preventScroll: true });
+      box.className = 'counted'; box.innerHTML = point ? '<p>Point! Who has the most fingers? Ask her one more question, and look at her face.</p>' : `<p>Hands up! Look around. This is Luca’s calendar:</p><section class="paper">${lies()}</section>`;
+      b.textContent = point ? 'She has answered' : 'Now talk'; b.dataset.act = 'next'; b.disabled = false; b.focus({ preventScroll: true });
     }, 1000);
   },
   finish: () => { try { localStorage.removeItem(SAVE); } catch { /* nothing was saved */ } game = { players: null, at: 0, votes: [] }; show('cover'); },

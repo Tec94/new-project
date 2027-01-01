@@ -39,10 +39,10 @@ test('the cover of the killer leaves two suspects, and the call to the bar clear
   }
   assert.match(PROOF[1], new RegExp(`number ${GUESTS[KILLER].number}\\.`));
   assert.match(PROOF.at(-1), new RegExp(`Milan was for ${GUESTS[KILLER].name}\\.`));
-  assert.match(secret, /At 10:50 you drank one Negroni with Luca/);
+  assert.match(secret, /called the bar, and at 10:50 you drank one Negroni with him/);
   assert.match(GUESTS[KILLER].ask, /Bianca, whose lipstick/, 'somebody at every table asks for it, so that Bianca has to admit it');
   assert.deepEqual(kept, ['margot', 'ines'], 'the last word brings one clue against Bianca and one for her, at every table');
-  assert.match(GUESTS.margot.last, /Bianca.*barefoot/);
+  assert.match(GUESTS.margot.last, /Bianca.*“I am not finished with him\.”/);
   assert.match(GUESTS.ines.last, /ten to eleven.*Room 909.*headache/);
   assert.ok(extra.every((g) => !GUESTS[g].last), 'the screen says that two of them kept something');
   assert.match(caption('pocket'), /going to call you FROM Milan/);
@@ -132,7 +132,7 @@ test('everyone gets two cards and one vote, and every line has its recording', (
 test('the free part ends after the first talk, and never between two cards', () => {
   for (const table of tables) {
     const all = steps(seat(table)), free = all.slice(0, freeUntil(seat(table)));
-    assert.deepEqual(free.at(-1), { type: 'talk', round: 1 });
+    assert.deepEqual(free.slice(-2), [{ type: 'talk', round: 1 }, { type: 'point' }]);
     assert.equal(free.filter((s) => s.type === 'card').length, table.length, 'each guest had her first card');
     assert.ok(!all.slice(free.length).some((s) => s.part === 1 || s.round === 1));
   }
