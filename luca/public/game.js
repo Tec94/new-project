@@ -5,63 +5,66 @@
 export const GUESTS = {
   bianca: {
     name: 'Bianca', who: "Luca's fiancée", lips: 'red', shoes: 'gold heels', number: 5, lie: 'Upstairs with a headache',
-    say: 'You are engaged to him. You have the ring, the date and a dress that Nonna chose. Try this: “He chose the ring himself. You can tell.”',
-    was: 'In the ladies’ room, alone, practising your birthday speech. You did see Luca earlier tonight. If someone asks about that, say “Ask me later.”',
+    say: 'You are engaged to him. You have the ring, the date (the first of May) and a dress that Nonna chose. Try this: “He chose the ring himself. You can tell.”',
+    was: 'In the ladies’ room, alone, practising your birthday speech. But you were upstairs with Luca before eleven. Do not deny it. If someone asks, say “Ask me later.”',
     first: 'To all: “Hands up. Who thought she was the only one?”',
     mission: 'Get someone to compliment your ring.',
-    secret: 'You were in Room 909 tonight. At 10:50 you drank one Negroni with Luca and asked him why your ring turns your finger green. You left at eleven. **The red kiss on the glass is yours.** If someone asks, you have to admit it.',
+    secret: 'At half past ten Luca told you that he was going upstairs with a headache. You went after him, to Room 909. At 10:50 you drank one Negroni with Luca and asked him why your ring turns your finger green. You left at eleven, furious, and you did not go up again. Your feet hurt, so you carried your heels. **The red kiss on the glass is yours.** If someone asks about any of this, you have to admit it.',
     gossip: 'At half past ten you heard Margot in the lobby, shouting “Forty thousand!” into her phone.',
     ask: '“Who here has met Nonna, and how was she?”',
   },
   margot: {
     name: 'Margot', who: 'His business partner', lips: 'plum', shoes: 'gold heels', number: 2, lie: 'At dinner with investors',
-    say: 'He sold you half of a beach bar. He has the ideas. You have the credit card.',
+    say: 'He sold you half of a beach bar, with furniture from Milan. He has the ideas. You have the credit card. If someone asks how the bar is doing, say “Ask me later.”',
     was: 'On the terrace, alone, on hold with your bank.',
-    first: 'To Bianca: “Lovely ring. Do you know who paid for it?”',
+    first: 'To Ines: “A year of free drinks. Who pays for that?”',
     mission: 'Get someone to say “receipt”. Do not say it first.',
-    secret: 'Luca owes you forty thousand euros. Tonight you found out that **the beach bar does not exist**. The photos are of somebody else’s beach. At half past ten you shouted the sum into your phone, in the lobby. If someone asks about money, you have to admit it.',
+    secret: 'Luca owes you forty thousand euros. Tonight you found out that **the beach bar does not exist**. The photos are of somebody else’s beach. At half past ten you shouted the sum into your phone, in the lobby. If someone asks about money, you have to admit it. Your heels stayed on all night.',
     gossip: 'At ten you saw Ines push a bunch of sunflowers into the ice crusher. One by one.',
     ask: '“Who else at this table gave him money?”',
+    last: 'At eleven you saw Bianca come out of the lift. She was furious, and **she was barefoot, with her gold heels in her hand.**',
   },
   tess: {
     name: 'Tess', who: 'His long-distance love', lips: 'nude', shoes: 'gold heels', number: 3, lie: 'In Milan until Monday', killer: true,
     // Without this cover the finger count points at her alone, at every table. With it, two women show five.
-    cover: 'Do not say that. Say that he was **upstairs with a headache**. Bianca will say the same.',
+    cover: 'Do not say that. Say that he was **upstairs with a headache**, and that he told you so at the cake. Bianca has the same story.',
     say: 'You are cabin crew. Three months of airport goodbyes, and he cried at every one. Try this: “Security brought him a chair.”',
     was: 'In Room 909. So make something up. “In the cloakroom, looking for my coat” is nice and boring.',
-    first: 'To Ines: “You saw him every night. Did he ever talk about me?”',
+    first: 'To Margot: “Half a beach bar. Which half?”',
     mission: 'Do not get caught.',
-    secret: 'Here is why you did it. Luca told you his Nonna was dying in Milan, and you gave him your savings for her operation. Six thousand euros. Tonight you **saw Nonna doing the limbo**. Somebody may have heard you whisper. Somebody may have seen you at the bar before midnight, barefoot. That was not you, of course.',
-    gossip: 'Make Bianca look guilty. Say that you saw her at eleven, **and that she was furious.** Her number is five. When you all show your numbers, **show five, not three.** In trouble? Take your sip. Never say that you lied.',
+    secret: 'Here is why you did it. Luca told you his Nonna was dying in Milan, and you gave him your savings for her operation. Six thousand euros. Tonight you **saw Nonna doing the limbo**. You took the stairs at 11:09, barefoot. At half past eleven you sat at the bar and wrote the sum on a napkin. None of that was you, of course.',
+    gossip: 'Make Bianca look guilty. Say that she came past the cloakroom at eleven, **and that she was furious.** You saw his calendar, and her number is five. When you all show your numbers, **show five, not three.** In trouble? Take your sip. Never say that you lied.',
     ask: '“Bianca, whose lipstick is on that glass?”',
+    last: 'You never gave him money. You thought that Nonna was fine, and she is a wonderful dancer. Your heels stayed on all night.',
   },
   ines: {
     name: 'Ines', who: 'Head bartender at this hotel', lips: 'red', shoes: 'black flats', number: 7, lie: 'In the cellar, choosing wine',
     say: 'He came to your bar every night for a year. He never paid for one drink. Try this: “His bill is longer than our wine list.”',
     was: 'Behind the bar, alone, crushing ice.',
-    first: 'To Tess: “Three months of airports. Did you ever see him get on a plane?”',
-    mission: 'Get someone to bring you a glass of water.',
+    first: 'To Bianca: “He sat at my bar every night. Where did you think he was?”',
+    mission: 'Get someone to say “Cheers” to you.',
     secret: 'At ten you pushed all the sunflowers he ever gave you into the ice crusher, and you said “I will kill him.” The whole kitchen clapped. If someone asks, you have to admit it.',
-    gossip: 'Just before midnight a woman sat down at your dark bar and drank a double whisky in one go. You never saw her face, and she never said a word. She wrote **“6,000 €”** on a napkin. **She was barefoot, and her gold heels were on the counter.**',
-    ask: '“Which of you has been in Room 909 tonight?”',
+    gossip: 'At half past eleven a woman sat down at your dark bar and drank a double whisky in one go. You never saw her face, and she never said a word. She wrote **“6,000 €”** on a napkin. **She was barefoot, and her gold heels were on the counter.**',
+    ask: '“Who came to my bar at half past eleven?”',
+    last: 'At ten to eleven Luca called your bar from Room 909. He said: **“Two Negronis, sunflower. One is for my headache.”**',
   },
   coco: {
     name: 'Coco', who: 'Influencer', lips: 'pink', shoes: 'gold heels', number: 1, lie: 'On a digital detox in the mountains',
     say: 'You posted a photo of his hand once. Only the hand. It got nine thousand likes.',
     was: 'On the dance floor, filming Nonna.',
-    first: 'To Bianca: “I posted a photo of his hand. Did you not see it? Everybody saw it.”',
+    first: 'To all: “Who here follows me? Be honest.”',
     mission: 'Take a group photo. Look at it, and say “Again.”',
-    secret: 'You bought his followers. All eleven thousand of them. If someone asks, you have to admit it.',
+    secret: 'You bought his followers. All eleven thousand of them. Confess it in round two, before you ask your question. Your heels stayed on all night.',
     gossip: 'You watched your first video of the limbo again, the one from twenty to eleven. Behind the camera a woman whispers: **“That is Nonna?”** She sounds like she is about to cry. You never see her.',
-    ask: '“Who was near the dance floor when Nonna did the limbo?”',
+    ask: '“Who here thought that Nonna was ill?”',
   },
   frankie: {
     name: 'Frankie', who: 'His therapist', lips: 'bare', shoes: 'black boots', number: 4, lie: 'On a silent retreat',
     say: 'You were his therapist. Yes, you know. You have talked about it with your own therapist.',
     was: 'Asleep in an armchair in the lobby.',
-    first: 'To Margot: “When did you first notice that he never brings his wallet?”',
+    first: 'To Tess: “He cried at every airport. Did you ever see a real tear?”',
     mission: 'Ask “And how did that make you feel?” three times.',
-    secret: 'You wrote “charming, no morals, great hair” in his file, and then you gave him your number. If someone asks, you have to admit it.',
+    secret: 'You wrote “charming, no morals, great hair” in his file, and then you gave him your number. Confess it in round two, before you ask your question.',
     gossip: 'In his last session he said: **“I told one of them that Nonna is dying. It worked really well.”** He did not say which one. It was private, but he is dead.',
     ask: '“What did he tell you about his family?”',
   },
@@ -71,7 +74,7 @@ export const GUESTS = {
     was: 'Outside in the snow, arguing with a taxi driver.',
     first: 'To Bianca: “When is the wedding? I ask as his lawyer.”',
     mission: 'Say “Objection!” twice, and mean it.',
-    secret: 'You wrote a contract that says he may never marry anyone. He signed it without reading it. If someone asks, you have to admit it.',
+    secret: 'You wrote a contract that says he may never marry anyone. He signed it without reading it. Confess it in round two, before you ask your question.',
     gossip: 'Last week he asked you if he has to pay back money that somebody gave him **“for an operation”**. You asked whose operation. He said: “Nobody’s.”',
     ask: '“Who here paid for something she never got?”',
   },
@@ -81,9 +84,9 @@ export const GUESTS = {
     was: 'In the lobby, still waiting, on your fourth bread basket.',
     first: 'To all: “Be honest. How long did he let you wait on your first date?”',
     mission: 'Get someone to tell you about their worst first date.',
-    secret: 'You already told your mother that he is the one. If someone asks, you have to admit it.',
+    secret: 'You already told your mother that he is the one. Confess it in round two, before you ask your question. Your heels stayed on all night.',
     gossip: 'At twenty to eleven a woman in gold heels stopped in front of you and stared at the dance floor. You only saw her back. She said: **“But she is dying.”**',
-    ask: '“Who took her shoes off tonight?”',
+    ask: '“Who was near the dance floor when Nonna did the limbo?”',
   },
 };
 
@@ -134,7 +137,7 @@ export const PROOF = [
   'The woman on the stairs had gold heels.',
   'His last words were about Milan. In his calendar, Milan is number 3.',
   'So if nobody showed a three, the killer hid it. If two of you showed a five, one of the two was lying.',
-  'Bianca had a drink with him at ten to eleven. She knew that he was not in Milan. So it was Tess.',
+  'At ten to eleven Bianca had a drink with him, and he told the bar about his headache. So the headache was her lie. Milan was for Tess.',
 ];
 
 /** The invitation that the host sends to her friends. The last line of the evening is about its first sentences. */
@@ -174,11 +177,14 @@ export const steps = (players) => {
     { type: 'play', line: 'note' }, { type: 'play', line: 'glass' }, { type: 'talk', round: 1 },
     { type: 'play', line: 'stairs' }, ...round('card', { part: 2 }), { type: 'talk', round: 2 },
     { type: 'play', line: 'pocket' }, { type: 'play', line: 'calendar' }, { type: 'fingers' }, { type: 'talk', round: 3 },
-    { type: 'play', line: 'slip' }, { type: 'talk', round: 4 },
+    { type: 'talk', round: 4 },
     { type: 'play', line: 'vote' }, ...round('vote'),
-    { type: 'play', line: 'reveal' }, { type: 'verdict' }, { type: 'play', line: 'goodnight' }, { type: 'end' },
+    { type: 'play', line: 'slip' }, { type: 'play', line: 'reveal' }, { type: 'verdict' }, { type: 'play', line: 'goodnight' }, { type: 'end' },
   ];
 };
+
+/** Bianca speaks last in round one. Her lie is the true one, so the copy must not come after it at some tables and before it at others. */
+export const starter = (players) => players[(players.findIndex((p) => p.guest === 'bianca') + 1) % players.length];
 
 /** Round one is free. The first step after it. */
 export const freeUntil = (players) => steps(players).findIndex((s) => s.line === 'stairs');

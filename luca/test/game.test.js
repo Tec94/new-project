@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import times from '../public/audio/times.js';
-import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, freeUntil, groupChat, invitation, receipt, result, steps } from '../public/game.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, freeUntil, groupChat, invitation, receipt, result, starter, steps } from '../public/game.js';
 
 const all = Object.keys(GUESTS), core = all.slice(0, 4), extra = all.slice(4);
 const tables = Array.from({ length: 2 ** extra.length }, (_, bits) => [...core, ...extra.filter((_, i) => bits >> i & 1)]);
@@ -28,8 +28,8 @@ test('the finger count exposes a lie: only the killer can leave a gap at Milan',
   }
 });
 
-test('the cover of the killer leaves two suspects, and the drink at ten to eleven clears the other one', () => {
-  const { cover, gossip } = GUESTS[KILLER], { lie, number, secret } = GUESTS.bianca;
+test('the cover of the killer leaves two suspects, and the call to the bar clears the other one', () => {
+  const { cover, gossip } = GUESTS[KILLER], { lie, number, secret } = GUESTS.bianca, kept = core.filter((g) => g !== KILLER && GUESTS[g].last);
   assert.ok(cover.includes(lie.toLowerCase()), 'she claims the same lie as Bianca');
   assert.equal(number, 5);
   assert.match(gossip, /show five/);
@@ -38,11 +38,14 @@ test('the cover of the killer leaves two suspects, and the drink at ten to eleve
     assert.deepEqual(table.filter((_, i) => shown.filter((n) => n === shown[i]).length > 1).sort(), ['bianca', KILLER].sort());
   }
   assert.match(PROOF[1], new RegExp(`number ${GUESTS[KILLER].number}\\.`));
-  assert.match(PROOF.at(-1), new RegExp(`So it was ${GUESTS[KILLER].name}\\.`));
+  assert.match(PROOF.at(-1), new RegExp(`Milan was for ${GUESTS[KILLER].name}\\.`));
   assert.match(secret, /At 10:50 you drank one Negroni with Luca/);
-  assert.match(GUESTS.ines.ask, /Room 909/, 'somebody at every table asks for it, so that Bianca has to admit it');
-  assert.match(caption('slip'), /at ten fifty/);
-  assert.match(caption('pocket'), /going to call you FROM Milan/, 'nobody says this to a woman who had a drink with him');
+  assert.match(GUESTS[KILLER].ask, /Bianca, whose lipstick/, 'somebody at every table asks for it, so that Bianca has to admit it');
+  assert.deepEqual(kept, ['margot', 'ines'], 'the last word brings one clue against Bianca and one for her, at every table');
+  assert.match(GUESTS.margot.last, /Bianca.*barefoot/);
+  assert.match(GUESTS.ines.last, /ten to eleven.*Room 909.*headache/);
+  assert.ok(extra.every((g) => !GUESTS[g].last), 'the screen says that two of them kept something');
+  assert.match(caption('pocket'), /going to call you FROM Milan/);
 });
 
 test('no recording breaks the alibi that the card gives to the killer', () => {
@@ -52,11 +55,18 @@ test('no recording breaks the alibi that the card gives to the killer', () => {
   assert.match(GUESTS.bianca.was, /Ask me later/, 'Bianca must not deny the room before her second card tells her about it');
 });
 
-test('the slip that clears Bianca comes after the finger count, and the table talks once more before the vote', () => {
+test('the phone clears Bianca only after the vote, so the last word is a real choice', () => {
   const s = steps(seat(core)), at = (f) => s.findIndex(f);
-  assert.ok(at((x) => x.type === 'fingers') < at((x) => x.round === 3) && at((x) => x.round === 3) < at((x) => x.line === 'slip'));
-  assert.ok(at((x) => x.line === 'slip') < at((x) => x.round === 4) && at((x) => x.round === 4) < at((x) => x.line === 'vote'));
-  assert.ok(!/apology|means nothing/.test(caption('slip')), 'the narrator does not clear her, the table does');
+  assert.ok(at((x) => x.type === 'fingers') < at((x) => x.round === 3) && at((x) => x.round === 3) < at((x) => x.round === 4) && at((x) => x.round === 4) < at((x) => x.type === 'vote'));
+  assert.equal(at((x) => x.line === 'slip'), s.findLastIndex((x) => x.type === 'vote') + 1);
+  assert.equal(at((x) => x.line === 'reveal'), at((x) => x.line === 'slip') + 1);
+});
+
+test('in round one Bianca speaks after the killer, in every order of seats', () => {
+  for (let i = 0; i < 4; i++) for (const order of [core, core.toReversed()]) {
+    const p = seat([...order.slice(i), ...order.slice(0, i)]), from = p.indexOf(starter(p));
+    assert.equal(p[(from + p.length - 1) % p.length].guest, 'bianca');
+  }
 });
 
 test('each first question goes to somebody who is always there, and never to herself', () => {

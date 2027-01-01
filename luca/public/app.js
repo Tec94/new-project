@@ -1,4 +1,4 @@
-import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, freeUntil, groupChat, invitation, receipt, result, steps } from './game.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, freeUntil, groupChat, invitation, receipt, result, starter, steps } from './game.js';
 import { contact, legal, payLink, price, refundDays, seller } from './config.js';
 import times from './audio/times.js';
 
@@ -52,7 +52,7 @@ const lies = () => `<ul class="lies">${calendar(game.players).map((l) => `<li><b
 /** What the table knows by now, in the order of the night. */
 const evidence = (round) => {
   const f = [['11:12', 'Luca sends one voice note to all of you. He is alive. Somebody is at the door.', 'note'], ['11:40', 'Celeste finds him. One hit with an ice bucket.']];
-  f.unshift(round < 4 ? ['Room', 'Two glasses in Room 909. One has a kiss in red lipstick.'] : ['10:50', 'The lady with the red lipstick drinks a Negroni with him in Room 909. She leaves by the lift at eleven.']);
+  f.unshift(['Room', 'Two glasses in Room 909. One has a kiss in red lipstick.']);
   if (round > 1) f.splice(1, 0, ['11:05', 'The lift breaks. Only the stairs go up.'], ['11:09', 'A woman walks up the stairs. Barefoot, gold heels in her hand.', 'stairs']);
   if (round > 2) f.splice(4, 0, ['11:14', '“I can explain Milan. I was going to call you from Milan!” Then the bucket.', 'pocket']);
   return `<section class="paper"><h2>What we know</h2><ul class="facts">${f.map(([t, x, line]) => `<li><time>${t}</time><span>${x}</span>${line ? button(PLAY, 'hear', 'hear', `data-line="${line}" aria-label="Hear the ${t} recording again"`) : ''}</li>`).join('')}</ul></section>`;
@@ -104,10 +104,10 @@ sound.addEventListener('error', () => {
 // ---- Screens
 let open = false, choice = null, ticking, names = ['', '', '', ''], invite = { when: '', where: '' };
 const ROUNDS = [
-  ['Tell us about him', 'Go around once. Say who you are to Luca, where he told you he was tonight, and where you were at a quarter past eleven. Then ask the question on your card, and anything else. Not on your card? Say “Ask me later.” You get a second card.'],
-  ['Compare notes', 'Go around once. Each of you says what she noticed tonight, and asks her question. After that, ask anything. Who wears gold heels? You know everything now. If it is not on your card, it did not happen to you.'],
-  ['Somebody is lying', 'The killer may lie with her fingers too. Compare the numbers with his calendar. The necklaces stay on, and nobody may check one. You only have her word.', 'Is a number missing? Did two of you show the same one? What did Luca still have to explain, and to whom?'],
-  ['The last word', 'Point at the two women you trust least. Each of them gets one minute. Everybody else may ask one question. Then vote. She is caught only if she has the most votes. With a tie, she walks.', 'Read what we know again. Who had already seen him tonight? Could he still tell her that he was in Milan?'],
+  ['Tell us about him', ['Say who you are to Luca, and where he told you he was tonight.', 'Ask the question on your card. She answers at once. Then the next one.', 'After the last one, ask anything. Where was everybody at a quarter past eleven? Not on your card? Say “Ask me later.”', 'Before you go on, count to three, and all of you point at the woman you trust least. She gets one more question.']],
+  ['Compare notes', ['Go around once. Say what you noticed tonight, and ask your question. She answers at once.', 'Then ask anything. Who wears gold heels?', '“Ask me later” is over. If it is not on your card, it did not happen to you.']],
+  ['Somebody is lying', ['Compare your numbers with his calendar. No two necklaces have the same number.', 'The killer may lie with her fingers too.', 'The necklaces stay on, and nobody may check one. You only have her word.'], 'Is a number missing? Did two of you show the same one?'],
+  ['The last word', ['Two of you kept something for this moment. Say it now.', 'Did two of you show the same number? Those two speak. If not, count to three and point. The two with the most fingers speak.', 'Each of the two gets one minute. Everybody else asks one question.', 'Then vote. She is caught only if she has the most votes. With a tie, she walks.'], 'Ask Ines again. Which of his lies did he use in Room 909 at ten to eleven? Who was with him?'],
 ];
 const FAQ = [
   ['Is it made with AI?', 'The voices and the pictures, yes, and AI helped to write the story. It is one finished mystery. Nothing is made up while you play.'],
@@ -170,11 +170,11 @@ const SCREEN = {
       ? `<div><p>Tonight you are</p><h1 class="role">${g.name}</h1><p>${esc(g.who)}</p></div><p class="guilt">${g.killer ? '<b>You killed Luca.</b> You may lie. Nobody else at this table may.' : '<b>You did not kill Luca.</b> You may not lie. Only the killer may.'}</p>
         <dl>${row('How you know him', g.say)}${row('Where he told you he was tonight', g.cover ? `${g.lie}. ${g.cover}` : g.lie)}${row('Where you were at a quarter past eleven', g.was)}${row('Your question for round one', g.first)}<div><dt>What you are wearing</dt><dd class="wear"><span>${lips(g.lips)}${mouth(g)}</span><span>${shoes(g.shoes)}${g.shoes}</span></dd></div>${row('Your side mission', g.mission)}</dl>`
       : `<h1>${g.name}, one more thing</h1>${flower(`<text y="46" text-anchor="middle" font-family="Gloock, Georgia, serif" font-size="140" fill="#ffc61a">${g.number}</text>`, 'pendant')}
-        <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. Keep it to yourself until the phone counts to three.`)}${row('Your secret', g.secret)}${row(g.killer ? 'Some advice' : 'What you noticed. Tell the others in the next round', g.gossip)}${row('Your question for round two', g.ask)}</dl>`)
+        <dl>${row('Your necklace', `Luca gave you a sunflower necklace. There is a small **${g.number}** on the back. Keep it to yourself until the phone counts to three.`)}${row('Your secret', g.secret)}${row(g.killer ? 'Some advice' : 'What you noticed. Tell the others in the next round', g.gossip)}${row('Your question for round two', g.ask)}${g.last ? row(g.killer ? 'If they ask' : 'Keep this for the last word, after round three', g.last) : ''}</dl>`)
       + `<div class="foot">${button(again.length > 1 ? 'My second card' : 'Hide my card', 'next')}</div>`;
   },
-  talk: (s) => `<div><p>${s.round < 4 ? `Round ${s.round} of 3` : 'Before you vote'} · <span class="clock">0:00</span></p><h1>${ROUNDS[s.round - 1][0]}</h1></div><p>${ROUNDS[s.round - 1][1]}</p>
-    ${ROUNDS[s.round - 1][2] ? `<details><summary>We are stuck</summary><p>${ROUNDS[s.round - 1][2]}</p></details>` : ''}${s.round > 2 ? `<section class="paper"><h2>What he told you</h2>${lies()}</section>` : ''}${evidence(s.round)}${guestList()}<p><small>Only the killer may lie. Do not like a question? Take a sip. One sip each round, so if they ask again, you answer. ${s.round < 4 ? 'Ten' : 'Five'} minutes is plenty.</small></p>
+  talk: (s) => `<div><p>${s.round < 4 ? `Round ${s.round} of 3` : 'Before you vote'} · <span class="clock">0:00</span></p><h1>${ROUNDS[s.round - 1][0]}</h1></div><ol class="proof">${ROUNDS[s.round - 1][1].map((x, i) => `<li>${s.round === 1 && !i ? `<b>${esc(starter(game.players).name)} starts.</b> ` : ''}${x}</li>`).join('')}</ol>
+    ${ROUNDS[s.round - 1][2] ? `<details><summary>We are stuck</summary><p>${ROUNDS[s.round - 1][2]}</p></details>` : ''}${s.round > 2 ? `<section class="paper"><h2>What he told you</h2>${lies()}</section>` : ''}${evidence(s.round)}${guestList()}<p><small>Only the killer may lie. One question at a time. Do not like it? Take a sip instead, once each round. If they ask again, you answer. ${s.round < 3 ? 'Ten' : 'Five'} minutes is plenty.</small></p>
     <div class="foot">${button(s.round === 4 ? 'We are ready to vote' : 'We are done talking', 'next')}</div>`,
   fingers: () => `<h1>Your number, on your fingers</h1><p class="ready">After “1”, all of you hold up the number on your necklace. No talking. Keep your hands up.</p><div class="count" aria-live="assertive"></div><div class="foot">${button('Count us down', 'count')}</div>`,
   vote: (s, p) => `<h1>${esc(p.name)}, who killed Luca?</h1><ul class="pick">${game.players.filter((o) => o !== p).map((o) => `<li><button data-act="pick" data-guest="${o.guest}" aria-pressed="${choice === o.guest}">${GUESTS[o.guest].name}<small>${esc(o.name)}</small></button></li>`).join('')}</ul><div class="foot">${button('Lock in my vote', 'vote', 'go', choice ? '' : 'disabled')}</div>`,
