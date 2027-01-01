@@ -111,7 +111,7 @@ const ROUNDS = [
 ];
 const FAQ = [
   ['Is it made with AI?', 'The voices and the pictures, yes, and AI helped to write the story. It is one finished mystery. Nothing is made up while you play.'],
-  ['Who can play?', '4 to 8 people at one table, with one phone. It is written for women who like to accuse each other.'],
+  ['Who can play?', '4 to 8 people at one table, with one phone. You do not have to act. Your card tells you what to say. It is written for women who like to accuse each other.'],
   ['How long does it take?', 'About an hour, if nobody cries.'],
   ['Can we play it twice?', 'No. The killer is the same in every game. But you can host it again for friends who do not know the ending.'],
   refundDays && contact && ['What if we do not like it?', `Write to ${esc(contact)} within ${refundDays} days and you get the ${money(price)} back.`],
@@ -125,17 +125,24 @@ const letter = {
   paid: paidLink,
 };
 const SEND = !!navigator.share;
+const early = () => (locked() ? button(`Buy it before the party, ${money(price)}`, 'pay', 'quiet') : '');
+// A stranger is alone, so the chat comes first. Somebody who paid or comes from the chat is there to play.
+const begin = () => {
+  const alone = locked() && !new URLSearchParams(location.search).has('from');
+  const two = [button('Start the evening', 'setup', alone ? 'quiet' : 'go'), button('Ask the group chat', 'ask', alone ? 'go' : 'quiet')];
+  return (alone ? two.reverse() : two).join('');
+};
 const SCREEN = {
-  cover: () => `<h1>Everyone Dated Luca</h1><p>Luca is dead. All of you were his girlfriend. One of you did it. A murder mystery for 4 to 8 friends and one phone.</p>
+  cover: () => `<h1>Everyone Dated Luca</h1><p>Luca is dead. You all dated him. One of you did it. A murder mystery for 4 to 8 friends${locked() ? `. Round one is free, then ${money(price)} for all of you` : ' and one phone'}.</p>
     <div class="hero">${flower('<clipPath id="disk"><circle r="96"/></clipPath><image href="img/luca.jpg" x="-112" y="-104" width="200" height="248" clip-path="url(#disk)"/>', 'flower')}<button class="last" data-act="tease">${PLAY}Hear his last voice note</button></div>
-    <div class="band">${load()?.players ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') : button('Start the evening', 'setup')}${button('Ask the group chat', 'ask', 'quiet')}${locked() ? button(`Have the whole night ready, ${money(price)}`, 'pay', 'quiet') : ''}${payLink && paid ? button('Open it on another phone', 'paid', 'quiet') : ''}<small>${locked() ? `Round one is free. Then ${money(price)} once, for the whole table. ` : ''}About an hour. The host plays too. Nothing to print, nothing to install.</small></div>
-    <section class="paper"><h2>How the night goes</h2><ol class="proof"><li>The phone tells you what happened. Then it goes around, and each of you reads a secret card.</li><li>You talk for three rounds. Each round brings new evidence. Only the killer may lie.</li><li>You vote in secret. Then you hear who did it.</li></ol></section>
-    <section class="paper"><h2>Who would you be?</h2><ul class="cast">${Object.values(GUESTS).map((g) => `<li>${lips(g.lips)}<span><b>${g.name}</b> ${esc(g.who)}</span></li>`).join('')}</ul><p>The phone decides.</p></section>
+    <div class="band">${load()?.players ? button('Continue the evening', 'resume') + button('Start a new game', 'setup', 'quiet') + button('Ask the group chat', 'ask', 'quiet') : begin()}${early()}${payLink && paid ? button('Open it on another phone', 'paid', 'quiet') : ''}<small>One phone, about an hour. The host plays too. Nothing to print, nothing to install.</small></div>
+    <section class="paper"><h2>How the night goes</h2><ol class="proof"><li>The phone tells you what happened. Then it goes around, and each of you reads a secret card.</li><li>You talk for three rounds. Each round brings new evidence. Only the killer may lie.</li><li>You vote in secret. Then you hear who did it, and how you could have known.</li></ol></section>
+    <section class="paper"><h2>Who would you be?</h2><ul class="cast">${Object.values(GUESTS).map((g) => `<li>${lips(g.lips)}<span><b>${g.name}</b> ${esc(g.who)}</span></li>`).join('')}</ul><p>The phone decides. Coco’s card starts like this: “${esc(GUESTS.coco.say)}”</p></section>
     ${payLink ? `<h2>Before you ask</h2>${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}` : ''}${about()}`,
   tease: () => `${speak('note')}<p class="after" hidden>He sent that at 11:12. To all of you. At 11:40 he was dead.</p><div class="foot">${button('Ask the group chat', 'ask')}${button('Start the evening', 'setup', 'quiet')}${button('Back', 'cover', 'quiet')}</div>`,
-  ask: () => `<h1>Ask the group chat</h1><p>You need 4 to 8 people, you included.</p>${whenWhere()}
+  ask: () => `<h1>Ask the group chat</h1><p>You need 4 to 8 people, you included. Day and place can stay empty.</p>${whenWhere()}
     <section class="paper"><p class="letter">${esc(letter.ask())}</p></section>
-    <div class="foot">${button(SEND ? 'Send to the group chat' : 'Copy the message', 'send')}${button('Everybody is in. Now the secret invitation', 'invite', 'quiet')}${locked() ? button(`Have the whole night ready, ${money(price)}`, 'pay', 'quiet') : ''}${button('Back', 'cover', 'quiet')}</div>`,
+    <div class="foot">${button(SEND ? 'Send to the group chat' : 'Copy the message', 'send')}${button('Everybody is in. Now the secret invitation', 'invite', 'quiet')}${early()}${button('Back', 'cover', 'quiet')}</div>`,
   invite: () => `<h1>The secret invitation</h1><p>Send this on the day, to each of them alone. Not to the group. You will see why at the end.</p>${whenWhere()}
     <section class="paper"><p class="letter">${esc(letter.invite())}</p></section>
     <div class="foot">${button(SEND ? 'Send the invitation' : 'Copy the invitation', 'send')}${button('Back', 'cover', 'quiet')}</div>`,
@@ -145,7 +152,7 @@ const SCREEN = {
       ? `<div><p>That was round one</p><h1>Somebody is lying to you</h1></div><p>${money(price)} opens the rest for the whole table. That is ${money(price / n)} for each of you. One of you pays, once.</p>
         <section class="paper"><h2>Still to come</h2><ul class="more"><li>What the camera on the stairs saw</li><li>A second secret card for each of you</li><li>The last recording of Luca</li><li>Your vote, and who did it</li></ul></section>
         <p>${load() ? 'Your evening waits here while you pay.' : 'This browser cannot save your evening. Open this page in Safari or Chrome before you pay.'}${promise}</p>`
-      : `<div><p>Before the party</p><h1>Have the whole night ready</h1></div><p>${money(price)} once, for everybody. Then nothing stops you after round one.</p>
+      : `<div><p>Before the party</p><h1>Have the whole night ready</h1></div><p>${money(price)} once, for the whole group. If you pay now, the game will not stop after round one.</p>
         <section class="paper"><h2>What you get</h2><ul class="more"><li>The whole mystery, for 4 to 8 players</li><li>It works on any phone with a browser</li><li>You can host it again for friends who do not know the ending</li></ul></section><p>No account, nothing to install.${promise}</p>`)
       + `<div class="foot">${button(`Pay ${money(price)}`, 'buy')}${button(n ? 'Back to round one' : 'Play round one first, for free', 'unpay', 'quiet')}<small>You pay with Stripe, then come back here.${contact ? ` Paid, and still locked? Write to ${esc(contact)}.` : ''}</small>${about()}</div>`;
   },
@@ -153,7 +160,7 @@ const SCREEN = {
     <section class="paper"><p class="link">${esc(paidLink())}</p></section>
     <div class="foot">${button(SEND ? 'Send it to myself' : 'Copy my link', 'send')}${load()?.players ? button('Continue the evening', 'resume', 'quiet') : button('Ask the group chat', 'ask', 'quiet') + button('Start the evening', 'setup', 'quiet')}${contact ? `<small>Lost it? Write to ${esc(contact)}.</small>` : ''}</div>`,
   setup: () => `<h1>Are all of you in the room?</h1><p>Deal only when you are. The killer is the same in every game, and the cards give her away. Somebody knows the ending? Then she only keeps time.</p><ul class="names">${names.map((n, i) => `<li><input id="name${i}" data-i="${i}" value="${esc(n)}" placeholder="Player ${i + 1}" maxlength="14" autocomplete="off" required pattern=".*\\S.*" title="A name for each player" enterkeyhint="next" aria-label="Name of player ${i + 1}">${names.length > MIN ? button('×', 'drop', 'drop', `data-i="${i}" aria-label="Remove player ${i + 1}"`) : ''}</li>`).join('')}</ul>
-    ${names.length < MAX ? button('Add a player', 'add', 'quiet') : ''}<div class="foot">${button('We are all here. Deal the cards', 'deal')}${button('Back', 'cover', 'quiet')}</div>`,
+    ${names.length < MAX ? button('Add a player', 'add', 'quiet') : ''}<div class="foot">${button('We are all here. Deal the cards', 'deal')}${button('Not yet. Ask the group chat', 'ask', 'quiet')}</div>`,
   play: (s) => `${speak(s.line)}<div class="foot">${again.length ? button('Back to the table', 'next') : button('Skip', 'next', 'go', 'data-after="Continue"')}</div>`,
   gate: (s, p) => `<div class="grow"></div><p>Pass the phone to</p><h1 class="role">${esc(p.name)}</h1><p>${s.type === 'vote' ? 'Your vote is secret.' : 'Everybody else looks away.'}</p><div class="grow"></div>${s.type === 'card' && !again.length ? `<section class="paper"><p>${esc(p.name)}, read this out first. The others talk about it while you read your card.</p><h2>${esc(MEANWHILE[s.p + MAX * (s.part - 1)])}</h2></section>` : ''}<div class="foot">${button(`I am ${esc(p.name)}`, 'open')}${again.length ? button('Back to the table', 'back', 'quiet') : ''}</div>`,
   card: (s, p) => {
