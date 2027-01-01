@@ -10,6 +10,7 @@ const load = () => { try { const g = JSON.parse(localStorage.getItem(SAVE)); ret
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(game)); } catch { /* private mode: play without it */ } };
 const go = (at) => { game.at = at; game.since = Date.now(); save(); show(); };
 const next = () => { const at = game.back ?? game.at + 1; delete game.back; go(at); }; // back: they left the payment screen to talk a little more
+let place = -1; // the button that opened a card or a recording again
 let again = []; // cards or recordings that somebody opens a second time. The game itself does not move.
 const step = () => again[0] ?? (locked() && game.at >= freeUntil(game.players) ? { type: 'pay' } : steps(game.players)[game.at]);
 
@@ -239,6 +240,7 @@ const show = (name) => {
   scrollTo(0, 0); const h = app.querySelector('h1'), over = h.previousElementSibling;
   if (over?.tagName === 'P') { over.id = 'over'; h.id = 'title'; h.setAttribute('aria-labelledby', 'over title'); } // “Pass the phone to Jule”, not only “Jule”
   h.tabIndex = -1; h.focus({ preventScroll: true });
+  if (place >= 0 && !again.length) { app.querySelectorAll('[data-act]')[place]?.focus(); place = -1; }
 };
 
 // The share menu of the phone. Without one, or when the browser refuses it: copy.
@@ -252,6 +254,7 @@ const send = async (b) => {
     getSelection().selectAllChildren(box); b.textContent = 'Now copy the marked text';
   }
 };
+const spot = (b) => [...app.querySelectorAll('[data-act]')].indexOf(b);
 const ACT = {
   ...Object.fromEntries(['cover', 'ask', 'invite', 'pay', 'paid', 'setup'].map((name) => [name, () => show(name)])),
   tease: () => { show('tease'); cue('note'); ACT.play(); },
@@ -260,7 +263,7 @@ const ACT = {
   unpay: () => (game.players ? (game.back = game.at, go(steps(game.players).findIndex((s) => s.type === 'talk'))) : show('setup')),
   resume: () => { const g = load(); if (!g) return show('cover'); game = g; awake(); keep(); show(); },
   add: () => { names.push(''); show('setup'); document.getElementById(`name${names.length - 1}`).focus(); shown = 0; },
-  drop: (b) => { names.splice(b.dataset.i, 1); show('setup'); },
+  drop: (b) => { names.splice(b.dataset.i, 1); show('setup'); app.querySelector('[data-act=add]').focus({ preventScroll: true }); },
   deal: () => {
     if ([...app.querySelectorAll('input')].some((i) => !i.reportValidity())) return;
     game = { players: deal(names.map((n) => n.trim()).map((n, i, all) => (all.indexOf(n) < i ? `${n} (${i + 1})` : n))), votes: [], dealt: Date.now() }; count('start'); awake(); keep(); go(0);
@@ -268,8 +271,8 @@ const ACT = {
   play: () => { if (sound.error) sound.load(); if (sound.ended) sound.currentTime = 0; sound.paused ? sound.play().catch(() => {}) : sound.pause(); },
   open: () => { open = true; choice = null; show(); },
   next: () => { open = again.length > 1 && open; if (again.length) { again.shift(); show(); return; } const speaks = () => /^(play|verdict)$/.test(step().type), was = speaks(); next(); if (was && speaks()) ACT.play(); }, // one recording leads to the next
-  card: (b) => { again = (step().round === 1 ? [1] : [1, 2]).map((part) => ({ type: 'card', p: +b.dataset.p, part })); show(); },
-  hear: (b) => { again = [{ type: 'play', line: b.dataset.line }]; show(); ACT.play(); },
+  card: (b) => { place = spot(b); again = (step().round === 1 ? [1] : [1, 2]).map((part) => ({ type: 'card', p: +b.dataset.p, part })); show(); },
+  hear: (b) => { place = spot(b); again = [{ type: 'play', line: b.dataset.line }]; show(); ACT.play(); },
   back: () => { again = []; show(); },
   pick: (b) => { choice = b.dataset.guest; app.querySelectorAll('.pick button').forEach((o) => o.setAttribute('aria-pressed', o === b)); app.querySelector('[data-act=vote]').disabled = false; },
   vote: () => { game.votes[steps(game.players)[game.at].p] = choice; ACT.next(); },
