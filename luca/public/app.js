@@ -9,7 +9,8 @@ let game = { players: null, at: 0, votes: [] };
 const load = () => { try { const g = JSON.parse(localStorage.getItem(SAVE)); return g.votes && steps(g.players)[g.at] && g.players.every((p) => p.name && GUESTS[p.guest]) ? g : null; } catch { return null; } };
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(game)); } catch { /* private mode: play without it */ } };
 const go = (at) => { game.at = at; game.since = Date.now(); save(); show(); };
-const next = () => { const at = game.back ?? game.at + 1; delete game.back; go(at); }; // back: they left the payment screen to talk a little more
+const minutes = (since) => Math.round((Date.now() - since) / 6e4);
+const next = () => { const { type, round } = step(); if (type === 'talk') { game.talked ??= {}; game.talked[round] = (game.talked[round] ?? 0) + minutes(game.since); } const at = game.back ?? game.at + 1; delete game.back; go(at); }; // back: they left the payment screen to talk a little more
 let place = -1; // the button that opened a card or a recording again
 let again = []; // cards or recordings that somebody opens a second time. The game itself does not move.
 const step = () => again[0] ?? (locked() && game.at >= freeUntil(game.players) ? { type: 'pay' } : steps(game.players)[game.at]);
@@ -216,7 +217,9 @@ const SCREEN = {
   },
   end: () => {
     const { winners, caught } = result(game.players, game.votes);
-    return `<div><p>${caught ? 'The best detectives' : 'She got away with it'}</p><h1>${winners.map((p) => esc(p.name)).join(' & ')}</h1></div>
+    game.took ??= minutes(game.dealt); save();
+    const long = game.talked && game.took > 9 && game.took < 360 ? `<p>You played for ${game.took} minutes. The talks took ${new Intl.ListFormat('en').format(Object.values(game.talked).map(String))}.</p>` : ''; // not for a quick look, not after a night in between
+    return `<div><p>${caught ? 'The best detectives' : 'She got away with it'}</p><h1>${winners.map((p) => esc(p.name)).join(' & ')}</h1></div>${long}
       <section class="paper"><h2>Did they do it?</h2><p>Each of you had a side mission. The table is the judge.</p><ul class="facts missions">${game.players.map((p) => `<li><span><b>${esc(p.name)}</b></span><span>${esc(GUESTS[p.guest].mission)}</span></li>`).join('')}</ul></section>
       <div class="foot">${button('Finish', 'finish')}${button('Send it to a friend who was not here', 'send', 'quiet')}<small>You know who did it now. Host it for friends who do not.</small></div>`;
   },
