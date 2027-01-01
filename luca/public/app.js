@@ -179,7 +179,7 @@ const SCREEN = {
         <p>${load() ? 'Your evening waits here while you pay.' : 'This browser cannot save your evening. Open this page in Safari or Chrome before you pay.'}${promise}</p>`
       : `<div><p>Before the party</p><h1>Have the whole night ready</h1></div><p>${money(price)} once, for the whole group. If you pay now, the game will not stop after round one.</p>
         <section class="paper"><h2>What you get</h2><ul class="more"><li>The whole mystery, for 4 to 8 players</li><li>It works on any phone with a browser</li><li>You can host it again for friends who do not know the ending</li></ul></section><p>No account, nothing to install.${promise}</p>`)
-      + `<div class="foot">${button(`Pay ${money(price)}`, 'buy')}${n ? button('Let somebody else pay', 'send', 'quiet') : ''}${button(n ? 'Back to the game' : 'Play round one first, for free', 'unpay', 'quiet')}<small>You pay with Stripe, then come back here.${contact ? ` Paid, and still locked? Write to ${esc(contact)}.` : ''}</small>${about()}</div>`;
+      + `<div class="foot">${button(`Pay ${money(price)}`, 'buy')}${n ? button('Let somebody else pay', 'send', 'quiet') : ''}${n ? '<details><summary>Somebody else paid?</summary><label>Paste her link<input name="receipt" inputmode="url" autocomplete="off" autocapitalize="none" placeholder="https://…"></label></details>' : ''}${button(n ? 'Back to the game' : 'Play round one first, for free', 'unpay', 'quiet')}<small>You pay with Stripe, then come back here.${contact ? ` Paid, and still locked? Write to ${esc(contact)}.` : ''}</small>${about()}</div>`;
   },
   paid: () => `<div><p>Paid. Thank you.</p><h1>Save your link first</h1></div><p>It opens the whole game on any phone. You need it on the night, because this browser may forget you. You paid for a friend? Send it to her, and her evening goes on.</p>
     <section class="paper"><p class="link">${esc(paidLink())}</p></section>
@@ -286,6 +286,7 @@ const ACT = {
 app.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && performance.now() - shown > 400) ACT[b.dataset.act](b); });
 app.addEventListener('input', ({ target: t }) => {
   if (t.dataset.i) names[t.dataset.i] = t.value;
+  else if (t.name === 'receipt') { paid = receipt(t.value.match(/\?paid=\S+/)?.[0]); if (paid) { try { localStorage.setItem(PAID, paid); } catch { /* private mode: open until the page closes */ } show(); } }
   else { const b = app.querySelector('[data-act=send]'); b.textContent = b.dataset.label ?? b.textContent; invite[t.name] = t.value; app.querySelector('.letter').textContent = letter[app.className.slice(3)]().replace(/'/g, '’'); }
 });
 

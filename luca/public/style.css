@@ -107,6 +107,8 @@ summary::marker, summary::-webkit-details-marker { content: none; display: none;
 summary::after { content: "+"; margin-left: auto; font: 500 24px/1 'Instrument Sans', system-ui, sans-serif; }
 [open] > summary::after { content: "–"; }
 details > p { padding-bottom: 16px; }
+details > label { padding-bottom: 18px; }
+details input { background: var(--sun); }
 .clock { font-variant-numeric: tabular-nums; }
 .count { font: 400 min(56vw, 260px)/1 Gloock, Georgia, serif; text-align: center; margin: auto; }
 .lies { display: grid; gap: 12px; }
