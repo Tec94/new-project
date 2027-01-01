@@ -5,6 +5,17 @@
 // and never shows three: Bianca, Ines and the killer. `build.mjs` checks this.
 export const CAST = ['coco', 'margot', 'frankie', 'priya', 'romy'];
 
+/** Recordings that only the clips use. They are in clips/audio/, so that the game stays small. */
+export const NOTES = {
+  five: ['luca', '[charming] Sunflower, I am five minutes away. [casually] I just have to shower, get dressed and find my keys. [short pause] One small question. [pause] [softly] Where do you live?'],
+  over: ['luca', "[softly] Sunflower, I can't come tonight. I'm still getting over my last relationship. [sighs] It was very painful. [pause] [matter-of-fact] It ends on Friday."],
+  saw: ['luca', "[charming] Sunflower, I only saw your message now, so it's too late to come. [short pause] [sincerely] I didn't see it at five, [short pause] and I didn't see it again at seven."],
+  asleep: ['luca', "[sleepily] Sunflower, I can't come tonight, I'm already asleep. [pause] [reassuring] If you see me online, [short pause] that is just how I sleep."],
+  birthday: ['luca', "[softly] Sunflower, I can't come tonight. I forgot your birthday, and the way you mentioned it really hurt me. [pause] [generously] Take your time. [short pause] I'll accept your apology tomorrow."],
+  alone: ['luca', "[sincerely] Sunflower, I can't come. I need to be completely alone tonight. [pause] [happily] It's going really well. [short pause] We both think so."],
+  excuses: ['celeste', '[dry] They had been together for seven months. [long pause] Friday was their anniversary. [long pause] He did not see it very carefully. [long pause] A heavy sleeper, with very fast thumbs. [long pause] She sent him flowers. I signed for them. [long pause] He asked me for a second pillow.'],
+};
+
 const end = (say, extra) => ({ say, hold: 2.9, show: { end: extra || 'The link is in our profile' }, sfx: [['bell', 0]] });
 const kiss = ['note', 'Kiss, kiss... sunflower.'];
 const flag = (say, text, hold = 1.35) => [
@@ -12,6 +23,17 @@ const flag = (say, text, hold = 1.35) => [
   { hold, show: { photo: 'luca', zoom: [1.2, 1.22], x: 62, grey: true, note: text, flag: 1 }, sfx: [['stop', 0], ['pop', 0.16]] },
 ];
 const pick = (guest, line, hold) => ({ hold, show: { card: guest, line }, sfx: [['swish', 0], ['tick', 0.6], ['tick', 1.2], ['tick', 1.8], ['tick', 2.4]] });
+
+/** A new voice note: he talks, the sound stops, and Celeste says what she knows. */
+const excuse = (id, title, line, said, celeste, last) => ({
+  id, cover: 0.8, title, until: 1,
+  beats: [
+    { say: said.map((text) => [line, text]), tail: 0.5, show: { flowers: 1, wave: 1 } },
+    { hold: 0.5, show: { cut: '' }, sfx: [['stop', 0]] },
+    { say: celeste.map((text) => ['excuses', text]), tail: 0.5, show: { photo: 'celeste', zoom: [1.02, 1.12], x: 40 } },
+    end([last], 'Send this to his other ex'),
+  ],
+});
 
 export const CLIPS = [
   {
@@ -93,4 +115,10 @@ export const CLIPS = [
       end([kiss]),
     ],
   },
+  excuse('9-five-minutes', '“I am five minutes away.”', 'five', ['Sunflower, I am five minutes away.', 'I just have to shower, get dressed and find my keys.', 'One small question.', 'Where do you live?'], ['They had been together for seven months.'], ['intro', 'He is very dead.']),
+  excuse('10-still-getting-over', 'He is still getting over his ex', 'over', ["Sunflower, I can't come tonight.", "I'm still getting over my last relationship.", 'It was very painful.', 'It ends on Friday.'], ['Friday was their anniversary.'], ['rules', 'One of you did it.']),
+  excuse('11-saw-it-now', '“I only saw your message now.”', 'saw', ["Sunflower, I only saw your message now, so it's too late to come.", "I didn't see it at five, and I didn't see it again at seven."], ['He did not see it very carefully.'], ['intro', 'He is very dead.']),
+  excuse('12-asleep', '“I am already asleep.”', 'asleep', ["Sunflower, I can't come tonight, I'm already asleep.", 'If you see me online, that is just how I sleep.'], ['A heavy sleeper, with very fast thumbs.'], ['rules', 'One of you did it.']),
+  excuse('13-birthday', 'He forgot your birthday', 'birthday', ["Sunflower, I can't come tonight.", 'I forgot your birthday, and the way you mentioned it really hurt me.', 'Take your time.', "I'll accept your apology tomorrow."], ['She sent him flowers.', 'I signed for them.'], ['intro', 'He is very dead.']),
+  excuse('14-alone', 'He needs to be alone tonight', 'alone', ["Sunflower, I can't come.", 'I need to be completely alone tonight.', "It's going really well.", 'We both think so.'], ['He asked me for a second pillow.'], ['rules', 'One of you did it.']),
 ];
