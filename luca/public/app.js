@@ -193,7 +193,7 @@ const SCREEN = {
   play: (s) => `${speak(s.line)}<div class="foot">${again.length ? button('Back to the table', 'next') : button('Skip', 'next', 'quiet', 'data-after="Continue"')}</div>`,
   gate: (s, p) => `<div class="grow"></div><p>Pass the phone to</p><h1 class="role">${esc(p.name)}</h1><p>${s.type === 'vote' ? 'Your vote is secret.' : 'Everybody else looks away.'}</p><div class="grow"></div>${s.type === 'card' && !again.length ? `<section class="paper"><p>${esc(p.name)}, read this out first. The others talk about it while you read your card.</p><h2>${esc(MEANWHILE[s.p + MAX * (s.part - 1)])}</h2></section>` : ''}<div class="foot">${button(`I am ${esc(p.name)}`, 'open')}${again.length ? button('Back to the table', 'back', 'quiet') : ''}</div>`,
   card: (s, p) => {
-    const g = GUESTS[p.guest], row = (t, d) => `<div><dt>${t}</dt><dd>${rich(d)}</dd></div>`;
+    const g = GUESTS[p.guest], row = (t, d) => `<div><dt>${t}</dt>${d.split('\n').map((x) => `<dd>${rich(x)}</dd>`).join('')}</div>`;
     // Both sides get the same red box, so that a neighbour cannot spot the killer from the colour.
     return (s.part === 1
       ? `<div><p>Tonight you are</p><h1 class="role">${g.name}</h1><p>${esc(g.who)}</p></div><p class="guilt">${g.killer ? '<b>You killed Luca.</b> You may lie. Nobody else at this table may.' : '<b>You did not kill Luca.</b> You may not lie. Only the killer may.'}</p>

@@ -78,6 +78,7 @@ label { display: grid; gap: 6px; font-weight: 600; }
 dl { margin: 0; display: grid; gap: 14px; }
 dt { font-size: 14px; color: #ffcf4a; font-weight: 600; }
 dd { margin: 2px 0 0; }
+dd + dd { margin-top: 8px; }
 .wear { display: flex; gap: 4px 20px; flex-wrap: wrap; }
 .wear span { display: inline-flex; align-items: center; gap: 8px; }
 .icon { width: 34px; height: 26px; flex: none; }

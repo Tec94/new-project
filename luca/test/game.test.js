@@ -32,7 +32,7 @@ test('the cover of the killer leaves two suspects, and the call to the bar clear
   const { cover, advice } = GUESTS[KILLER], { lie, number, secret, answers } = GUESTS.bianca, kept = steps(seat(core)).filter((s) => s.type === 'last').map((s) => s.guest);
   assert.ok(cover.includes(lie.toLowerCase()), 'she claims the same lie as Bianca');
   assert.equal(number, 5);
-  assert.match(advice, /show five.*Do not say the word “Milan” before that/, 'the word that gives her away comes from the phone first');
+  assert.match(advice, /show five.*Do not say the word “Milan” before that/s, 'the word that gives her away comes from the phone first');
   for (const table of tables) {
     const shown = table.map((g) => (g === KILLER ? number : GUESTS[g].number));
     assert.deepEqual(table.filter((_, i) => shown.filter((n) => n === shown[i]).length > 1).sort(), ['bianca', KILLER].sort());
