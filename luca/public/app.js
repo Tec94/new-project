@@ -246,7 +246,7 @@ const ACT = {
   tease: () => { show('tease'); cue('note'); ACT.play(); },
   send,
   buy: () => { count('pay'); location.href = checkout(game.players ? 'table' : 'cover'); },
-  unpay: () => (game.players ? go(freeUntil(game.players) - 1) : show('setup')),
+  unpay: () => (game.players ? go(steps(game.players).findIndex((s) => s.type === 'talk')) : show('setup')),
   resume: () => { const g = load(); if (!g) return show('cover'); game = g; awake(); keep(); show(); },
   add: () => { names.push(''); show('setup'); document.getElementById(`name${names.length - 1}`).focus(); shown = 0; },
   drop: (b) => { names.splice(b.dataset.i, 1); show('setup'); },
