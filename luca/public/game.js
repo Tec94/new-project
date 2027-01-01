@@ -145,6 +145,12 @@ export const PROOF = [
 /** The invitation that the host sends to her friends. The last line of the evening is about its first sentences. */
 export const invitation = (when, where) => ['Come to the Vale tonight. He will be there.', [when && `When: ${when}`, where && `Where: ${where}`].filter(Boolean).join('\n'), 'It is his birthday, so dress up. He likes red lipstick and gold heels.', 'P.S. Do not ask the others who invited them.'].filter(Boolean).join('\n\n');
 
+/** From somebody who pays her part of the evening with one tap: the friend pays, and the paid link comes back. */
+export const payForUs = (link) => `Can you pay for our murder mystery? It is one payment for the whole table. Pay here, then send me the link that you get:\n${link}`;
+
+/** For a friend who was not at the table, because those who were know who did it. */
+export const tellAFriend = (link) => [`We all dated the same man, and one of us killed him. You need 4 to 8 people, one phone and about an hour. I know who did it, and I will not tell you.`, link].filter(Boolean).join('\n');
+
 /** The first message, for the group chat. It says that this is a game. The invitation does not. */
 export const groupChat = (when, where, link) => [`${when || 'Girls’ night'}?${where && ` ${where}.`} It’s a murder mystery game. We all dated the same man, and one of us killed him. We need 4 to 8 people, one phone and about an hour. Who’s in?`, link].filter(Boolean).join('\n');
 

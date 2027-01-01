@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import times from '../public/audio/times.js';
-import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, freeUntil, groupChat, invitation, receipt, result, starter, steps } from '../public/game.js';
+import { GUESTS, KILLER, LINES, MEANWHILE, MIN, MAX, PROOF, calendar, caption, deal, freeUntil, groupChat, invitation, payForUs, receipt, result, starter, steps, tellAFriend } from '../public/game.js';
 
 const all = Object.keys(GUESTS), core = all.slice(0, 4), extra = all.slice(4);
 const tables = Array.from({ length: 2 ** extra.length }, (_, bits) => [...core, ...extra.filter((_, i) => bits >> i & 1)]);
@@ -103,6 +103,14 @@ test('the message for the group chat says that it is a game, and the invitation 
   assert.match(groupChat('Saturday at eight', 'My kitchen', 'https://x.test/?from=chat'), /^Saturday at eight\? My kitchen\. It’s a murder mystery game\..*\nhttps:\/\/x\.test\/\?from=chat$/);
   assert.match(groupChat('', '', ''), /^Girls’ night\?.*Who’s in\?$/);
   assert.doesNotMatch(invitation('', ''), /mystery|game|murder/i);
+});
+
+test('the two messages that leave the table carry the link and no name of a guest', () => {
+  for (const text of [payForUs('https://x.test/pay'), tellAFriend('https://x.test/')]) {
+    assert.match(text, /\nhttps:\/\/x\.test\//);
+    for (const g of all) assert.ok(!text.includes(GUESTS[g].name), g);
+  }
+  assert.ok(!tellAFriend('').includes('\n'), 'no link while the page is private');
 });
 
 test('deal gives each player a different guest and always seats the first four', () => {
