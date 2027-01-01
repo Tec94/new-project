@@ -29,22 +29,24 @@ test('the finger count exposes a lie: only the killer can leave a gap at Milan',
 });
 
 test('the cover of the killer leaves two suspects, and the call to the bar clears the other one', () => {
-  const { cover, gossip } = GUESTS[KILLER], { lie, number, secret } = GUESTS.bianca, kept = core.filter((g) => g !== KILLER && GUESTS[g].last);
+  const { cover, advice } = GUESTS[KILLER], { lie, number, secret, answers } = GUESTS.bianca, kept = steps(seat(core)).filter((s) => s.type === 'last').map((s) => s.guest);
   assert.ok(cover.includes(lie.toLowerCase()), 'she claims the same lie as Bianca');
   assert.equal(number, 5);
-  assert.match(gossip, /show five/);
+  assert.match(advice, /show five.*Do not say the word “Milan” before that/, 'the word that gives her away comes from the phone first');
   for (const table of tables) {
     const shown = table.map((g) => (g === KILLER ? number : GUESTS[g].number));
     assert.deepEqual(table.filter((_, i) => shown.filter((n) => n === shown[i]).length > 1).sort(), ['bianca', KILLER].sort());
   }
   assert.match(PROOF[1], new RegExp(`number ${GUESTS[KILLER].number}\\.`));
   assert.match(PROOF.at(-1), new RegExp(`Milan was for ${GUESTS[KILLER].name}\\.`));
-  assert.match(secret, /called the bar, and at 10:50 you drank one Negroni with him/);
-  assert.match(GUESTS[KILLER].ask, /Bianca, whose lipstick/, 'somebody at every table asks for it, so that Bianca has to admit it');
-  assert.deepEqual(kept, ['margot', 'ines'], 'the last word brings one clue against Bianca and one for her, at every table');
+  assert.match(secret, /at 10:50 you drank one Negroni with him/i);
+  assert.match(GUESTS[KILLER].ask, /^To Bianca: “Whose lipstick/, 'somebody at every table asks for it, so that Bianca has to admit it');
+  assert.match(answers, /same number as you\. Then she is the killer/, 'she can prove it to herself, so she does not waste her vote');
+  assert.deepEqual(kept, ['ines', 'margot'], 'before the vote come one clue for Bianca and one against her, at every table');
   assert.match(GUESTS.margot.last, /Bianca.*“I am not finished with him\.”/);
-  assert.match(GUESTS.ines.last, /ten to eleven.*Room 909.*headache/);
-  assert.ok(extra.every((g) => !GUESTS[g].last), 'the screen says that two of them kept something');
+  assert.match(GUESTS.ines.last, /ten to eleven.*Room 909.*I told her that I have a headache\. She came up anyway/);
+  assert.ok(all.every((g) => !!GUESTS[g].last === kept.includes(g)), 'no clue is lost');
+  for (const g of all) assert.ok(GUESTS[g].gossip, 'the killer has something to tell too, or the table sees that she has nothing');
   assert.match(caption('pocket'), /going to call you FROM Milan/);
 });
 
@@ -69,9 +71,9 @@ test('in round one Bianca speaks after the killer, in every order of seats', () 
   }
 });
 
-test('each first question goes to somebody who is always there, and never to herself', () => {
-  for (const g of all) {
-    const to = GUESTS[g].first.match(/^To (\w+):/)[1];
+test('each question goes to somebody who is always there, and never to herself', () => {
+  for (const g of all) for (const q of ['first', 'ask']) {
+    const to = GUESTS[g][q].match(/^To (\w+)[,:]/)[1];
     assert.ok(to === 'all' || (core.includes(to.toLowerCase()) && to.toLowerCase() !== g), g);
   }
 });
