@@ -96,6 +96,12 @@ const playing = () => {
 };
 for (const e of ['play', 'pause', 'ended']) sound.addEventListener(e, () => { playing(); follow(); });
 
+// A dead connection gives no error for half a minute, only silence. So play the copy.
+sound.addEventListener('waiting', () => {
+  const { line } = sound.dataset;
+  if (!kept[line] || sound.src.startsWith('blob:')) return;
+  const at = sound.currentTime; cue(line); sound.currentTime = at; ACT.play();
+});
 sound.addEventListener('error', () => {
   const { line } = sound.dataset;
   if (kept[line]) {
