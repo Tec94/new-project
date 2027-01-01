@@ -131,5 +131,6 @@ test('the free part ends after the first talk, and never between two cards', () 
 test('only the return address of a Stripe payment counts as a receipt', () => {
   const id = `cs_live_${'a1B2'.repeat(12)}`;
   assert.equal(receipt(`?paid=${id}&utm_source=x`), id);
+  for (const end of ['.', ',', ' ', ')']) assert.equal(receipt(`?paid=${id}${end}`), id, 'a link copied out of a sentence');
   for (const q of ['', '?paid=', '?paid=1', '?paid=true', '?paid=cs_live_', `?paid=${id}"><b>`, '?paid={CHECKOUT_SESSION_ID}']) assert.equal(receipt(q), undefined, q);
 });

@@ -78,7 +78,14 @@ const speak = (line) => {
   return `<header class="speaker"><img class="${who}" src="img/${who}.jpg" alt=""><h1>${name}<small>${line === 'pocket' ? 'Recorded by accident, 11:14' : role}</small></h1><button class="play" data-act="play" aria-label="Play">${PLAY}</button></header>
     <div class="bar"><i></i></div><p class="said">${caption(line).split(' ').map((w) => `<span>${esc(w)}</span>`).join(' ')}</p>`;
 };
-const cue = (line) => { sound.dataset.line = line; sound.src = `audio/${line}.mp3`; };
+const kept = {};
+const cue = (line) => { sound.dataset.line = line; sound.src = kept[line] || `audio/${line}.mp3`; };
+// Loads every recording while the first one plays, so that a weak connection cannot stop the evening.
+const adrian = new Image(); // the only picture that is not on a screen before the connection can fail
+const keep = async () => {
+  adrian.src = 'img/adrian.jpg';
+  for (const line in LINES) try { const r = await fetch(`audio/${line}.mp3`); if (r.ok) kept[line] ??= URL.createObjectURL(await r.blob()); } catch { /* it loads when they play it */ }
+};
 const playing = () => {
   const b = app.querySelector('.play'), n = app.querySelector('[data-act=next]');
   if (b) { b.innerHTML = sound.paused ? PLAY : PAUSE; b.setAttribute('aria-label', sound.paused ? 'Play' : 'Pause'); }
@@ -88,7 +95,11 @@ const playing = () => {
 };
 for (const e of ['play', 'pause', 'ended']) sound.addEventListener(e, () => { playing(); follow(); });
 
-sound.addEventListener('error', () => { sound.pause(); app.querySelectorAll('.said span').forEach((w) => w.classList.add('on')); }); // no sound: read it
+sound.addEventListener('error', () => {
+  const { line } = sound.dataset;
+  if (kept[line]) { kept[line] = ''; cue(line); return; } // a page that may not play from memory
+  sound.pause(); app.querySelectorAll('.said span').forEach((w) => w.classList.add('on')); // no sound: read it
+});
 
 // ---- Screens
 let open = false, choice = null, ticking, names = ['', '', '', ''], invite = { when: '', where: '' };
@@ -136,7 +147,7 @@ const SCREEN = {
         <p>${load() ? 'Your evening waits here while you pay.' : 'This browser cannot save your evening. Open this page in Safari or Chrome before you pay.'}${promise}</p>`
       : `<div><p>Before the party</p><h1>Have the whole night ready</h1></div><p>${money(price)} once, for everybody. Then nothing stops you after round one.</p>
         <section class="paper"><h2>What you get</h2><ul class="more"><li>The whole mystery, for 4 to 8 players</li><li>It works on any phone with a browser</li><li>You can host it again for friends who do not know the ending</li></ul></section><p>No account, nothing to install.${promise}</p>`)
-      + `<div class="foot">${button(`Pay ${money(price)}`, 'buy')}${button(n ? 'Back to round one' : 'Play round one first, for free', 'unpay', 'quiet')}<small>You pay with Stripe, then come back here.</small>${about()}</div>`;
+      + `<div class="foot">${button(`Pay ${money(price)}`, 'buy')}${button(n ? 'Back to round one' : 'Play round one first, for free', 'unpay', 'quiet')}<small>You pay with Stripe, then come back here.${contact ? ` Paid, and still locked? Write to ${esc(contact)}.` : ''}</small>${about()}</div>`;
   },
   paid: () => `<div><p>Paid. Thank you.</p><h1>Save your link first</h1></div><p>It opens the whole game on any phone. You need it on the night, because this browser may forget you.</p>
     <section class="paper"><p class="link">${esc(paidLink())}</p></section>
@@ -211,12 +222,12 @@ const ACT = {
   unpay: () => (game.players ? go(freeUntil(game.players) - 1) : show('setup')),
   paid: () => show('paid'),
   setup: () => show('setup'),
-  resume: () => { const g = load(); if (!g) return show('cover'); game = g; awake(); show(); },
+  resume: () => { const g = load(); if (!g) return show('cover'); game = g; awake(); keep(); show(); },
   add: () => { names.push(''); show('setup'); document.getElementById(`name${names.length - 1}`).focus(); },
   drop: (b) => { names.splice(b.dataset.i, 1); show('setup'); },
   deal: () => {
     if ([...app.querySelectorAll('input')].some((i) => !i.reportValidity())) return;
-    game = { players: deal(names.map((n) => n.trim()).map((n, i, all) => (all.indexOf(n) < i ? `${n} ${i + 1}` : n))), votes: [], dealt: Date.now() }; count('start'); awake(); go(0);
+    game = { players: deal(names.map((n) => n.trim()).map((n, i, all) => (all.indexOf(n) < i ? `${n} ${i + 1}` : n))), votes: [], dealt: Date.now() }; count('start'); awake(); keep(); go(0);
   },
   play: () => { if (sound.error) sound.load(); if (sound.ended) sound.currentTime = 0; sound.paused ? sound.play().catch(() => {}) : sound.pause(); },
   open: () => { open = true; choice = null; show(); },
