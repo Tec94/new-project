@@ -82,9 +82,10 @@ const kept = {};
 const cue = (line) => { sound.dataset.line = line; sound.src = kept[line] || `audio/${line}.mp3`; };
 // Loads every recording while the first one plays, so that a weak connection cannot stop the evening.
 const adrian = new Image(); // the only picture that is not on a screen before the connection can fail
+// "no-store": without it the player waits until this copy is complete.
 const keep = async () => {
   adrian.src = 'img/adrian.jpg';
-  for (const line in LINES) try { const r = await fetch(`audio/${line}.mp3`); if (r.ok) kept[line] ??= URL.createObjectURL(await r.blob()); } catch { /* it loads when they play it */ }
+  for (const line in LINES) try { const r = await fetch(`audio/${line}.mp3`, { cache: 'no-store' }); if (r.ok) kept[line] ??= URL.createObjectURL(await r.blob()); } catch { /* it loads when they play it */ }
 };
 const playing = () => {
   const b = app.querySelector('.play'), n = app.querySelector('[data-act=next]');
