@@ -25,3 +25,16 @@ test('counts the steps of the sale, and shows them only with the key', async () 
   assert.deepEqual(total, { visit: 2, ask: 0, back: 0, start: 0, table: 0, pay: 1, paid: 0, end: 0, ig: 0, tt: 0 });
   assert.equal(Object.values(days)[0].visit, 2);
 });
+
+test('sends a recording in parts, because an iPhone plays no other', async () => {
+  const ASSETS = { fetch: async (r) => (r.headers.has('range') ? assert.fail('the static files ignore parts') : r.url.endsWith('/note.mp3') ? new Response('0123456789', { headers: { 'content-type': 'audio/mpeg', 'content-length': '10' } }) : new Response(null, { status: 404 })) };
+  const get = async (range, file = 'note') => { const r = await worker.fetch(new Request(`https://x.test/audio/${file}.mp3`, range ? { headers: { range } } : {}), { ASSETS }); return [r.status, await r.text(), r.headers.get('content-range')]; };
+  assert.deepEqual(await get('bytes=0-1'), [206, '01', 'bytes 0-1/10']);
+  assert.deepEqual(await get('bytes=0-'), [206, '0123456789', 'bytes 0-9/10']);
+  assert.deepEqual(await get('bytes=8-99'), [206, '89', 'bytes 8-9/10']);
+  assert.deepEqual(await get('bytes=-3'), [206, '789', 'bytes 7-9/10']);
+  assert.deepEqual(await get('bytes=10-'), [416, '', 'bytes */10']);
+  for (const all of [undefined, 'bytes=-', 'bytes=0-1,4-5']) assert.deepEqual(await get(all), [200, '0123456789', null]);
+  assert.equal((await get('bytes=0-1', 'nothing'))[0], 404);
+  assert.equal((await worker.fetch(new Request('https://x.test/audio/note.mp3', { method: 'HEAD' }), { ASSETS })).status, 200);
+});
