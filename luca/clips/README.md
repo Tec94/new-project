@@ -1,6 +1,6 @@
 # Clips
 
-Eight vertical teasers for Everyone Dated Luca: 1080x1920, 30 fps, 16 to 25 seconds, captions burned in.
+Seven vertical teasers for Everyone Dated Luca: 1080x1920, 30 fps, 16 to 25 seconds, captions burned in.
 
 - `clips.mjs`: the list. Each clip is a row of beats: what is said, what is shown.
 - `build.mjs`: makes the videos. It needs Playwright and ffmpeg, and no other package.

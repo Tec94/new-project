@@ -189,9 +189,9 @@ async function stage({ clip, tl, peaks, guests, steps: order, SAVE }) {
       return (t) => { const s = t - b.at; e.querySelectorAll('li').forEach((l, i) => { const x = (s - 0.12 - i * b.every) / 0.28; l.style.opacity = x > 0 ? 1 : 0; l.style.transform = `translateY(${30 * (1 - ease(x))}px)`; }); e.querySelector('.punch').style.transform = `rotate(-3deg) scale(${pop((s - 6.4) / 0.3)})`; return e; };
     },
     card: async (b) => {
-      const g = guests[b.card], e = el('<div class="full wine"><p class="line"></p></div>'), game = await openGame({ step: 'card', guest: b.card, open: true }, 2.1, 800, e);
+      const g = guests[b.card], e = el('<div class="full wine"><p class="line"></p></div>'), game = await openGame({ step: 'card', guest: b.card, open: true }, 2.1, 850, e);
       if (!g.say.includes(b.line)) throw new Error(`"${b.line}" is not on the card of ${g.name}.`);
-      e.querySelector('.line').textContent = b.line; game.phone.style.top = '200px';
+      e.querySelector('.line').textContent = b.line; game.phone.style.top = '150px';
       return (t) => { const x = ease((t - b.at) / 0.25); game.phone.style.transform = `translateX(${(1 - x) * 260}px)`; e.querySelector('.line').style.transform = `translateX(-50%) rotate(-2deg) scale(${pop((t - b.at - 0.22) / 0.3)})`; return e; };
     },
     game: async (b) => {
@@ -199,7 +199,7 @@ async function stage({ clip, tl, peaks, guests, steps: order, SAVE }) {
       game.phone.style.top = b.head ? '430px' : '230px'; if (b.game.open) e.classList.replace('sunny', 'wine');
       return (t) => { game.draw(t, b); return e; };
     },
-    end: (b) => { const e = el(`<div class="full sunny endcard"><h2>Everyone Dated Luca</h2>${sunflower('cend', 620)}<p class="free">Round one is free</p><p class="extra">${b.end}</p><small>Voices and pictures are made with AI</small></div>`); return (t) => { const x = ease((t - b.at) / 0.3), f = e.querySelector('.sun'); f.style.transform = `translate(-50%,-50%) scale(${0.85 + 0.15 * x})`; f.querySelector('.petals').setAttribute('transform', `rotate(${t * 9})`); return e; }; },
+    end: (b) => { const e = el(`<div class="full sunny endcard"><h2>Everyone Dated Luca</h2><p class="kind">A murder mystery for 4 to 8 friends</p>${sunflower('cend', 500)}<p class="free">Round one is free</p><p class="extra">${b.end}</p><small>Voices and pictures are made with AI</small></div>`); return (t) => { const x = ease((t - b.at) / 0.3), f = e.querySelector('.sun'); f.style.transform = `translate(-50%,-50%) scale(${0.85 + 0.15 * x})`; f.querySelector('.petals').setAttribute('transform', `rotate(${t * 9})`); return e; }; },
   };
   const beats = [];
   for (const b of tl.beats) beats.push({ b, draw: await KIND[Object.keys(KIND).find((k) => b[k] !== undefined)](b) });
@@ -244,7 +244,7 @@ canvas{position:absolute;inset:0}.sun{position:absolute;display:block;transform:
 .line{position:absolute;left:50%;width:840px;top:1045px;text-align:center;text-wrap:balance;font:400 82px/1.1 Gloock;background:#fff6dc;color:#2a0b14;border-radius:28px;padding:40px 36px 46px}
 .sub{position:absolute;z-index:4;left:190px;width:700px;top:1330px;text-align:center;font:600 50px/1.2 'Instrument Sans';background:#2a0b14;color:#fff6dc;border-radius:60px;padding:24px}
 #count{position:absolute;z-index:5;left:120px;width:840px;top:390px;display:flex;justify-content:center;align-items:center;gap:24px;font:400 130px/1 Gloock;color:#fff6dc}#count svg{width:110px}.flag{position:absolute;width:170px}
-.endcard h2{position:absolute;left:100px;width:880px;top:190px;text-align:center;font:400 138px/.98 Gloock;text-wrap:balance}.endcard .sun{left:540px;top:830px}.free,.extra,.endcard small{position:absolute;left:120px;width:840px;text-align:center}.free{top:1135px;font:400 84px/1 Gloock;background:#2a0b14;color:#ffc61a;border-radius:60px;padding:26px 0 32px;left:150px;width:780px}.extra{top:1312px;font:600 50px/1.2 'Instrument Sans'}.endcard small{top:1508px;font:500 34px/1 'Instrument Sans'}`;
+.endcard h2{position:absolute;left:100px;width:880px;top:190px;text-align:center;font:400 138px/.98 Gloock;text-wrap:balance}.endcard .sun{left:540px;top:835px}.kind{position:absolute;left:100px;width:880px;top:500px;margin:0;text-align:center;font:600 50px/1.2 'Instrument Sans'}.free,.extra,.endcard small{position:absolute;left:120px;width:840px;text-align:center}.free{top:1135px;font:400 84px/1 Gloock;background:#2a0b14;color:#ffc61a;border-radius:60px;padding:26px 0 32px;left:150px;width:780px}.extra{top:1312px;font:600 50px/1.2 'Instrument Sans'}.endcard small{top:1480px;font:500 34px/1 'Instrument Sans'}`;
 
 // ---- Run
 const PAGE = `<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="/style.css"><style>${CSS}</style><div id="stage"></div><div id="title"></div><div id="count"></div><div id="cap"></div>`;
